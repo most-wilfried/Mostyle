@@ -1,1 +1,346 @@
-{}
+{
+  "box-braids": {
+    "fichier": "box-braids.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Gustavo Spindula",
+    "lien": "https://unsplash.com/photos/K2D7muBun1A",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "box-braids-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Ted Mabaso",
+        "lien": "https://unsplash.com/photos/RZKWoWs7Dcg",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      },
+      {
+        "fichier": "box-braids-3.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Ktmd Entertainment",
+        "lien": "https://unsplash.com/photos/c0d2KPivnRg",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      },
+      {
+        "fichier": "box-braids-4.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Gbenga Onalaja",
+        "lien": "https://unsplash.com/photos/jDdXFB_cfP0",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "nattes-collees": {
+    "fichier": "nattes-collees.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Amir Abbaspoor",
+    "lien": "https://unsplash.com/photos/mINePbhy4yk",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "knotless-braids": {
+    "fichier": "knotless-braids.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Jabari Timothy",
+    "lien": "https://unsplash.com/photos/gbN5g9ifbqs",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "knotless-braids-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Stephen Tettey Atsu",
+        "lien": "https://unsplash.com/photos/l8k4XoK5nUM",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      },
+      {
+        "fichier": "knotless-braids-3.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Gama Films",
+        "lien": "https://unsplash.com/photos/tZx2TIOBQnQ",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "tresses-fulani": {
+    "fichier": "tresses-fulani.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Jabari Timothy",
+    "lien": "https://unsplash.com/photos/kkYZ3Y8bi3w",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "vanilles": {
+    "fichier": "vanilles.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Nick Owuor Astro Nic Visuals",
+    "lien": "https://unsplash.com/photos/YYWYpcBDReY",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "vanilles-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Baptista Ime James",
+        "lien": "https://unsplash.com/photos/OaOiK63YIeM",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "afro-volume": {
+    "fichier": "afro-volume.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Jealife Pictures",
+    "lien": "https://unsplash.com/photos/SvOD2p3n_bk",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "afro-volume-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Juan Manuel Merino",
+        "lien": "https://unsplash.com/photos/wNQ180WtW5g",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "boucles-naturelles": {
+    "fichier": "boucles-naturelles.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Elise Wilcox",
+    "lien": "https://unsplash.com/photos/19WCP0UbLGQ",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "boucles-naturelles-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Justin Essah",
+        "lien": "https://unsplash.com/photos/vbh0MeRaRq4",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "chignon-haut": {
+    "fichier": "chignon-haut.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Ofido Henry",
+    "lien": "https://unsplash.com/photos/DdwWkrLjlB8",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "chignon-haut-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Clarissa Carbungco",
+        "lien": "https://unsplash.com/photos/ymY5oadXAZI",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      },
+      {
+        "fichier": "chignon-haut-3.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Qwerqu Mcbrew",
+        "lien": "https://unsplash.com/photos/-NP_5RPoxyw",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "couronne-tresses": {
+    "fichier": "couronne-tresses.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Ben Masora",
+    "lien": "https://unsplash.com/photos/dniqlp0RJT0",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "couronne-tresses-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Ben Masora",
+        "lien": "https://unsplash.com/photos/zwOaUpT0qCw",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      },
+      {
+        "fichier": "couronne-tresses-3.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Ben Masora",
+        "lien": "https://unsplash.com/photos/rU9rrShJUcc",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "locks-femme": {
+    "fichier": "locks-femme.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Ufoma Ojo",
+    "lien": "https://unsplash.com/photos/RwZhyEPykzM",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "bantu-knots": {
+    "fichier": "bantu-knots.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Jeremiah Julius",
+    "lien": "https://unsplash.com/photos/zd0bRQ0UJD4",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "tresses-perles": {
+    "fichier": "tresses-perles.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Albert Luphahla",
+    "lien": "https://unsplash.com/photos/K-bFxqACsW4",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "tresses-perles-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Godfred Kwakye",
+        "lien": "https://unsplash.com/photos/Xp61nI5-oWA",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "waves": {
+    "fichier": "waves.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Clinton Dube",
+    "lien": "https://unsplash.com/photos/84lpzy66IZk",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "degrade-americain": {
+    "fichier": "degrade-americain.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Osheen Turnbull",
+    "lien": "https://unsplash.com/photos/85rUAzBoRSo",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "degrade-motif": {
+    "fichier": "degrade-motif.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Joshua Hansome Adroit",
+    "lien": "https://unsplash.com/photos/5RgtC-H85xY",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "coupe-brosse": {
+    "fichier": "coupe-brosse.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Joshua Hansome Adroit",
+    "lien": "https://unsplash.com/photos/0AZUltrPJlo",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "twists-homme": {
+    "fichier": "twists-homme.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Jeremiah Julius",
+    "lien": "https://unsplash.com/photos/4nHxh4yX7Dg",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "tresses-plaquees-homme": {
+    "fichier": "tresses-plaquees-homme.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Ben Iwara",
+    "lien": "https://unsplash.com/photos/WldNZisQ9Sg",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "tresses-plaquees-homme-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Ben Iwara",
+        "lien": "https://unsplash.com/photos/HTx0r7lJvbk",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "boucles-courtes-homme": {
+    "fichier": "boucles-courtes-homme.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Othman El Marzak",
+    "lien": "https://unsplash.com/photos/4cHNKn_xM8g",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash",
+    "autres": [
+      {
+        "fichier": "boucles-courtes-homme-2.jpg",
+        "largeur": 900,
+        "hauteur": 1050,
+        "auteur": "Honey Yanibel Minaya Cruz",
+        "lien": "https://unsplash.com/photos/ueYet2cLwaQ",
+        "source": "Unsplash",
+        "licence": "Licence Unsplash"
+      }
+    ]
+  },
+  "barbe-taillee": {
+    "fichier": "barbe-taillee.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Kingsley Osei Abrah",
+    "lien": "https://unsplash.com/photos/9KmzY22Tz-4",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  },
+  "chignon-homme": {
+    "fichier": "chignon-homme.jpg",
+    "largeur": 900,
+    "hauteur": 1050,
+    "auteur": "Othman El Marzak",
+    "lien": "https://unsplash.com/photos/phQfuua19eo",
+    "source": "Unsplash",
+    "licence": "Licence Unsplash"
+  }
+}

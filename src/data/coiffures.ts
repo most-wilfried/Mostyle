@@ -34,8 +34,10 @@ export type CoiffureExemple = {
    * Photo sous licence, quand elle existe (sinon l'illustration est affichée).
    * Fichier dans public/coiffures/. Source, auteur et licence aussi notés dans docs/images.md.
    */
-  photo?: { fichier: string; largeur: number; hauteur: number; auteur: string; source: string; lien: string; licence: string }
+  photo?: PhotoCoiffure & { autres?: PhotoCoiffure[] }
 }
+
+export type PhotoCoiffure = { fichier: string; largeur: number; hauteur: number; auteur: string; source: string; lien: string; licence: string }
 
 const LISTE: CoiffureExemple[] = [
   {
@@ -598,13 +600,41 @@ const LISTE: CoiffureExemple[] = [
     en: { nom: "Crown braid", resume: "Braids pinned up around the head like a crown.", entretien: "Lasts two to three days, ideal for a ceremony." },
     illustration: { teinte: "miel", coiffure: "chignon", fond: "mint", cheveux: "roux" },
   },
+  {
+    slug: "bantu-knots",
+    nom: "Bantu knots",
+    univers: "femme",
+    duree: 90,
+    prixMin: 3000,
+    prixMax: 6000,
+    typesCheveux: ["crepus", "frises", "boucles"],
+    resume: "Petits chignons enroulés sur tout le crâne, avec des raies nettes.",
+    entretien: "Tient une à deux semaines ; une fois défaits, ils donnent de belles boucles.",
+    motsCles: ["bantu knots", "chignons", "nœuds", "zulu knots"],
+    en: { nom: "Bantu knots", resume: "Small coiled knots all over the head, with sharp parts.", entretien: "Lasts one to two weeks; once undone, they leave defined curls." },
+    illustration: { teinte: "caramel", coiffure: "naturel-attache", fond: "mint" },
+  },
+  {
+    slug: "tresses-perles",
+    nom: "Tresses courtes avec perles",
+    univers: "femme",
+    duree: 240,
+    prixMin: 7000,
+    prixMax: 12000,
+    typesCheveux: ["crepus", "frises", "boucles"],
+    resume: "Tresses mi-courtes décorées de perles et de cauris.",
+    entretien: "Tient quatre à six semaines. Perles et mèches non comprises.",
+    motsCles: ["perles", "cauris", "tresses", "beads", "bob braids"],
+    en: { nom: "Short braids with beads", resume: "Medium-short braids decorated with beads and cowrie shells.", entretien: "Lasts four to six weeks. Beads and extensions not included." },
+    illustration: { teinte: "brune", coiffure: "box-braids", fond: "rose-soft", cheveux: "blond" },
+  },
 ]
 
 /*
  * Ordre d'affichage : chaque univers commence par des cheveux variés,
- * pour que la page d'accueil montre tous les types de cheveux.
+ * avec photo, pour que la page d'accueil montre des peaux et des cheveux variés.
  */
-const EN_TETE = ["degrade-americain", "coupe-classique-raie", "twists-homme", "quiff", "box-braids", "longs-lisses", "afro-volume", "boucles-naturelles"]
+const EN_TETE = ["degrade-americain", "boucles-courtes-homme", "twists-homme", "waves", "box-braids", "boucles-naturelles", "afro-volume", "knotless-braids"]
 const avecPhoto = (c: CoiffureExemple): CoiffureExemple => {
   const photo = (PHOTOS as Record<string, CoiffureExemple["photo"]>)[c.slug]
   return photo ? { ...c, photo } : c

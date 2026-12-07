@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from "lucide-react"
@@ -71,6 +72,30 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
             prioritaire
             className="aspect-[6/7] w-full"
           />
+          {coiffure.photo?.autres && (
+            <ul className="grid grid-cols-3 gap-2 bg-card p-2">
+              {coiffure.photo.autres.map((p, k) => (
+                <li key={p.fichier} className="relative overflow-hidden rounded-md">
+                  <Image
+                    src={`/coiffures/${p.fichier}`}
+                    alt={`${coiffure.nom} (${k + 2})`}
+                    width={p.largeur}
+                    height={p.hauteur}
+                    sizes="(min-width: 768px) 180px, 33vw"
+                    className="aspect-[6/7] w-full object-cover"
+                  />
+                  <a
+                    href={p.lien}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute inset-x-0 bottom-0 truncate bg-foreground/65 px-1.5 py-0.5 text-[0.75rem] text-background hover:underline"
+                  >
+                    {p.auteur}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div>
           <div className="flex flex-wrap gap-2">

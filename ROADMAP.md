@@ -1,58 +1,114 @@
-# ROADMAP — Mostyle
+# Ordre de réalisation
 
-Vue d'ensemble des travaux. Le détail de chaque étape vit dans les issues GitHub ; la référence fonctionnelle est [docs/cadrage.md](docs/cadrage.md).
+Une étape = une issue GitHub, une branche, plusieurs petits commits et une pull request.
+Une étape est terminée quand elle est belle et utilisable sur mobile et ordinateur, sans bouton mort, et validée.
 
-**Objectif de la version 1 :** prouver qu'une personne essaie une coiffure, puis réserve un professionnel.
+## Phase 1 : les interfaces et les premiers comptes
 
-Une seule étape en cours à la fois. Légende : ☐ à faire · ◐ en cours · ☑ terminé.
+### 0. Préparation
+- [ ] Créer le projet Next.js avec TypeScript et Tailwind, sans écraser `CLAUDE.md` ni `ROADMAP.md`
+- [ ] Vérifier `.gitignore` et ajouter un README court
+- [ ] Premier commit et premier push
 
-## Phase 1 — Interfaces, page par page
+### 1. Base visuelle
+- [ ] Couleurs, police et tailles dans le thème
+- [ ] Boutons, champs, cartes, badges
+- [ ] En-tête, menu mobile et pied de page
 
-Toutes les pages avec des données d'exemple. Les boutons répondent, mais il n'y a ni base de données, ni IA, ni paiement.
+### 2. Page d'accueil
+Demande détaillée : `docs/prompts/01-landing-page.md`
+- [ ] En-tête avec Connexion et Inscription, pied de page
+- [ ] Première section et recherche
+- [ ] Coiffures homme et femme
+- [ ] Univers Homme, Femme et Vêtements (bientôt)
+- [ ] Essai rapide sans compte, en démonstration
+- [ ] Étapes, professionnels et questions fréquentes
+- [ ] Pages reliées, en version simple
+- [ ] Ouverture avec le logo
+- [ ] Galerie 3D sur grand écran
 
-| # | Étape | À construire | Terminé quand | État |
-|---|---|---|---|---|
-| 0 | Préparation | Dépôt Git, projet Next.js, README | Le projet démarre et le premier push est fait | ◐ |
-| 1 | Base visuelle | Couleurs, police, boutons, champs, cartes, en-tête, menu mobile, pied de page | Chaque élément est propre sur téléphone et ordinateur | ☐ |
-| 2 | Page d'accueil | Titre, recherche, avant/après, coiffures populaires, trois étapes, aperçu des professionnels | Tous les liens mènent quelque part | ☐ |
-| 3 | Catalogue | Grille, recherche, filtres, cas « aucun résultat » | La recherche fonctionne sur les données d'exemple | ☐ |
-| 4 | Fiche coiffure | Photos, durée, entretien, prix, boutons d'action | On passe du catalogue à la fiche, puis à l'essai | ☐ |
-| 5 | Essai simulé | Consentement, photo, attente, avant/après, cinq suggestions | Le parcours complet se fait sans IA réelle | ☐ |
-| 6 | Professionnels | Liste, filtres, profil, travaux, main-d'œuvre fixe ou discutable, avis | On trouve un professionnel et on lit ses prix | ☐ |
-| 7 | Demande | Prestation, date, budget, salon ou domicile, récapitulatif | Le formulaire vérifie les champs et confirme l'envoi simulé | ☐ |
-| 8 | Inscription et connexion | Choix client ou professionnel, connexion, mot de passe oublié | Les écrans et les messages d'erreur sont prêts | ☐ |
-| 9 | Espace client | Essais enregistrés, favoris, demandes, profil | Toutes les rubriques sont accessibles | ☐ |
-| 10 | Chat simulé | Discussions, proposition de prix, accord, refus, contre-proposition | Une négociation complète peut être jouée | ☐ |
-| 11 | Espace professionnel | Demandes, travaux, tarifs, disponibilités | Le professionnel peut modifier ses données d'exemple | ☐ |
-| 12 | Espace administrateur | Vérifications, signalements, catalogue | Chaque action donne un résultat visible | ☐ |
-| 13 | Finitions | Pages légales, erreur 404, installation sur téléphone, contrôle qualité | Le site est vérifié de 360 à 1440 px | ☐ |
+### 2 bis. Base locale et premiers comptes
+Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/prompts/03-comptes-utilisateurs.md`
+- [ ] Vérifier PostgreSQL et créer la base locale
+- [ ] Inscription, connexion et déconnexion
+- [ ] Page de compte protégée
 
-## Travaux en parallèle
+### 3. Catalogue des coiffures
+- [ ] Grille, recherche et filtres
+- [ ] État « aucun résultat », avec un lien vers les suggestions
 
-- ☐ **Banque d'images** : une quarantaine de coiffures, hommes et femmes, avec droits (licence, accord écrit des modèles ou images générées).
-- ☐ **Test des IA** (dès que la page d'accueil est prête) : 2 ou 3 services, 10 coiffures, 10 volontaires aux cheveux variés. On continue si au moins 7 résultats sur 10 sont jugés crédibles.
-- ☐ **Terrain** : 10 professionnels et 10 clients à Douala ou Yaoundé, sur les prix, la commission et le domicile.
-- ☐ **Nom et domaine** : vérifier Mostyle (domaine .com et .cm, réseaux sociaux, marque à l'OAPI).
-- ☐ **Questions juridiques** : loi n° 2024/017 (données personnelles, transfert à l'étranger), RGPD, conditions d'exercice des métiers, procédure de remise aux autorités.
+### 4. Fiche d'une coiffure
+- [ ] Photos, durée, entretien, fourchette de prix
+- [ ] Boutons « Essayer » et « Trouver un professionnel »
 
-## Phase 2 — Faire fonctionner
+### 5. Parcours d'essai, simulé
+- [ ] Consentement, prise de photo ou import
+- [ ] Attente, puis résultat avant/après avec la mention « simulation »
+- [ ] Cinq suggestions et « Voir d'autres modèles »
 
-Base de données, comptes, vrais profils, demandes, chat en direct, essai par IA (avec quota), paiement mobile (acompte).
+### 6. Vitrine des professionnels
+- [ ] Liste avec filtres : métier, quartier, prix
+- [ ] Profil : travaux, tarifs de main-d'œuvre, critères, avis
 
-## Phase 3 — Ouvrir au public
+### 7. Demande de prestation
+- [ ] Formulaire : prestation, date, budget, chez le professionnel ou à domicile
+- [ ] Récapitulatif et confirmation
 
-Site officiel (OVHcloud), domaine, sauvegardes chiffrées chaque nuit, alerte si le site tombe, validation juridique, une vingtaine de vrais profils, pilote dans une ville.
+### 8. Compléter les comptes
+- [ ] Améliorer les écrans créés à l'étape 2 bis
+- [ ] Vérification de l'adresse et mot de passe oublié, avec un service d'e-mail
+
+### 9. Espace client
+- [ ] Essais enregistrés, favoris, demandes, profil
+
+### 10. Chat et négociation, simulés
+- [ ] Liste des discussions et conversation
+- [ ] « Proposer un prix », accepter, refuser, contre-proposer
+- [ ] Message d'information sur la conservation des échanges
+
+### 11. Espace professionnel
+- [ ] Demandes reçues
+- [ ] Gestion des travaux, des tarifs et des disponibilités
+
+### 12. Espace administrateur
+- [ ] Vérification des professionnels, signalements, catalogue
+
+### 13. Finitions
+- [ ] Pages légales, contact et erreur 404
+- [ ] Installation sur le téléphone (PWA)
+- [ ] Contrôle complet : mobile, accessibilité, vitesse
+
+## En parallèle de la phase 1
+
+- [ ] Réunir la banque d'images : liste de 40 coiffures, source, licence et accord pour chaque photo
+- [ ] Tester 2 ou 3 services d'IA sur 10 coiffures, dès que la page d'accueil est prête
+- [ ] Choisir le nom, vérifier les marques, puis réserver le domaine
+
+## Phase 2 : faire fonctionner
+
+- [ ] Étendre la base aux coiffures, profils et demandes
+- [ ] Catalogue et profils réels
+- [ ] Demandes, puis chat en direct
+- [ ] Essai par IA, avec quota et plafond de dépense
+- [ ] Acompte par paiement mobile
+
+## Phase 3 : ouvrir au public
+
+- [ ] Site officiel, domaine, sauvegardes et surveillance
+- [ ] Validation juridique
+- [ ] Pilote dans une ville, avec une vingtaine de professionnels
 
 ## Ensuite
 
-1. **Domicile sécurisé** (version 2) : vérification d'identité des deux côtés, adresse protégée, contact de confiance, confirmation de fin, bouton SOS, permanence humaine, abonnement Pro et agenda.
-2. **Dressing virtuel** (version 3) : essai de vêtements sur une photo du corps entier, conseils de style, boutiques partenaires.
+- [ ] Prestations à domicile, avec vérification d'identité et alertes
+- [ ] Dressing virtuel
 
-## À décider
+## Rythme proposé
 
-- Douala ou Yaoundé pour le pilote ?
-- Qui travaille sur le projet, et qui est présent au Cameroun ?
-- Qui répond aux alertes quand le domicile ouvre, et à quelles heures ?
-- Quel budget mensuel maximum pour l'IA ?
-- Quelle structure juridique pour encaisser les paiements mobiles ?
-- Quelle date pour la première démonstration ?
+| Moment | Travail |
+| --- | --- |
+| Début de semaine | Choisir une étape et écrire son issue |
+| Pendant la semaine | Construire élément par élément, un commit à chaque fois |
+| Fin de semaine | Tester sur téléphone, corriger, fusionner, préparer l'étape suivante |
+
+Tableau GitHub : `À faire`, `En cours`, `À vérifier`, `Terminé`. Une seule étape en cours à la fois.

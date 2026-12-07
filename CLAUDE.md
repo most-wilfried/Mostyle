@@ -1,5 +1,7 @@
 # CLAUDE.md — Mostyle
 
+Lire aussi [AGENTS.md](AGENTS.md) : règles de Next.js pour les agents (version installée, documentation dans `node_modules/next/dist/docs/`).
+
 Consignes de travail pour Claude Code sur ce dépôt. La référence fonctionnelle est [docs/cadrage.md](docs/cadrage.md) ; l'ordre des travaux est dans [ROADMAP.md](ROADMAP.md).
 
 ## Le projet

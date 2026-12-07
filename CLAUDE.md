@@ -30,16 +30,19 @@ Ne pas ajouter de dépendance lourde sans le justifier dans la pull request.
 
 ## Style visuel
 
-Doux, clair, agréable ; ni couleurs trop foncées ni criardes. Palette retenue par défaut : **1. Ciel, rose et pêche**.
+Doux, clair, agréable ; ni couleurs trop foncées ni criardes. Palette retenue : **2. Bleu pastel, rose et menthe**, la plus légère et la plus fraîche des trois.
 
-| Rôle | Couleur |
-|---|---|
-| Boutons / action principale | `#4675AD` |
-| Bleu doux (fonds, surfaces) | `#DCEAF7` |
-| Rose (touches) | `#F6CFDA` |
-| Pêche (touches) | `#FCE6D4` |
+| Rôle | Couleur | Jeton |
+|---|---|---|
+| Boutons (action principale) | `#B4D4EC` bleu clair | `primary` |
+| Fonds et surfaces | `#E1F0F9` bleu pastel | `sky` |
+| Touches | `#F7D3D9` rose tendre | `rose` |
+| Touches | `#D9EFE5` menthe | `mint` |
+| Texte, y compris sur les boutons | `#1E3A5F` bleu nuit | `ink` |
 
-Le blanc et le bleu dominent ; rose et pêche restent des touches, présentes sur toutes les pages. Définir ces couleurs une seule fois comme jetons de thème Tailwind, jamais en valeur brute dans les composants. Vérifier le contraste du texte (WCAG AA).
+Le blanc et le bleu dominent ; rose et menthe restent des touches, présentes sur toutes les pages. Définir ces couleurs une seule fois comme jetons de thème Tailwind, jamais en valeur brute dans les composants.
+
+**Contraste (WCAG AA, 4,5:1 minimum pour le texte) :** les quatre couleurs de la palette sont trop claires pour porter du texte blanc (blanc sur `#B4D4EC` = 1,55:1). Le texte des boutons et des pages est toujours en `ink` `#1E3A5F` (7,4:1 sur `#B4D4EC`, 9,9:1 sur `#E1F0F9`). Les bords de champs et les icônes seules doivent aussi rester visibles (3:1) : utiliser une nuance plus soutenue du bleu pour eux.
 
 ## Règles de qualité
 

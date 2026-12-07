@@ -183,3 +183,46 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------ ouverture */
+.ouverture {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(60% 50% at 20% 30%, var(--sky), transparent 70%),
+    radial-gradient(55% 45% at 80% 65%, var(--rose-soft), transparent 70%),
+    radial-gradient(50% 40% at 50% 95%, var(--mint), transparent 70%),
+    var(--background);
+  animation: ouverture-sortie 0.45s var(--ease-douce) 1.55s forwards;
+}
+.ouverture-logo {
+  animation: ouverture-logo 0.9s var(--ease-douce) 0.1s both;
+}
+html[data-ouverture="non"] .ouverture {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ouverture {
+    display: none;
+  }
+}
+@keyframes ouverture-sortie {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes ouverture-logo {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

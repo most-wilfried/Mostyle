@@ -6,7 +6,7 @@ Le site n'utilise **aucune photo** pour le moment. La banque de photos sous lice
 
 | Image | Fichier | Source | Auteur | Licence |
 | --- | --- | --- | --- | --- |
-| Logo Mostyle | `assets/brand/logo-original.png`, versions web dans `public/brand/` et `src/app/` | Fourni par le porteur du projet | Porteur du projet | Propriété du projet |
+| Logo Mostyle (version homme et femme, 7 décembre 2026) | `assets/brand/logo-original.png`, versions web dans `src/assets/brand/`, `public/icons/` et `src/app/` | Fourni par le porteur du projet | Porteur du projet | Propriété du projet |
 | Portraits et coiffures illustrés | `src/components/illustrations/portrait.tsx` (SVG dessiné en code) | Créés pour Mostyle | Projet Mostyle | Propriété du projet |
 | Vêtements illustrés | `src/components/illustrations/vetement.tsx` (SVG dessiné en code) | Créés pour Mostyle | Projet Mostyle | Propriété du projet |
 | Image de partage | `src/app/opengraph-image.png` | Générée à partir du logo | Projet Mostyle | Propriété du projet |

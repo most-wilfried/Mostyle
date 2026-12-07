@@ -25,15 +25,23 @@ function terminer() {
 }
 
 export function Ouverture() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const fondRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (document.documentElement.dataset.ouverture === "non") return
+    const conteneur = fondRef.current
+    if (!conteneur || document.documentElement.dataset.ouverture === "non") return
     const minuteur = window.setTimeout(terminer, DUREE_MS + 100)
-    const arreter = demarrerFond(canvasRef.current)
+    // Un canvas neuf à chaque lancement : un contexte WebGL libéré ne peut pas resservir.
+    const canvas = document.createElement("canvas")
+    canvas.className = "absolute inset-0 size-full"
+    canvas.setAttribute("aria-hidden", "true")
+    conteneur.appendChild(canvas)
+    const arreter = demarrerFond(canvas)
+    if (!arreter) canvas.remove() // Sans WebGL : le dégradé CSS reste visible.
     return () => {
       window.clearTimeout(minuteur)
       arreter?.()
+      canvas.remove()
     }
   }, [])
 
@@ -41,7 +49,7 @@ export function Ouverture() {
     <>
       <ScriptEnLigne html={SCRIPT} />
       <div className="ouverture" role="presentation">
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+        <div ref={fondRef} aria-hidden="true" className="absolute inset-0" />
         <div className="ouverture-logo relative">
           <Logo variante="complet" sizes="(min-width: 640px) 224px, 176px" className="w-44 sm:w-56" />
         </div>
@@ -83,8 +91,7 @@ function couleur(nom: string): [number, number, number] {
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
 }
 
-function demarrerFond(canvas: HTMLCanvasElement | null): (() => void) | undefined {
-  if (!canvas) return
+function demarrerFond(canvas: HTMLCanvasElement): (() => void) | undefined {
   let gl: WebGLRenderingContext | null = null
   try {
     gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" })

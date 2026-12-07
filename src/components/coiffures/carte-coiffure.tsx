@@ -2,16 +2,16 @@
 
 import { ClockIcon } from "lucide-react"
 
-import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { formaterDuree, type CoiffureExemple } from "@/data/coiffures"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
+import { VisuelCoiffure } from "./visuel-coiffure"
+
 export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemple; className?: string }) {
   const { langue, t } = useLangue()
-  const { illustration } = coiffure
   return (
     <article
       className={cn(
@@ -20,9 +20,10 @@ export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemp
       )}
     >
       <div className="relative aspect-[6/5] overflow-hidden">
-        <Portrait
-          {...illustration}
-          titre={`${t.coiffures.illustration} ${coiffure.nom}`}
+        <VisuelCoiffure
+          coiffure={coiffure}
+          alt={coiffure.photo ? coiffure.nom : `${t.coiffures.illustration} ${coiffure.nom}`}
+          sizes="(min-width: 1280px) 280px, (min-width: 640px) 45vw, 78vw"
           className="h-full w-full transition-transform duration-500 ease-(--ease-douce) group-hover:scale-[1.04]"
         />
         <Badge variant="outline" className="absolute top-3 left-3 border-transparent bg-card/95 shadow-soft">

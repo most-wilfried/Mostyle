@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { CameraIcon, CheckIcon, InfoIcon } from "lucide-react"
 
-import { Portrait, type Coiffure, type Fond, type Teinte } from "@/components/illustrations/portrait"
+import { Portrait, type Cheveux, type Coiffure, type Fond, type Teinte } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
@@ -16,6 +16,7 @@ type ModeleDemo = {
   id: string
   label: string
   teinte: Teinte
+  cheveux?: Cheveux
   depart: Coiffure
   barbe?: boolean
   propositions: { coiffure: Coiffure; nom: string; fond: Fond }[]
@@ -60,6 +61,19 @@ const MODELES: ModeleDemo[] = [
       { coiffure: "box-braids", nom: "Box braids", fond: "primary" },
     ],
   },
+  {
+    id: "d",
+    label: "4",
+    teinte: "claire",
+    cheveux: "chatain",
+    depart: "longs-lisses",
+    propositions: [
+      { coiffure: "carre", nom: "Carré", fond: "sky" },
+      { coiffure: "frange", nom: "Cheveux longs avec frange", fond: "rose-soft" },
+      { coiffure: "queue-de-cheval", nom: "Queue-de-cheval haute", fond: "mint" },
+      { coiffure: "boucles", nom: "Boucles naturelles", fond: "primary" },
+    ],
+  },
 ]
 
 /* Nom de la coiffure dans la langue choisie (repris du catalogue quand il existe). */
@@ -74,6 +88,10 @@ const SLUG_PAR_DESSIN: Partial<Record<Coiffure, string>> = {
   "locks-homme": "locks-homme",
   "nattes-collees": "nattes-collees",
   "tissage-lisse": "tissage-lisse",
+  carre: "carre",
+  frange: "frange",
+  "queue-de-cheval": "queue-de-cheval",
+  boucles: "boucles-naturelles",
 }
 
 export function EssaiRapide() {
@@ -102,7 +120,7 @@ export function EssaiRapide() {
 
           <fieldset className="mt-7">
             <legend className="text-sm font-bold">{t.essai.etape1}</legend>
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex flex-wrap gap-3">
               {MODELES.map((m) => {
                 const actif = m.id === modele.id
                 return (
@@ -116,11 +134,11 @@ export function EssaiRapide() {
                       setChoix(0)
                     }}
                     className={cn(
-                      "relative size-20 overflow-hidden rounded-2xl border-2 bg-card transition-[border-color,box-shadow] sm:size-24",
+                      "relative size-[4.5rem] overflow-hidden rounded-2xl border-2 bg-card transition-[border-color,box-shadow] sm:size-24",
                       actif ? "border-accent-strong shadow-lift" : "border-transparent shadow-soft hover:border-input"
                     )}
                   >
-                    <Portrait teinte={m.teinte} coiffure={m.depart} barbe={m.barbe} fond="sky" className="h-full w-full" />
+                    <Portrait teinte={m.teinte} cheveux={m.cheveux} coiffure={m.depart} barbe={m.barbe} fond="sky" className="h-full w-full" />
                     {actif && (
                       <span className="absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-full bg-accent-strong text-card">
                         <CheckIcon aria-hidden="true" className="size-4" />
@@ -149,7 +167,7 @@ export function EssaiRapide() {
                     )}
                   >
                     <span className="size-8 shrink-0 overflow-hidden rounded-lg">
-                      <Portrait teinte={modele.teinte} coiffure={p.coiffure} fond={p.fond} className="h-full w-full" />
+                      <Portrait teinte={modele.teinte} cheveux={modele.cheveux} coiffure={p.coiffure} fond={p.fond} className="h-full w-full" />
                     </span>
                     {nomDe(p)}
                   </button>
@@ -174,8 +192,8 @@ export function EssaiRapide() {
             key={modele.id + choix}
             libelle={`${t.essai.comparer} ${nomDe(proposition)}`}
             className="mx-auto aspect-[6/7] w-full max-w-lg shadow-lift"
-            avant={<Portrait teinte={modele.teinte} coiffure={modele.depart} barbe={modele.barbe} fond="sky" className="h-full w-full" />}
-            apres={<Portrait teinte={modele.teinte} coiffure={proposition.coiffure} barbe={modele.barbe} fond={proposition.fond} className="h-full w-full" />}
+            avant={<Portrait teinte={modele.teinte} cheveux={modele.cheveux} coiffure={modele.depart} barbe={modele.barbe} fond="sky" className="h-full w-full" />}
+            apres={<Portrait teinte={modele.teinte} cheveux={modele.cheveux} coiffure={proposition.coiffure} barbe={modele.barbe} fond={proposition.fond} className="h-full w-full" />}
           />
           <p className="mx-auto mt-4 flex max-w-lg items-start gap-2 text-sm text-muted-foreground">
             <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

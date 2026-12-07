@@ -32,7 +32,7 @@ export async function Univers() {
               <div className="grid h-52 grid-cols-3 gap-1.5 bg-rose-soft p-1.5">
                 <Portrait teinte="brune" coiffure="degrade" fond="sky" barbe className="h-full w-full rounded-xl" />
                 <Portrait teinte="ebene" coiffure="locks-homme" fond="rose" className="h-full w-full rounded-xl" />
-                <Portrait teinte="miel" coiffure="waves" fond="mint" className="h-full w-full rounded-xl" />
+                <Portrait teinte="claire" cheveux="chatain" coiffure="quiff" fond="mint" className="h-full w-full rounded-xl" />
               </div>
               <div className="flex flex-1 items-center justify-between gap-3 p-5">
                 <div>
@@ -52,7 +52,7 @@ export async function Univers() {
             >
               <div className="grid h-52 grid-cols-3 gap-1.5 bg-sky p-1.5">
                 <Portrait teinte="caramel" coiffure="box-braids" fond="rose-soft" className="h-full w-full rounded-xl" />
-                <Portrait teinte="brune" coiffure="afro-volume" fond="primary" className="h-full w-full rounded-xl" />
+                <Portrait teinte="claire" cheveux="blond" coiffure="longs-lisses" fond="primary" className="h-full w-full rounded-xl" />
                 <Portrait teinte="ebene" coiffure="vanilles" fond="mint" className="h-full w-full rounded-xl" />
               </div>
               <div className="flex flex-1 items-center justify-between gap-3 p-5">

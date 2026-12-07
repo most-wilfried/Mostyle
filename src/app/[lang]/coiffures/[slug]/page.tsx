@@ -4,7 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from "lucide-react"
 
-import { Portrait } from "@/components/illustrations/portrait"
+import { VisuelCoiffure } from "@/components/coiffures/visuel-coiffure"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { COIFFURES, formaterDuree, trouverCoiffure } from "@/data/coiffures"
@@ -64,7 +64,13 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
   return (
       <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div className="overflow-hidden rounded-3xl border border-border shadow-lift">
-          <Portrait {...coiffure.illustration} titre={`${t.coiffures.illustration} ${coiffure.nom}`} className="aspect-[6/7] w-full" />
+          <VisuelCoiffure
+            coiffure={coiffure}
+            alt={coiffure.photo ? coiffure.nom : `${t.coiffures.illustration} ${coiffure.nom}`}
+            sizes="(min-width: 768px) 560px, 100vw"
+            prioritaire
+            className="aspect-[6/7] w-full"
+          />
         </div>
         <div>
           <div className="flex flex-wrap gap-2">

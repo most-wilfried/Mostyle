@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Mode sombre : classe .dark sur <html>, posée avant l'affichage (voir src/components/theme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Thème Mostyle — bleu pastel, rose et menthe (voir CLAUDE.md).
  * Toutes les couleurs sont déclarées ici, une seule fois.
@@ -34,6 +37,38 @@
   --mint-strong: #2f6b54;
   --rose-strong: #8a2e45;
   --radius: 1.25rem;
+  color-scheme: light;
+}
+
+/* Mode sombre : bleu nuit doux, touches pastel assombries. Contrastes vérifiés (7:1 et plus). */
+.dark {
+  --background: #0e1824;
+  --foreground: #e7eef6;
+  --card: #152230;
+  --card-foreground: #e7eef6;
+  --popover: #152230;
+  --popover-foreground: #e7eef6;
+  --primary: #b4d4ec;
+  --primary-hover: #c9e1f3;
+  --primary-foreground: #16273a;
+  --secondary: #1c2e42;
+  --secondary-foreground: #e7eef6;
+  --muted: #1a2a3b;
+  --muted-foreground: #a7b6c6;
+  --accent: #3a2633;
+  --accent-foreground: #f3dbe3;
+  --accent-strong: #9cc3ec;
+  --destructive: #ff8a7a;
+  --border: #263749;
+  --input: #34485e;
+  --ring: #9cc3ec;
+  --sky: #17293c;
+  --rose: #4a2f3d;
+  --rose-soft: #2f2230;
+  --mint: #1d3a33;
+  --mint-strong: #9fdcc2;
+  --rose-strong: #f4b6c4;
+  color-scheme: dark;
 }
 
 @theme inline {

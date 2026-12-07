@@ -26,6 +26,7 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 - [x] Pages reliées, en version simple
 - [x] Ouverture avec le logo
 - [ ] Galerie 3D sur grand écran : reportée, cartes à la place (licence non vérifiée et poids, voir `docs/licences.md`)
+- [x] Mode clair et mode sombre, choix de la langue (français, anglais)
 - [ ] Validation de la page d'accueil
 
 ### 2 bis. Base locale et premiers comptes

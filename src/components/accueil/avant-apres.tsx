@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react"
 
+import { useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
 
 type AvantApresProps = {
@@ -18,6 +19,7 @@ type AvantApresProps = {
  */
 export function AvantApres({ avant, apres, libelle, className, initial = 50 }: AvantApresProps) {
   const [position, setPosition] = useState(initial)
+  const { t } = useLangue()
   const id = useId()
 
   return (
@@ -31,10 +33,10 @@ export function AvantApres({ avant, apres, libelle, className, initial = 50 }: A
       </div>
 
       <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-card/90 px-2.5 py-1 text-[0.8125rem] font-semibold shadow-soft">
-        Avant
+        {t.avantApres.avant}
       </span>
       <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-card/90 px-2.5 py-1 text-[0.8125rem] font-semibold shadow-soft">
-        Après
+        {t.avantApres.apres}
       </span>
 
       <div
@@ -59,7 +61,7 @@ export function AvantApres({ avant, apres, libelle, className, initial = 50 }: A
         max={100}
         value={position}
         onChange={(e) => setPosition(Number(e.target.value))}
-        aria-valuetext={`${position} % de l'image avant visible`}
+        aria-valuetext={`${position} ${t.avantApres.position}`}
         className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0"
       />
       <span className="pointer-events-none absolute inset-0 rounded-2xl ring-ring/60 peer-focus-visible:ring-4" />

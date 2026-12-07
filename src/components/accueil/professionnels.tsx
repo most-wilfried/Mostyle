@@ -3,38 +3,42 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { CarteProfessionnel } from "@/components/professionnels/carte-professionnel"
 import { Button } from "@/components/ui/button"
-import { PROFESSIONNELS } from "@/data/professionnels"
+import { professionnelsEn } from "@/data/professionnels"
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
-export function Professionnels() {
+export async function Professionnels() {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
   return (
     <section id="professionnels" aria-labelledby="titre-professionnels" className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="surtitre">Professionnels</p>
+            <p className="surtitre">{t.pros.surtitre}</p>
             <h2 id="titre-professionnels" className="titre-section mt-2 max-w-2xl">
-              Des mains expertes, près de chez vous
+              {t.pros.titre}
             </h2>
             <p className="mt-2 max-w-xl text-muted-foreground">
-              Coiffure, barbier, manucure, esthétique : chacun montre ses travaux et fixe le prix de sa main-d&apos;œuvre.
+              {t.pros.texte}
             </p>
           </div>
           <Button asChild variant="outline" className="self-start sm:self-auto">
-            <Link href="/professionnels">
-              Voir les professionnels
+            <Link href={lien(langue, "/professionnels")}>
+              {t.pros.voir}
               <ArrowRightIcon aria-hidden="true" />
             </Link>
           </Button>
         </div>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PROFESSIONNELS.map((pro) => (
+          {professionnelsEn(langue).map((pro) => (
             <li key={pro.id} className="apparition">
-              <CarteProfessionnel pro={pro} />
+              <CarteProfessionnel pro={pro} langue={langue} t={t} />
             </li>
           ))}
         </ul>
         <p className="mt-4 text-[0.8125rem] text-muted-foreground">
-          Profils, noms et prix fictifs, présentés à titre d&apos;exemple avant l&apos;ouverture.
+          {t.pros.avertissement}
         </p>
       </div>
     </section>

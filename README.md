@@ -11,6 +11,12 @@ npm run dev      # puis ouvrir http://localhost:3000
 
 Autres commandes : `npm run lint`, `npm run typecheck`, `npm run build`.
 
+## Langues et thème
+
+- Français : http://localhost:3000 · Anglais : http://localhost:3000/en
+- Textes de l'interface : `src/i18n/dictionnaires/` (`fr.ts`, `en.ts`).
+- Mode clair ou sombre : bouton dans l'en-tête (ou dans le menu sur téléphone). Par défaut, le réglage de l'appareil.
+
 ## Documents
 
 - [CLAUDE.md](CLAUDE.md) : règles de travail (style, qualité, sécurité).

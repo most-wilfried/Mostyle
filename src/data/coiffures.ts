@@ -4,6 +4,7 @@
  */
 
 import type { Cheveux, Coiffure, Fond, Teinte } from "@/components/illustrations/portrait"
+import type { Langue } from "@/i18n/config"
 
 export type Univers = "homme" | "femme"
 
@@ -18,8 +19,10 @@ export type CoiffureExemple = {
   prixMax: number
   resume: string
   entretien: string
-  /** Mots tapés par les gens pour la trouver, noms locaux compris. */
+  /** Mots tapés par les gens pour la trouver, noms locaux et anglais compris. */
   motsCles: string[]
+  /** Textes en anglais (le français est dans nom, resume et entretien). */
+  en: { nom: string; resume: string; entretien: string }
   illustration: { teinte: Teinte; coiffure: Coiffure; fond: Fond; cheveux?: Cheveux; barbe?: boolean }
 }
 
@@ -33,7 +36,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 2500,
     resume: "Côtés très courts qui s'allongent vers le dessus, contours nets.",
     entretien: "Retouche des contours toutes les deux semaines.",
-    motsCles: ["fade", "taper", "degrade", "dégradé", "court", "barbier"],
+    motsCles: ["fade", "taper", "degrade", "dégradé", "court", "barbier", "fade", "taper", "skin fade"],
+    en: { nom: "Skin fade", resume: "Very short sides that blend into a longer top, with sharp edges.", entretien: "Edge-up every two weeks." },
     illustration: { teinte: "brune", coiffure: "degrade", fond: "sky", barbe: true },
   },
   {
@@ -45,7 +49,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 3000,
     resume: "Cheveux courts brossés en vagues régulières sur tout le crâne.",
     entretien: "Brossage quotidien et durag la nuit.",
-    motsCles: ["waves", "vagues", "360", "brosse"],
+    motsCles: ["waves", "vagues", "360", "brosse", "waves", "360"],
+    en: { nom: "Waves", resume: "Short hair brushed into regular waves all over the head.", entretien: "Daily brushing and a durag at night." },
     illustration: { teinte: "caramel", coiffure: "waves", fond: "mint" },
   },
   {
@@ -57,7 +62,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 5000,
     resume: "Petites vanilles sur le dessus, côtés plus courts.",
     entretien: "Hydratation deux fois par semaine, à refaire après trois semaines.",
-    motsCles: ["twists", "vanilles", "torsades", "sponge"],
+    motsCles: ["twists", "vanilles", "torsades", "sponge", "twists", "sponge twists"],
+    en: { nom: "Short twists", resume: "Small twists on top, shorter sides.", entretien: "Moisturise twice a week, redo after three weeks." },
     illustration: { teinte: "ebene", coiffure: "twists-homme", fond: "rose-soft" },
   },
   {
@@ -69,7 +75,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 15000,
     resume: "Mèches nouées qui se forment avec le temps, départ ou entretien.",
     entretien: "Resserrage des racines toutes les quatre à six semaines.",
-    motsCles: ["locks", "dreads", "dreadlocks", "locs"],
+    motsCles: ["locks", "dreads", "dreadlocks", "locs", "locs", "dreads", "dreadlocks"],
+    en: { nom: "Locs", resume: "Knotted strands that form over time, starter or maintenance.", entretien: "Root retwist every four to six weeks." },
     illustration: { teinte: "brune", coiffure: "locks-homme", fond: "primary" },
   },
   {
@@ -81,7 +88,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 5000,
     resume: "Nattes collées au crâne, de l'avant vers l'arrière.",
     entretien: "Foulard la nuit, tient environ deux semaines.",
-    motsCles: ["cornrows", "nattes", "tresses", "plaquées", "collées"],
+    motsCles: ["cornrows", "nattes", "tresses", "plaquées", "collées", "cornrows", "braids"],
+    en: { nom: "Cornrows", resume: "Braids close to the scalp, from front to back.", entretien: "Scarf at night, lasts about two weeks." },
     illustration: { teinte: "miel", coiffure: "tresses-plaquees", fond: "mint" },
   },
   {
@@ -93,7 +101,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 2000,
     resume: "Volume naturel taillé de façon régulière, contours propres.",
     entretien: "Taille toutes les trois à quatre semaines.",
-    motsCles: ["afro", "naturel", "court", "coupe"],
+    motsCles: ["afro", "naturel", "court", "coupe", "afro", "natural", "short", "haircut"],
+    en: { nom: "Short afro", resume: "Natural volume trimmed evenly, with clean edges.", entretien: "Trim every three to four weeks." },
     illustration: { teinte: "ebene", coiffure: "afro-court", fond: "rose" },
   },
   {
@@ -105,7 +114,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 15000,
     resume: "Tresses individuelles avec mèches, de taille moyenne.",
     entretien: "Tient six à huit semaines. Mèches non comprises.",
-    motsCles: ["box braids", "tresses", "nattes", "mèches", "braids"],
+    motsCles: ["box braids", "tresses", "nattes", "mèches", "braids", "box braids", "braids", "extensions"],
+    en: { nom: "Box braids", resume: "Individual braids with extensions, medium size.", entretien: "Lasts six to eight weeks. Extensions not included." },
     illustration: { teinte: "caramel", coiffure: "box-braids", fond: "rose-soft" },
   },
   {
@@ -117,7 +127,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 12000,
     resume: "Mèches torsadées à deux brins, souples et légères.",
     entretien: "Tient quatre à six semaines, hydratation des racines.",
-    motsCles: ["vanilles", "twists", "torsades", "senegalese"],
+    motsCles: ["vanilles", "twists", "torsades", "senegalese", "twists", "senegalese", "two-strand"],
+    en: { nom: "Senegalese twists", resume: "Two-strand twisted extensions, soft and light.", entretien: "Lasts four to six weeks, moisturise the roots." },
     illustration: { teinte: "ebene", coiffure: "vanilles", fond: "mint" },
   },
   {
@@ -129,7 +140,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 4000,
     resume: "Cheveux naturels démêlés, mis en forme pour un grand volume.",
     entretien: "Hydratation régulière, coiffage à l'eau et au beurre de karité.",
-    motsCles: ["afro", "naturel", "volume", "crépus"],
+    motsCles: ["afro", "naturel", "volume", "crépus", "afro", "natural", "volume", "kinky"],
+    en: { nom: "Natural afro", resume: "Natural hair detangled and shaped for big volume.", entretien: "Regular moisturising, styling with water and shea butter." },
     illustration: { teinte: "brune", coiffure: "afro-volume", fond: "sky" },
   },
   {
@@ -141,7 +153,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 6000,
     resume: "Cheveux tirés et rassemblés en chignon sur le haut de la tête.",
     entretien: "Idéal pour un événement, se défait le soir même.",
-    motsCles: ["chignon", "bun", "attaché", "mariage", "cérémonie"],
+    motsCles: ["chignon", "bun", "attaché", "mariage", "cérémonie", "bun", "updo", "wedding", "ceremony"],
+    en: { nom: "High bun", resume: "Hair pulled up and gathered into a bun on top of the head.", entretien: "Ideal for an event, taken down the same evening." },
     illustration: { teinte: "miel", coiffure: "chignon", fond: "primary" },
   },
   {
@@ -153,7 +166,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 10000,
     resume: "Mèches lisses cousues sur une base de nattes, raie de côté.",
     entretien: "Tient quatre à six semaines. Mèches non comprises.",
-    motsCles: ["tissage", "lisse", "weave", "mèches"],
+    motsCles: ["tissage", "lisse", "weave", "mèches", "weave", "straight", "sew-in", "extensions"],
+    en: { nom: "Straight weave", resume: "Straight extensions sewn onto braided base, side part.", entretien: "Lasts four to six weeks. Extensions not included." },
     illustration: { teinte: "caramel", coiffure: "tissage-lisse", fond: "sky" },
   },
   {
@@ -165,7 +179,8 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 8000,
     resume: "Nattes plaquées terminées par deux longues tresses.",
     entretien: "Tient deux à trois semaines, foulard la nuit.",
-    motsCles: ["nattes", "collées", "cornrows", "tresses", "feed-in"],
+    motsCles: ["nattes", "collées", "cornrows", "tresses", "feed-in", "cornrows", "feed-in", "braids"],
+    en: { nom: "Feed-in braids", resume: "Cornrows finished with two long braids.", entretien: "Lasts two to three weeks, scarf at night." },
     illustration: { teinte: "brune", coiffure: "nattes-collees", fond: "rose" },
   },
   {
@@ -177,13 +192,20 @@ export const COIFFURES: CoiffureExemple[] = [
     prixMax: 3500,
     resume: "Cheveux naturels courts, taillés pour dessiner le visage.",
     entretien: "Taille toutes les quatre semaines.",
-    motsCles: ["court", "coupe", "twa", "naturel"],
+    motsCles: ["court", "coupe", "twa", "naturel", "short", "haircut", "twa", "natural"],
+    en: { nom: "Short cut", resume: "Short natural hair, shaped to frame the face.", entretien: "Trim every four weeks." },
     illustration: { teinte: "ebene", coiffure: "coupe-courte", fond: "mint" },
   },
 ]
 
-export function trouverCoiffure(slug: string) {
-  return COIFFURES.find((c) => c.slug === slug)
+/** Coiffures avec leurs textes dans la langue demandée. */
+export function coiffuresEn(langue: Langue): CoiffureExemple[] {
+  if (langue === "fr") return COIFFURES
+  return COIFFURES.map((c) => ({ ...c, nom: c.en.nom, resume: c.en.resume, entretien: c.en.entretien }))
+}
+
+export function trouverCoiffure(slug: string, langue: Langue = "fr") {
+  return coiffuresEn(langue).find((c) => c.slug === slug)
 }
 
 function normaliser(texte: string) {
@@ -205,10 +227,8 @@ export function rechercherCoiffures(liste: CoiffureExemple[], requete: string) {
 }
 
 export function formaterDuree(minutes: number) {
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60) return `${minutes}\u00a0min`
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return m ? `${h} h ${m}` : `${h} h`
+  return m ? `${h}\u00a0h\u00a0${m}` : `${h}\u00a0h`
 }
-
-export const LIBELLE_UNIVERS: Record<Univers, string> = { homme: "Homme", femme: "Femme" }

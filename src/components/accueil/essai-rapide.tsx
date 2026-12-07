@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { CameraIcon, CheckIcon, InfoIcon } from "lucide-react"
 
 import { Portrait, type Coiffure, type Fond, type Teinte } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { LienLocal, useLangue } from "@/i18n/client"
+import { coiffuresEn } from "@/data/coiffures"
 import { cn } from "@/lib/utils"
 
 import { AvantApres } from "./avant-apres"
@@ -24,7 +25,7 @@ type ModeleDemo = {
 const MODELES: ModeleDemo[] = [
   {
     id: "a",
-    label: "Portrait 1",
+    label: "1",
     teinte: "caramel",
     depart: "naturel-attache",
     propositions: [
@@ -36,7 +37,7 @@ const MODELES: ModeleDemo[] = [
   },
   {
     id: "b",
-    label: "Portrait 2",
+    label: "2",
     teinte: "brune",
     depart: "ras",
     barbe: true,
@@ -49,7 +50,7 @@ const MODELES: ModeleDemo[] = [
   },
   {
     id: "c",
-    label: "Portrait 3",
+    label: "3",
     teinte: "ebene",
     depart: "coupe-courte",
     propositions: [
@@ -61,7 +62,24 @@ const MODELES: ModeleDemo[] = [
   },
 ]
 
+/* Nom de la coiffure dans la langue choisie (repris du catalogue quand il existe). */
+const SLUG_PAR_DESSIN: Partial<Record<Coiffure, string>> = {
+  "box-braids": "box-braids",
+  vanilles: "vanilles",
+  "afro-volume": "afro-volume",
+  chignon: "chignon-haut",
+  degrade: "degrade-americain",
+  waves: "waves",
+  "twists-homme": "twists-homme",
+  "locks-homme": "locks-homme",
+  "nattes-collees": "nattes-collees",
+  "tissage-lisse": "tissage-lisse",
+}
+
 export function EssaiRapide() {
+  const { langue, t } = useLangue()
+  const catalogue = coiffuresEn(langue)
+  const nomDe = (p: { coiffure: Coiffure; nom: string }) => catalogue.find((c) => c.slug === SLUG_PAR_DESSIN[p.coiffure])?.nom ?? p.nom
   const [modeleId, setModeleId] = useState(MODELES[0].id)
   const [choix, setChoix] = useState(0)
   const modele = MODELES.find((m) => m.id === modeleId) ?? MODELES[0]
@@ -72,18 +90,18 @@ export function EssaiRapide() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
         <div className="lg:sticky lg:top-28">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="exemple">Démonstration</Badge>
-            <Badge variant="simulation">Simulation</Badge>
+            <Badge variant="exemple">{t.essai.demonstration}</Badge>
+            <Badge variant="simulation">{t.essai.simulation}</Badge>
           </div>
           <h2 id="titre-essai" className="titre-section mt-3">
-            Essai rapide, sans compte
+            {t.essai.titre}
           </h2>
           <p className="mt-3 max-w-md text-muted-foreground">
-            Choisissez un portrait d&apos;exemple, puis une coiffure. Faites glisser le curseur pour comparer l&apos;avant et l&apos;après.
+            {t.essai.texte}
           </p>
 
           <fieldset className="mt-7">
-            <legend className="text-sm font-bold">1. Choisissez un portrait</legend>
+            <legend className="text-sm font-bold">{t.essai.etape1}</legend>
             <div className="mt-3 flex gap-3">
               {MODELES.map((m) => {
                 const actif = m.id === modele.id
@@ -92,7 +110,7 @@ export function EssaiRapide() {
                     key={m.id}
                     type="button"
                     aria-pressed={actif}
-                    aria-label={m.label}
+                    aria-label={`${t.essai.portrait} ${m.label}`}
                     onClick={() => {
                       setModeleId(m.id)
                       setChoix(0)
@@ -115,7 +133,7 @@ export function EssaiRapide() {
           </fieldset>
 
           <fieldset className="mt-6">
-            <legend className="text-sm font-bold">2. Choisissez une coiffure</legend>
+            <legend className="text-sm font-bold">{t.essai.etape2}</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {modele.propositions.map((p, i) => {
                 const actif = i === choix
@@ -133,7 +151,7 @@ export function EssaiRapide() {
                     <span className="size-8 shrink-0 overflow-hidden rounded-lg">
                       <Portrait teinte={modele.teinte} coiffure={p.coiffure} fond={p.fond} className="h-full w-full" />
                     </span>
-                    {p.nom}
+                    {nomDe(p)}
                   </button>
                 )
               })}
@@ -142,26 +160,26 @@ export function EssaiRapide() {
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg">
-              <Link href="/essai">
+              <LienLocal href="/essai">
                 <CameraIcon aria-hidden="true" />
-                Essayer avec ma photo
-              </Link>
+                {t.essai.avecMaPhoto}
+              </LienLocal>
             </Button>
-            <p className="text-sm text-muted-foreground">Bientôt disponible, avec votre accord.</p>
+            <p className="text-sm text-muted-foreground">{t.essai.bientot}</p>
           </div>
         </div>
 
         <div>
           <AvantApres
             key={modele.id + choix}
-            libelle={`Comparer le portrait avant et la coiffure ${proposition.nom}`}
+            libelle={`${t.essai.comparer} ${nomDe(proposition)}`}
             className="mx-auto aspect-[6/7] w-full max-w-lg shadow-lift"
             avant={<Portrait teinte={modele.teinte} coiffure={modele.depart} barbe={modele.barbe} fond="sky" className="h-full w-full" />}
             apres={<Portrait teinte={modele.teinte} coiffure={proposition.coiffure} barbe={modele.barbe} fond={proposition.fond} className="h-full w-full" />}
           />
           <p className="mx-auto mt-4 flex max-w-lg items-start gap-2 text-sm text-muted-foreground">
             <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            Démonstration avec des illustrations. Le vrai essai sera une simulation : le résultat réel dépend de vos cheveux et du savoir-faire du professionnel.
+            {t.essai.note}
           </p>
         </div>
       </div>

@@ -4,13 +4,15 @@ import { ImagesIcon, InboxIcon, TagIcon } from "lucide-react"
 import { Portrait } from "@/components/illustrations/portrait"
 import { Button } from "@/components/ui/button"
 
-const AVANTAGES = [
-  { icone: ImagesIcon, titre: "Montrez vos travaux", texte: "Une vitrine avec vos réalisations, vos spécialités et votre quartier." },
-  { icone: TagIcon, titre: "Fixez vos prix", texte: "Prix fixe ou discutable, selon les critères que vous choisissez." },
-  { icone: InboxIcon, titre: "Recevez des demandes", texte: "Des clients qui ont déjà vu la coiffure sur eux et savent ce qu'ils veulent." },
-]
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
-export function EspacePro() {
+const ICONES = [ImagesIcon, TagIcon, InboxIcon]
+
+export async function EspacePro() {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  const AVANTAGES = t.espacePro.avantages.map((a, i) => ({ ...a, icone: ICONES[i] }))
   return (
     <section aria-labelledby="titre-pro" className="px-4 py-8 sm:px-6 sm:py-12">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-sky via-rose-soft to-mint p-6 sm:p-10 lg:p-14">
@@ -19,9 +21,9 @@ export function EspacePro() {
           <Portrait teinte="caramel" coiffure="chignon" fond="rose" className="mt-10 size-40 rotate-[5deg] rounded-3xl shadow-lift" />
         </div>
         <div className="relative max-w-2xl">
-          <p className="surtitre">Vous êtes professionnel ?</p>
+          <p className="surtitre">{t.espacePro.surtitre}</p>
           <h2 id="titre-pro" className="titre-section mt-2">
-            Faites-vous connaître des clients qui vous cherchent
+            {t.espacePro.titre}
           </h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
             {AVANTAGES.map((a) => (
@@ -33,7 +35,7 @@ export function EspacePro() {
             ))}
           </ul>
           <Button asChild size="lg" className="mt-7">
-            <Link href="/inscription?role=professionnel">Créer mon profil professionnel</Link>
+            <Link href={lien(langue, "/inscription?role=professionnel")}>{t.espacePro.bouton}</Link>
           </Button>
         </div>
       </div>

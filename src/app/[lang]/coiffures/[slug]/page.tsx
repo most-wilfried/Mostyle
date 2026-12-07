@@ -7,26 +7,30 @@ import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from 
 import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { COIFFURES, formaterDuree, LIBELLE_UNIVERS, trouverCoiffure } from "@/data/coiffures"
+import { COIFFURES, formaterDuree, trouverCoiffure } from "@/data/coiffures"
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { fourchetteFcfa } from "@/lib/site"
 
 export function generateStaticParams() {
   return COIFFURES.map((c) => ({ slug: c.slug }))
 }
 
-export async function generateMetadata({ params }: PageProps<"/coiffures/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/coiffures/[slug]">): Promise<Metadata> {
   const { slug } = await params
-  const coiffure = trouverCoiffure(slug)
+  const coiffure = trouverCoiffure(slug, await getLangue())
   return coiffure ? { title: coiffure.nom, description: coiffure.resume } : {}
 }
 
-export default function FicheCoiffure({ params }: PageProps<"/coiffures/[slug]">) {
+export default async function FicheCoiffure({ params }: PageProps<"/[lang]/coiffures/[slug]">) {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <Button asChild variant="ghost" className="-ml-3">
-        <Link href="/coiffures">
+        <Link href={lien(langue, "/coiffures")}>
           <ArrowLeftIcon aria-hidden="true" />
-          Toutes les coiffures
+          {t.pages.fiche.retour}
         </Link>
       </Button>
       <Suspense fallback={<FicheSquelette />}>
@@ -49,20 +53,23 @@ function FicheSquelette() {
   )
 }
 
-async function Fiche({ params }: { params: PageProps<"/coiffures/[slug]">["params"] }) {
+async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">["params"] }) {
   const { slug } = await params
-  const coiffure = trouverCoiffure(slug)
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  const f = t.pages.fiche
+  const coiffure = trouverCoiffure(slug, langue)
   if (!coiffure) notFound()
 
   return (
       <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div className="overflow-hidden rounded-3xl border border-border shadow-lift">
-          <Portrait {...coiffure.illustration} titre={`Illustration : ${coiffure.nom}`} className="aspect-[6/7] w-full" />
+          <Portrait {...coiffure.illustration} titre={`${t.coiffures.illustration} ${coiffure.nom}`} className="aspect-[6/7] w-full" />
         </div>
         <div>
           <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary">{LIBELLE_UNIVERS[coiffure.univers]}</Badge>
-            <Badge variant="exemple">Fiche d&apos;exemple</Badge>
+            <Badge variant="secondary">{coiffure.univers === "homme" ? t.coiffures.homme : t.coiffures.femme}</Badge>
+            <Badge variant="exemple">{f.ficheExemple}</Badge>
           </div>
           <h1 className="titre-hero mt-3">{coiffure.nom}</h1>
           <p className="mt-3 text-lg text-muted-foreground">{coiffure.resume}</p>
@@ -71,39 +78,41 @@ async function Fiche({ params }: { params: PageProps<"/coiffures/[slug]">["param
             <div className="rounded-2xl bg-sky p-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <ClockIcon aria-hidden="true" className="size-4" />
-                Durée
+                {f.duree}
               </dt>
-              <dd className="mt-1 text-lg font-bold">Environ {formaterDuree(coiffure.duree)}</dd>
+              <dd className="mt-1 text-lg font-bold">
+                {f.environ} {formaterDuree(coiffure.duree)}
+              </dd>
             </div>
             <div className="rounded-2xl bg-rose-soft p-4">
-              <dt className="text-sm text-muted-foreground">Main-d&apos;œuvre indicative</dt>
+              <dt className="text-sm text-muted-foreground">{f.prix}</dt>
               <dd className="mt-1 text-lg font-bold">
-                {fourchetteFcfa(coiffure.prixMin, coiffure.prixMax)}
+                {fourchetteFcfa(coiffure.prixMin, coiffure.prixMax, langue)}
               </dd>
             </div>
             <div className="col-span-2 rounded-2xl bg-mint/60 p-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <SparklesIcon aria-hidden="true" className="size-4" />
-                Entretien
+                {f.entretien}
               </dt>
               <dd className="mt-1">{coiffure.entretien}</dd>
             </div>
           </dl>
           <p className="mt-3 text-[0.8125rem] text-muted-foreground">
-            Chaque professionnel fixe son prix. Mèches et déplacement sont comptés à part.
+            {f.note}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/essai">
+              <Link href={lien(langue, "/essai")}>
                 <ScanFaceIcon aria-hidden="true" />
-                Essayer cette coiffure
+                {f.essayer}
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/professionnels">
+              <Link href={lien(langue, "/professionnels")}>
                 <UsersIcon aria-hidden="true" />
-                Trouver un professionnel
+                {f.trouver}
               </Link>
             </Button>
           </div>

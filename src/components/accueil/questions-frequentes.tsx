@@ -1,26 +1,32 @@
 import { ChevronDownIcon } from "lucide-react"
 
-import { QUESTIONS } from "@/data/questions"
+import Link from "next/link"
 
-export function QuestionsFrequentes() {
+import { QUESTIONS } from "@/data/questions"
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
+
+export async function QuestionsFrequentes() {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
   return (
     <section id="questions" aria-labelledby="titre-questions" className="py-16 sm:py-20">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
-          <p className="surtitre">Questions fréquentes</p>
+          <p className="surtitre">{t.faq.surtitre}</p>
           <h2 id="titre-questions" className="titre-section mt-2">
-            Ce que l&apos;on nous demande souvent
+            {t.faq.titre}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Une autre question ?{" "}
-            <a href="/contact" className="font-semibold text-accent-strong underline underline-offset-4">
-              Écrivez-nous
-            </a>
+            {t.faq.autre}{" "}
+            <Link href={lien(langue, "/contact")} className="font-semibold text-accent-strong underline underline-offset-4">
+              {t.faq.ecrire}
+            </Link>
             .
           </p>
         </div>
         <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-soft">
-          {QUESTIONS.map((q) => (
+          {QUESTIONS[langue].map((q) => (
             <details key={q.question} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-bold">
                 {q.question}

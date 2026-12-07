@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 
 import { Logo } from "@/components/marque/logo"
+import { useLangue } from "@/i18n/client"
 
 import { ScriptEnLigne } from "./script-en-ligne"
 
@@ -26,6 +27,7 @@ function terminer() {
 
 export function Ouverture() {
   const fondRef = useRef<HTMLDivElement>(null)
+  const { t } = useLangue()
 
   useEffect(() => {
     const conteneur = fondRef.current
@@ -58,7 +60,7 @@ export function Ouverture() {
           onClick={terminer}
           className="absolute right-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] min-h-11 rounded-full bg-card/90 px-5 text-[0.9375rem] font-semibold shadow-soft backdrop-blur hover:bg-card"
         >
-          Passer
+          {t.ouverture.passer}
         </button>
       </div>
     </>

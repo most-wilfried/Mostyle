@@ -4,11 +4,16 @@ import { ArrowRightIcon, ClockIcon, SparklesIcon } from "lucide-react"
 import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
 import { AvantApres } from "./avant-apres"
 import { RechercheHero } from "./recherche-hero"
 
-export function Hero() {
+export async function Hero() {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  const h = t.hero
   return (
     <section aria-labelledby="titre-accueil" className="relative overflow-hidden">
       {/* Fond doux : bleu et rose mélangés */}
@@ -22,14 +27,12 @@ export function Hero() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1.5 text-[0.8125rem] font-semibold text-accent-strong shadow-soft">
             <SparklesIcon aria-hidden="true" className="size-4" />
-            Essai de coiffure et professionnels de la beauté
+            {h.badge}
           </p>
           <h1 id="titre-accueil" className="titre-hero mt-4 max-w-[15ch] text-balance">
-            Voyez la coiffure sur vous avant de la faire
+            {h.titre}
           </h1>
-          <p className="mt-4 max-w-md text-lg text-muted-foreground">
-            Essayez un modèle, puis trouvez la personne qui sait le réaliser.
-          </p>
+          <p className="mt-4 max-w-md text-lg text-muted-foreground">{h.texte}</p>
 
           <div className="mt-6 max-w-lg">
             <RechercheHero />
@@ -37,20 +40,20 @@ export function Hero() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
-              <Link href="/#essai">
-                Essayer une coiffure
+              <Link href={lien(langue, "/#essai")}>
+                {h.essayer}
                 <ArrowRightIcon aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="text-accent-strong">
-              <Link href="/#professionnels">Voir les professionnels</Link>
+              <Link href={lien(langue, "/#professionnels")}>{h.voirPros}</Link>
             </Button>
           </div>
         </div>
 
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
           <AvantApres
-            libelle="Comparer la photo avant et l'essai de box braids"
+            libelle={h.comparer}
             initial={48}
             className="aspect-[6/7] w-full shadow-lift"
             avant={<Portrait teinte="caramel" coiffure="naturel-attache" fond="sky" className="h-full w-full" />}
@@ -61,12 +64,12 @@ export function Hero() {
               <ClockIcon aria-hidden="true" className="size-5" />
             </span>
             <div className="text-sm leading-tight">
-              <p className="font-bold">Box braids</p>
-              <p className="text-muted-foreground">Environ 5 h</p>
+              <p className="font-bold">{h.carteNom}</p>
+              <p className="text-muted-foreground">{h.carteDuree}</p>
             </div>
           </div>
           <Badge variant="simulation" className="absolute right-3 -bottom-3 shadow-soft">
-            Illustration · Simulation
+            {h.illustration}
           </Badge>
         </div>
       </div>

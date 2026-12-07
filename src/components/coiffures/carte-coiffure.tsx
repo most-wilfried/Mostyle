@@ -1,13 +1,16 @@
-import Link from "next/link"
+"use client"
+
 import { ClockIcon } from "lucide-react"
 
 import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
-import { formaterDuree, LIBELLE_UNIVERS, type CoiffureExemple } from "@/data/coiffures"
+import { formaterDuree, type CoiffureExemple } from "@/data/coiffures"
+import { LienLocal, useLangue } from "@/i18n/client"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemple; className?: string }) {
+  const { langue, t } = useLangue()
   const { illustration } = coiffure
   return (
     <article
@@ -19,18 +22,18 @@ export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemp
       <div className="relative aspect-[6/5] overflow-hidden">
         <Portrait
           {...illustration}
-          titre={`Illustration : ${coiffure.nom}`}
+          titre={`${t.coiffures.illustration} ${coiffure.nom}`}
           className="h-full w-full transition-transform duration-500 ease-(--ease-douce) group-hover:scale-[1.04]"
         />
         <Badge variant="outline" className="absolute top-3 left-3 border-transparent bg-card/95 shadow-soft">
-          {LIBELLE_UNIVERS[coiffure.univers]}
+          {coiffure.univers === "homme" ? t.coiffures.homme : t.coiffures.femme}
         </Badge>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-lg leading-snug font-bold">
-          <Link href={`/coiffures/${coiffure.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+          <LienLocal href={`/coiffures/${coiffure.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {coiffure.nom}
-          </Link>
+          </LienLocal>
         </h3>
         <p className="line-clamp-2 text-[0.9375rem] text-muted-foreground">{coiffure.resume}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
@@ -39,8 +42,8 @@ export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemp
             {formaterDuree(coiffure.duree)}
           </p>
           <p className="text-right text-sm leading-tight">
-            <span className="block text-[0.8125rem] text-muted-foreground">Main-d&apos;œuvre dès</span>
-            <span className="font-bold">{fcfa(coiffure.prixMin)}</span>
+            <span className="block text-[0.8125rem] text-muted-foreground">{t.coiffures.mainOeuvreDes}</span>
+            <span className="font-bold">{fcfa(coiffure.prixMin, langue)}</span>
           </p>
         </div>
       </div>

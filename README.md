@@ -1,17 +1,23 @@
 # Mostyle
 
-Application web installable (PWA) pour essayer une coiffure sur sa photo grâce à l'IA, puis réserver un professionnel de la beauté — coiffure, barbier, manucure, esthétique — en salon ou à domicile. Lancement prévu au Cameroun.
+Application web installable (PWA) pour essayer une coiffure sur sa photo, puis réserver un professionnel de la beauté (coiffure, barbier, manucure, esthétique), en salon ou à domicile. Lancement prévu au Cameroun.
+
+## Lancer le site en local
+
+```bash
+npm install      # la première fois
+npm run dev      # puis ouvrir http://localhost:3000
+```
+
+Autres commandes : `npm run lint`, `npm run typecheck`, `npm run build`.
 
 ## Documents
 
-- [Fiche de cadrage](docs/cadrage.md) : le projet, la faisabilité, les coûts, les risques.
-- [ROADMAP](ROADMAP.md) : les étapes et leur avancement.
-- [CLAUDE.md](CLAUDE.md) : les règles de travail (style, qualité, sécurité).
+- [CLAUDE.md](CLAUDE.md) : règles de travail (style, qualité, sécurité).
+- [ROADMAP.md](ROADMAP.md) : étapes et avancement.
+- [Fiche de cadrage](docs/cadrage.md) : projet, faisabilité, coûts, risques.
+- [Licences](docs/licences.md) et [images](docs/images.md).
 
 ## État
 
-Phase 1 en cours : construction des interfaces avec des données d'exemple. Le projet Next.js sera installé à l'étape 0.
-
-## Technologies prévues
-
-Next.js, React, TypeScript, Tailwind CSS, PostgreSQL + PostGIS, Socket.IO, Leaflet.
+Phase 1 : interfaces avec des données d'exemple. Pas encore de base de données, d'IA ni de paiement.

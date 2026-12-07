@@ -49,7 +49,16 @@ export const PIED_DE_PAGE: { titre: string; liens: Lien[] }[] = [
   },
 ]
 
-/** Format des montants : `10 000 FCFA` (espace fine insécable entre les milliers). */
+function nombre(montant: number) {
+  return new Intl.NumberFormat("fr-FR").format(montant).replace(/\u202f|\u00a0/g, "\u00a0")
+}
+
+/** Format des montants : `10 000 FCFA`, avec des espaces insécables (le montant ne se coupe jamais). */
 export function fcfa(montant: number) {
-  return `${new Intl.NumberFormat("fr-FR").format(montant).replace(/ | /g, " ")} FCFA`
+  return `${nombre(montant)}\u00a0FCFA`
+}
+
+/** Fourchette de prix : `8 000 – 15 000 FCFA`. */
+export function fourchetteFcfa(min: number, max: number) {
+  return `${nombre(min)}\u00a0– ${fcfa(max)}`
 }

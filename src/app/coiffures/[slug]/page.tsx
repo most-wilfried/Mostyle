@@ -8,7 +8,7 @@ import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { COIFFURES, formaterDuree, LIBELLE_UNIVERS, trouverCoiffure } from "@/data/coiffures"
-import { fcfa } from "@/lib/site"
+import { fourchetteFcfa } from "@/lib/site"
 
 export function generateStaticParams() {
   return COIFFURES.map((c) => ({ slug: c.slug }))
@@ -78,7 +78,7 @@ async function Fiche({ params }: { params: PageProps<"/coiffures/[slug]">["param
             <div className="rounded-2xl bg-rose-soft p-4">
               <dt className="text-sm text-muted-foreground">Main-d&apos;œuvre indicative</dt>
               <dd className="mt-1 text-lg font-bold">
-                {fcfa(coiffure.prixMin)} – {fcfa(coiffure.prixMax)}
+                {fourchetteFcfa(coiffure.prixMin, coiffure.prixMax)}
               </dd>
             </div>
             <div className="col-span-2 rounded-2xl bg-mint/60 p-4">

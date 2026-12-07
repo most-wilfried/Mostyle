@@ -43,7 +43,7 @@ export function Ouverture() {
       <div className="ouverture" role="presentation">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
         <div className="ouverture-logo relative">
-          <Logo variante="complet" prioritaire className="w-44 sm:w-56" />
+          <Logo variante="complet" sizes="(min-width: 640px) 224px, 176px" className="w-44 sm:w-56" />
         </div>
         <button
           type="button"

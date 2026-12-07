@@ -6,26 +6,27 @@ Une étape est terminée quand elle est belle et utilisable sur mobile et ordina
 ## Phase 1 : les interfaces et les premiers comptes
 
 ### 0. Préparation
-- [ ] Créer le projet Next.js avec TypeScript et Tailwind, sans écraser `CLAUDE.md` ni `ROADMAP.md`
-- [ ] Vérifier `.gitignore` et ajouter un README court
-- [ ] Premier commit et premier push
+- [x] Créer le projet Next.js avec TypeScript et Tailwind, sans écraser `CLAUDE.md` ni `ROADMAP.md`
+- [x] Vérifier `.gitignore` et ajouter un README court
+- [x] Premier commit et premier push
 
 ### 1. Base visuelle
-- [ ] Couleurs, police et tailles dans le thème
-- [ ] Boutons, champs, cartes, badges
-- [ ] En-tête, menu mobile et pied de page
+- [x] Couleurs, police et tailles dans le thème
+- [x] Boutons, champs, cartes, badges
+- [x] En-tête, menu mobile et pied de page
 
 ### 2. Page d'accueil
 Demande détaillée : `docs/prompts/01-landing-page.md`
-- [ ] En-tête avec Connexion et Inscription, pied de page
-- [ ] Première section et recherche
-- [ ] Coiffures homme et femme
-- [ ] Univers Homme, Femme et Vêtements (bientôt)
-- [ ] Essai rapide sans compte, en démonstration
-- [ ] Étapes, professionnels et questions fréquentes
-- [ ] Pages reliées, en version simple
-- [ ] Ouverture avec le logo
-- [ ] Galerie 3D sur grand écran
+- [x] En-tête avec Connexion et Inscription, pied de page
+- [x] Première section et recherche
+- [x] Coiffures homme et femme
+- [x] Univers Homme, Femme et Vêtements (bientôt)
+- [x] Essai rapide sans compte, en démonstration
+- [x] Étapes, professionnels et questions fréquentes
+- [x] Pages reliées, en version simple
+- [x] Ouverture avec le logo
+- [ ] Galerie 3D sur grand écran : reportée, cartes à la place (licence non vérifiée et poids, voir `docs/licences.md`)
+- [ ] Validation de la page d'accueil
 
 ### 2 bis. Base locale et premiers comptes
 Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/prompts/03-comptes-utilisateurs.md`

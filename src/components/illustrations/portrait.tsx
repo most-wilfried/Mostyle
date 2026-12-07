@@ -51,6 +51,9 @@ const VETEMENTS: Record<Fond, string> = {
 
 type Couleurs = { base: string; reflet: string }
 
+/* Arrondi des coordonnées : évite les écarts de calcul entre serveur et navigateur. */
+const r2 = (n: number) => Math.round(n * 100) / 100
+
 /* ------------------------------------------------------------ coiffures */
 
 function calotte(c: Couleurs, bas = 100, props: { opacity?: number } = {}) {
@@ -68,7 +71,7 @@ function boucles(cx: number, cy: number, rayon: number, taille: number, debut: n
   const out: ReactNode[] = []
   for (let a = debut; a <= fin; a += pas) {
     const r = (a * Math.PI) / 180
-    out.push(<circle key={a} cx={cx + Math.cos(r) * rayon} cy={cy + Math.sin(r) * rayon} r={taille} fill={fill} />)
+    out.push(<circle key={a} cx={r2(cx + Math.cos(r) * rayon)} cy={r2(cy + Math.sin(r) * rayon)} r={taille} fill={fill} />)
   }
   return out
 }
@@ -83,10 +86,10 @@ function torsade(x: number, y0: number, y1: number, largeur: number, c: Couleurs
     out.push(
       <ellipse
         key={`${cle}-${i}`}
-        cx={x + dx + (i % 2 ? 1.2 : -1.2)}
-        cy={y}
-        rx={largeur * 0.62}
-        ry={largeur * 0.55}
+        cx={r2(x + dx + (i % 2 ? 1.2 : -1.2))}
+        cy={r2(y)}
+        rx={r2(largeur * 0.62)}
+        ry={r2(largeur * 0.55)}
         fill={i % 2 ? c.reflet : c.base}
       />
     )

@@ -1,30 +1,50 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata, Viewport } from "next"
+import { Plus_Jakarta_Sans } from "next/font/google"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import { EnTete } from "@/components/site/en-tete"
+import { PiedDePage } from "@/components/site/pied-de-page"
+import { SITE } from "@/lib/site"
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+import "./globals.css"
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-});
+  display: "swap",
+})
 
 export const metadata: Metadata = {
-  title: "Mostyle",
-  description:
-    "Essayez une coiffure sur votre photo, puis réservez un professionnel de la beauté, en salon ou à domicile.",
-};
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Mostyle — Voyez la coiffure sur vous avant de la faire",
+    template: "%s · Mostyle",
+  },
+  description: SITE.description,
+  applicationName: "Mostyle",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Mostyle",
+    title: "Mostyle — Voyez la coiffure sur vous avant de la faire",
+    description: SITE.description,
+  },
+  twitter: { card: "summary_large_image" },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#e1f0f9",
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+    <html lang="fr" className={`${jakarta.variable} h-full`} suppressHydrationWarning>
+      <body className="flex min-h-full flex-col">
+        <EnTete />
+        <main id="contenu" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <PiedDePage />
+      </body>
     </html>
-  );
+  )
 }

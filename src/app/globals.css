@@ -1,17 +1,184 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* Palette Mostyle : bleu pastel, rose et menthe (voir CLAUDE.md). */
-@theme {
-  --color-primary: #b4d4ec; /* boutons */
-  --color-sky: #e1f0f9; /* fonds et surfaces */
-  --color-rose: #f7d3d9; /* touches */
-  --color-mint: #d9efe5; /* touches */
-  --color-ink: #1e3a5f; /* texte, y compris sur les boutons */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * Thème Mostyle — bleu pastel, rose et menthe (voir CLAUDE.md).
+ * Toutes les couleurs sont déclarées ici, une seule fois.
+ */
+:root {
+  --background: #fafcfe;
+  --foreground: #2f4258;
+  --card: #ffffff;
+  --card-foreground: #2f4258;
+  --popover: #ffffff;
+  --popover-foreground: #2f4258;
+  --primary: #b4d4ec;
+  --primary-hover: #a0c7e6;
+  --primary-foreground: #2f4258;
+  --secondary: #e1f0f9;
+  --secondary-foreground: #2f4258;
+  --muted: #f1f6fb;
+  --muted-foreground: #536477;
+  --accent: #fbe6ec;
+  --accent-foreground: #2f4258;
+  --accent-strong: #3b6195;
+  --destructive: #b42318;
+  --border: #dde6ef;
+  --input: #c9d6e3;
+  --ring: #3b6195;
+  --sky: #e1f0f9;
+  --rose: #f7d3d9;
+  --rose-soft: #fbe6ec;
+  --mint: #d9efe5;
+  --mint-strong: #2f6b54;
+  --rose-strong: #8a2e45;
+  --radius: 1.25rem;
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-ink);
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sky: var(--sky);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-mint: var(--mint);
+  --color-mint-strong: var(--mint-strong);
+  --color-rose-strong: var(--rose-strong);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.4);
+
+  --shadow-soft: 0 1px 2px rgb(47 66 88 / 0.04), 0 8px 24px -12px rgb(47 66 88 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(47 66 88 / 0.05), 0 18px 40px -18px rgb(47 66 88 / 0.28);
+
+  --ease-douce: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  /* Les ancres ne se cachent pas sous l'en-tête fixe. */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--rose);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Titre principal : 34 px sur mobile, 56 px au maximum. */
+  .titre-hero {
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+  .titre-section {
+    font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 750;
+  }
+  .surtitre {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+  /* Rangée défilante sur mobile : la carte suivante dépasse un peu. */
+  .rangee-defilante {
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .rangee-defilante::-webkit-scrollbar {
+    display: none;
+  }
+  .rangee-defilante > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* Apparition douce au défilement, seulement là où le navigateur la gère. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .apparition {
+      animation: apparition linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes apparition {
+  from {
+    opacity: 0.35;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

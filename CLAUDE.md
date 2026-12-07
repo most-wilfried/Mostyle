@@ -45,7 +45,7 @@ Palette retenue : **bleu pastel, rose et menthe**, la plus légère et la plus f
 | Texte principal | `#2F4258` | `foreground` |
 | Texte secondaire | `#536477` | `muted-foreground` |
 | Action principale (boutons) | `#B4D4EC`, texte `#2F4258` (6,6:1) | `primary` |
-| Liens, focus, accents lisibles | `#4675AD` (4,8:1 sur blanc) | `accent-strong` |
+| Liens, focus, petits textes de couleur | `#3B6195` (5,4:1 sur le bleu pastel) | `accent-strong` |
 | Bleu pastel, grandes zones douces | `#E1F0F9` | `sky` |
 | Rose tendre, petites touches | `#F7D3D9` | `rose` |
 | Rose très clair | `#FBE6EC` | `rose-soft` |

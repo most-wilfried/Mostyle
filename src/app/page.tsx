@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-sky px-6 py-16 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 bg-sky px-6 py-16 text-center">
       <Image
         src="/brand/logo.png"
         alt="Mostyle"
@@ -18,6 +18,6 @@ export default function Home() {
       <p className="rounded-full bg-white px-4 py-2 text-sm">
         Site en construction
       </p>
-    </main>
+    </div>
   );
 }

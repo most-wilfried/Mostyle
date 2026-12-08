@@ -113,6 +113,7 @@ model Professionnel {
   statut      String   @default("a_verifier")
   creeLe      DateTime @default(now())
   majLe       DateTime @updatedAt
+  realisations Realisation[]
 
   @@index([statut])
   @@map("professionnel")
@@ -180,4 +181,43 @@ model RendezVous {
   @@index([clientId, debut])
   @@index([professionnelId, debut])
   @@map("rendez_vous")
+}
+
+/// Une réalisation du professionnel (son catalogue de travaux), avec ses photos par vue.
+model Realisation {
+  id              String            @id @default(cuid())
+  professionnelId String
+  professionnel   Professionnel     @relation(fields: [professionnelId], references: [id], onDelete: Cascade)
+  titre           String
+  /// Prestation (liste de src/data/services.ts)
+  service         String
+  /// Coiffure du catalogue officiel, si elle correspond (slug)
+  coiffure        String?
+  description     String?
+  /// Prix de la main-d'œuvre pratiqué, en FCFA
+  prix            Int?
+  /// L'auteur confirme avoir l'accord écrit de la personne photographiée
+  accordPersonne  Boolean           @default(false)
+  creeLe          DateTime          @default(now())
+  majLe           DateTime          @updatedAt
+  vues            RealisationVue[]
+
+  @@index([professionnelId, creeLe])
+  @@map("realisation")
+}
+
+/// Une photo d'une réalisation, pour une vue donnée.
+model RealisationVue {
+  id            String      @id @default(cuid())
+  realisationId String
+  realisation   Realisation @relation(fields: [realisationId], references: [id], onDelete: Cascade)
+  /// "face", "profil-gauche", "profil-droit", "dos", "dessus" ou "main"
+  vue           String
+  fichier       String
+  largeur       Int
+  hauteur       Int
+  creeLe        DateTime    @default(now())
+
+  @@unique([realisationId, vue])
+  @@map("realisation_vue")
 }

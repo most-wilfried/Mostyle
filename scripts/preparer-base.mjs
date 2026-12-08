@@ -1,5 +1,5 @@
 /*
- * Prépare .env.local pour la base locale : génère les mots de passe s'ils manquent.
+ * Prépare .env.local : mots de passe de la base et secret des sessions, générés s'ils manquent.
  *   npm run db:preparer
  * Les valeurs ne sont jamais affichées. Les variables déjà présentes ne sont pas modifiées.
  */
@@ -17,6 +17,8 @@ if (!present("POSTGRES_ADMIN_PASSWORD")) ajouts.push(`POSTGRES_ADMIN_PASSWORD=${
 const projet = valeur("MOSTYLE_DB_PASSWORD") ?? motDePasse()
 if (!present("MOSTYLE_DB_PASSWORD")) ajouts.push(`MOSTYLE_DB_PASSWORD=${projet}`)
 if (!present("DATABASE_URL")) ajouts.push(`DATABASE_URL=postgresql://mostyle:${projet}@127.0.0.1:5432/mostyle_dev`)
+if (!present("BETTER_AUTH_SECRET")) ajouts.push(`BETTER_AUTH_SECRET=${randomBytes(32).toString("base64")}`)
+if (!present("BETTER_AUTH_URL")) ajouts.push("BETTER_AUTH_URL=http://localhost:3000")
 if (!present("SHADOW_DATABASE_URL")) ajouts.push(`SHADOW_DATABASE_URL=postgresql://mostyle:${projet}@127.0.0.1:5432/mostyle_shadow`)
 
 if (ajouts.length === 0) {

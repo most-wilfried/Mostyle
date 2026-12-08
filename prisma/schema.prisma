@@ -1,0 +1,183 @@
+// Schéma de la base Mostyle (PostgreSQL + PostGIS).
+// Les quatre premiers modèles sont ceux de Better Auth (noms de tables imposés).
+// Valeurs fermées (rôle, genre, statut…) gardées en texte et vérifiées par l'application.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- Better Auth
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Champs ajoutés par Mostyle
+  prenom        String
+  nom           String
+  telephone     String?   @unique // +237XXXXXXXXX
+  /// "utilisateur" ou "administrateur". Jamais modifiable depuis un formulaire.
+  role          String    @default("utilisateur")
+  /// "homme", "femme" ou vide (non précisé). Sert aux suggestions.
+  genre         String?
+  ville         String?
+
+  sessions      Session[]
+  accounts      Account[]
+  professionnel Professionnel?
+
+  conversationsClient Conversation[] @relation("ConversationClient")
+  conversationsPro    Conversation[] @relation("ConversationPro")
+  messages            Message[]
+  rendezVousClient    RendezVous[]   @relation("RendezVousClient")
+  rendezVousPro       RendezVous[]   @relation("RendezVousPro")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------- Mostyle
+
+/// Profil professionnel, ajouté au compte d'une personne qui propose ses services.
+model Professionnel {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nomSalon    String?
+  /// Prestations proposées (liste de src/data/services.ts), au moins une.
+  services    String[]
+  /// "salon", "domicile" ou "les-deux"
+  deplacement String
+  /// "hommes", "femmes" ou "tous"
+  clientele   String   @default("tous")
+  ville       String
+  quartier    String
+  presentation String?
+  /// "a_verifier", "actif", "suspendu" ou "refuse". Actif seulement après vérification d'identité.
+  statut      String   @default("a_verifier")
+  creeLe      DateTime @default(now())
+  majLe       DateTime @updatedAt
+
+  @@index([statut])
+  @@map("professionnel")
+}
+
+/// Une discussion entre un client et un professionnel (une seule par paire).
+model Conversation {
+  id              String       @id @default(cuid())
+  clientId        String
+  client          User         @relation("ConversationClient", fields: [clientId], references: [id], onDelete: Cascade)
+  professionnelId String
+  professionnel   User         @relation("ConversationPro", fields: [professionnelId], references: [id], onDelete: Cascade)
+  creeLe          DateTime     @default(now())
+  majLe           DateTime     @updatedAt
+  messages        Message[]
+  rendezVous      RendezVous[]
+
+  @@unique([clientId, professionnelId])
+  @@index([professionnelId])
+  @@map("conversation")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  auteurId       String
+  auteur         User         @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  /// "texte", "rendez_vous" (carte de rendez-vous) ou "rappel"
+  type           String       @default("texte")
+  texte          String
+  rendezVousId   String?
+  rendezVous     RendezVous?  @relation(fields: [rendezVousId], references: [id], onDelete: SetNull)
+  creeLe         DateTime     @default(now())
+  luLe           DateTime?
+
+  @@index([conversationId, creeLe])
+  @@map("message")
+}
+
+model RendezVous {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  clientId        String
+  client          User         @relation("RendezVousClient", fields: [clientId], references: [id], onDelete: Cascade)
+  professionnelId String
+  professionnel   User         @relation("RendezVousPro", fields: [professionnelId], references: [id], onDelete: Cascade)
+  /// Qui a fait la proposition (identifiant du compte)
+  proposePar      String
+  prestation      String
+  debut           DateTime
+  dureeMinutes    Int          @default(60)
+  /// "salon" ou "domicile"
+  lieu            String
+  /// Prix proposé pour la main-d'œuvre, en FCFA
+  prix            Int?
+  /// "propose", "confirme", "refuse", "annule" ou "termine"
+  statut          String       @default("propose")
+  dernierRappel   DateTime?
+  creeLe          DateTime     @default(now())
+  majLe           DateTime     @updatedAt
+  messages        Message[]
+
+  @@index([clientId, debut])
+  @@index([professionnelId, debut])
+  @@map("rendez_vous")
+}

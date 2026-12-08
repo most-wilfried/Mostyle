@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Sauvegardes de la base locale
 /sauvegardes/
+
+# Client Prisma généré (npx prisma generate)
+/src/generated/

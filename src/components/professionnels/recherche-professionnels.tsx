@@ -10,6 +10,8 @@ import { estService, recoitAuSalon, seDeplace, SERVICES } from "@/data/services"
 import { useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
 
+import { ChoixSegmente } from "@/components/formulaires/choix-segmente"
+
 import { CarteProfessionnel } from "./carte-professionnel"
 
 type Lieu = "salon" | "domicile" | "partout"
@@ -81,30 +83,14 @@ export function RechercheProfessionnels() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <div className="space-y-6 rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
-        <fieldset>
-          <legend className="text-[0.9375rem] font-semibold">{p.ouQuestion}</legend>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {LIEUX.map(({ valeur, icone: Icone }) => (
-              <label
-                key={valeur}
-                className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-card p-4 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20",
-                  lieu === valeur ? "border-accent-strong" : "border-border hover:border-input",
-                )}
-              >
-                <input type="radio" name="lieu" value={valeur} checked={lieu === valeur} onChange={() => changer("lieu", valeur)} className="sr-only" />
-                <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", valeur === "salon" ? "bg-sky" : valeur === "domicile" ? "bg-rose-soft" : "bg-mint")}>
-                  <Icone aria-hidden="true" className="size-5" />
-                </span>
-                <span>
-                  <span className="block font-bold">{p.lieux[valeur].titre}</span>
-                  <span className="block text-sm text-muted-foreground">{p.lieux[valeur].texte}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      <div className="space-y-6">
+        <ChoixSegmente<Lieu>
+          name="lieu"
+          legende={p.ouQuestion}
+          valeur={lieu}
+          onChange={(v) => changer("lieu", v)}
+          options={LIEUX.map(({ valeur, icone }) => ({ valeur, icone, label: p.lieux[valeur].titre, description: p.lieux[valeur].texte }))}
+        />
 
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <Button type="button" variant="outline" onClick={localiser} disabled={etat === "en-cours"} className="w-full md:w-auto">
@@ -124,7 +110,7 @@ export function RechercheProfessionnels() {
                 setEtat("inconnue")
                 changer("ville", e.target.value || null)
               }}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base md:flex-none"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:flex-none"
             >
               <option value="">—</option>
               {(Object.keys(VILLES) as Ville[]).map((v) => (
@@ -154,8 +140,8 @@ export function RechercheProfessionnels() {
                 aria-pressed={service === s}
                 onClick={() => changer("service", s)}
                 className={cn(
-                  "min-h-11 rounded-full border px-4 text-[0.9375rem] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-ring/20 focus-visible:outline-none",
-                  service === s ? "border-accent-strong bg-primary" : "border-border bg-card hover:border-input",
+                  "min-h-11 rounded-full border px-3.5 text-[0.875rem] font-medium transition-colors duration-200 focus-visible:ring-4 focus-visible:ring-ring/20 focus-visible:outline-none",
+                  service === s ? "border-accent-strong bg-sky" : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground",
                 )}
               >
                 {s ? t.services.noms[s] : p.toutes}

@@ -32,13 +32,29 @@ Les autres conteneurs de l'ordinateur (portainer, n8n…) ne sont pas concernés
 
 La base redémarre toute seule avec Docker, sauf si on l'a arrêtée avec `npm run db:stop`.
 
+## Tables et migrations
+
+Le schéma est dans `prisma/schema.prisma`, les migrations dans `prisma/migrations/`.
+
+| Commande | Effet |
+| --- | --- |
+| `npm run db:migrer` | Applique les migrations en attente, puis régénère le client Prisma. |
+| `npm run demo:creer` | Crée (ou recrée) les comptes de démonstration et une conversation d'exemple. |
+| `npm run demo:supprimer` | Supprime tous les comptes de démonstration. |
+
+Comptes de démonstration (mot de passe `12345678`, **à supprimer avant l'ouverture**) : `client@gmail.com`, `professionnel@gmail.com`, `admin@gmail.com`. Ils sont écrits directement en base, car leur mot de passe ne respecte pas les règles du site.
+
+Les photos envoyées par les professionnels sont dans `stockage/realisations/`, ignoré par Git. Pensez à le sauvegarder avec la base.
+
 ## Première installation sur un autre ordinateur
 
 ```bash
 npm install
 npm run db:preparer
 npm run db:start
+npm run db:migrer
 npm run db:check
+npm run demo:creer
 ```
 
 ## Restaurer une sauvegarde

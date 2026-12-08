@@ -38,8 +38,13 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 ### 2 bis. Base locale et premiers comptes
 Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/prompts/03-comptes-utilisateurs.md`
 - [x] Vérifier PostgreSQL et créer la base locale (Docker, PostGIS : voir `docs/base-de-donnees.md`)
-- [ ] Inscription, connexion et déconnexion
-- [ ] Page de compte protégée
+- [x] Inscription, connexion et déconnexion (Better Auth, Prisma 7)
+- [x] Espaces protégés selon le rôle : client, professionnel, administrateur
+- [x] Comptes de démonstration (`npm run demo:creer`, à supprimer avant l'ouverture)
+- [x] Messagerie locale : conversations, messages lus, rendez-vous (proposer, confirmer, refuser, annuler, terminer), rappels
+- [x] Suggestions selon le genre du client
+- [x] Catalogue de réalisations des professionnels, photos par vue (5 vues pour la coiffure)
+- [x] Visionneuse multi-vues sur les fiches (vues manquantes annoncées pour l'IA, voir `docs/vues-et-ia.md`)
 
 ### 3. Catalogue des coiffures
 - [ ] Grille, recherche et filtres

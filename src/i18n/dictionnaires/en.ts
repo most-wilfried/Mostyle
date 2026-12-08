@@ -483,6 +483,13 @@ export const en: Dictionnaire = {
     essaiBientot: "Soon, AI will place this style on your photo, and you will see it from the front, the sides, the back and the top.",
     nonVisible: "This professional is not visible yet.",
     surMostyle: "Registered professionals",
+    demande: {
+      texte: "Your request goes to {nom}, with the photo of this work. They are notified, and you then discuss price and appointment in your messages.",
+      envoyer: "Send",
+      envoyee: "Sent",
+      aria: "Send the request to {nom}",
+      annuler: "Cancel",
+    },
     portfolio: { ouvrir: "Open the portfolio", fermer: "Close the portfolio", pied: "Portfolio" },
   },
   vues: {

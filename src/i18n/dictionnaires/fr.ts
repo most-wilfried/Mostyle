@@ -485,6 +485,13 @@ export const fr = {
     essaiBientot: "Bientôt, l'IA posera cette réalisation sur votre photo, et vous la verrez de face, de profil, de dos et de dessus.",
     nonVisible: "Ce professionnel n'est pas encore visible.",
     surMostyle: "Professionnels inscrits",
+    demande: {
+      texte: "Votre demande part chez {nom}, avec la photo de cette réalisation. Il est prévenu, et vous discutez ensuite du prix et du rendez-vous dans la messagerie.",
+      envoyer: "Envoyer",
+      envoyee: "Envoyée",
+      aria: "Envoyer la demande à {nom}",
+      annuler: "Annuler",
+    },
     portfolio: { ouvrir: "Ouvrir le portfolio", fermer: "Fermer le portfolio", pied: "Portfolio" },
   },
   vues: {

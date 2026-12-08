@@ -3,11 +3,12 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import Image from "next/image"
-import { ClockIcon, HeartHandshakeIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
+import { ClockIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
 
-import { demanderRealisation, demarrerConversation } from "@/app/actions/messagerie"
+import { demarrerConversation } from "@/app/actions/messagerie"
 import { SectionCommentaires } from "@/components/commentaires/section-commentaires"
 import { Chargement } from "@/components/espace/blocs"
+import { DemandeRealisation } from "@/components/realisations/demande-realisation"
 import { EssayerSurMoi } from "@/components/realisations/essayer-sur-moi"
 import { Button } from "@/components/ui/button"
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
@@ -189,7 +190,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
             )}
           </section>
         </div>
-        <section>
+        <section className="overflow-x-clip">
           <h2 className="text-lg font-bold">{p.realisations}</h2>
           {pro.realisations.length === 0 ? (
             <p className="mt-2 text-muted-foreground">{p.aucuneRealisation}</p>
@@ -234,14 +235,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                     </div>
                     {!soi && (
                       <div className="flex flex-wrap items-start gap-2">
-                        <form action={demanderRealisation}>
-                          <input type="hidden" name="realisation" value={r.id} />
-                          <input type="hidden" name="langue" value={langue} />
-                          <Button type="submit" size="sm">
-                            <HeartHandshakeIcon aria-hidden="true" />
-                            {p.demander}
-                          </Button>
-                        </form>
+                        <DemandeRealisation realisationId={r.id} nomPro={nom} connecte={!!moi} cheminRetour={`/pro/${id}`} />
                         <EssayerSurMoi />
                       </div>
                     )}

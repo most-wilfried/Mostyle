@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Client Prisma généré (npx prisma generate)
 /src/generated/
+
+# Photos envoyées par les utilisateurs (jamais dans Git)
+/stockage/

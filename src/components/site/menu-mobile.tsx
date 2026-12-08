@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { usePathname } from "next/navigation"
 import { ArrowRightIcon, MenuIcon } from "lucide-react"
 
@@ -12,6 +13,7 @@ import { cheminSansLangue } from "@/i18n/config"
 import { cn } from "@/lib/utils"
 import type { Lien } from "@/lib/site"
 
+import { BoutonDeconnexion } from "./bouton-deconnexion"
 import { ChoixLangue } from "./choix-langue"
 
 /*
@@ -22,9 +24,8 @@ const ENTREE = "animate-in fade-in-0 slide-in-from-right-6 [animation-fill-mode:
 const SORTIE = "group-data-[state=closed]/menu:animate-out group-data-[state=closed]/menu:fade-out-0 group-data-[state=closed]/menu:slide-out-to-right-6 group-data-[state=closed]/menu:duration-200 group-data-[state=closed]/menu:[animation-delay:0ms]"
 const delai = (i: number) => ({ animationDelay: `${120 + i * 55}ms` })
 
-export function MenuMobile({ liens }: { liens: Lien[] }) {
+export function MenuMobile({ liens, compte }: { liens: Lien[]; compte?: { prenom: string; espace: string } }) {
   const { t } = useLangue()
-  const chemin = cheminSansLangue(usePathname())
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -39,28 +40,9 @@ export function MenuMobile({ liens }: { liens: Lien[] }) {
         <SheetTitle className="sr-only">{t.site.menu}</SheetTitle>
         <SheetDescription className="sr-only">{t.site.menuDescription}</SheetDescription>
         <nav aria-label={t.site.navMobile} className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="flex flex-col gap-2">
-            {liens.map((l, i) => {
-              const actif = !l.href.includes("#") && l.href === chemin
-              return (
-                <li key={l.href} className={cn(ENTREE, SORTIE)} style={delai(i)}>
-                  <SheetClose asChild>
-                    <LienLocal
-                      href={l.href}
-                      aria-current={actif ? "page" : undefined}
-                      className={cn(
-                        "group/lien flex min-h-12 items-center justify-between rounded-full border px-5 text-base font-medium transition-[background-color,border-color,transform] duration-200 active:scale-[0.98]",
-                        actif ? "border-accent-strong bg-sky" : "border-border bg-card hover:border-input hover:bg-muted",
-                      )}
-                    >
-                      {l.label}
-                      <ArrowRightIcon aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-hover/lien:translate-x-0.5" />
-                    </LienLocal>
-                  </SheetClose>
-                </li>
-              )
-            })}
-          </ul>
+          <Suspense fallback={<ListeLiens liens={liens} chemin={null} />}>
+            <ListeLiensActive liens={liens} />
+          </Suspense>
           <p className={cn("mt-6 px-4 text-[0.8125rem] font-bold text-muted-foreground", ENTREE, SORTIE)} style={delai(liens.length)}>
             {t.site.reglages}
           </p>
@@ -70,18 +52,66 @@ export function MenuMobile({ liens }: { liens: Lien[] }) {
           </div>
         </nav>
         <div className={cn("flex flex-col gap-2 border-t border-border p-4", ENTREE, SORTIE)} style={delai(liens.length + 2)}>
-          <SheetClose asChild>
-            <Button asChild variant="outline" size="lg">
-              <LienLocal href="/connexion">{t.site.connexion}</LienLocal>
-            </Button>
-          </SheetClose>
-          <SheetClose asChild>
-            <Button asChild size="lg">
-              <LienLocal href="/inscription">{t.site.inscription}</LienLocal>
-            </Button>
-          </SheetClose>
+          {compte ? (
+            <>
+              <SheetClose asChild>
+                <Button asChild size="lg">
+                  <LienLocal href={compte.espace}>
+                    {t.site.monEspace} · {compte.prenom}
+                  </LienLocal>
+                </Button>
+              </SheetClose>
+              <BoutonDeconnexion variant="outline" size="lg" className="w-full" />
+            </>
+          ) : (
+            <>
+              <SheetClose asChild>
+                <Button asChild variant="outline" size="lg">
+                  <LienLocal href="/connexion">{t.site.connexion}</LienLocal>
+                </Button>
+              </SheetClose>
+              <SheetClose asChild>
+                <Button asChild size="lg">
+                  <LienLocal href="/inscription">{t.site.inscription}</LienLocal>
+                </Button>
+              </SheetClose>
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/* Lit l'adresse courante (pour marquer la page active) : isolé dans un Suspense,
+   car cette lecture n'est pas possible pendant le pré-rendu des pages dynamiques. */
+function ListeLiensActive({ liens }: { liens: Lien[] }) {
+  return <ListeLiens liens={liens} chemin={cheminSansLangue(usePathname())} />
+}
+
+function ListeLiens({ liens, chemin }: { liens: Lien[]; chemin: string | null }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {liens.map((l, i) => {
+        const actif = !l.href.includes("#") && l.href === chemin
+        return (
+          <li key={l.href} className={cn(ENTREE, SORTIE)} style={delai(i)}>
+            <SheetClose asChild>
+              <LienLocal
+                href={l.href}
+                aria-current={actif ? "page" : undefined}
+                className={cn(
+                  "group/lien flex min-h-12 items-center justify-between rounded-full border px-5 text-base font-medium transition-[background-color,border-color,transform] duration-200 active:scale-[0.98]",
+                  actif ? "border-accent-strong bg-sky" : "border-border bg-card hover:border-input hover:bg-muted",
+                )}
+              >
+                {l.label}
+                <ArrowRightIcon aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-hover/lien:translate-x-0.5" />
+              </LienLocal>
+            </SheetClose>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

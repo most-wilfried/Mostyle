@@ -1,12 +1,16 @@
+import { Suspense } from "react"
 import Link from "next/link"
+import { UserRoundIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
 import { Button } from "@/components/ui/button"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
-import { navigation } from "@/lib/site"
+import { utilisateurCourant, CHEMIN_ESPACE } from "@/lib/session"
+import { navigation, type Lien } from "@/lib/site"
 
+import { BoutonDeconnexion } from "./bouton-deconnexion"
 import { ChoixLangue } from "./choix-langue"
 import { MenuMobile } from "./menu-mobile"
 
@@ -48,15 +52,49 @@ export async function EnTete() {
             <ChoixLangue />
             <BoutonTheme />
           </div>
-          <Button asChild variant="ghost" className="hidden xl:inline-flex">
-            <Link href={lien(langue, "/connexion")}>{t.site.connexion}</Link>
-          </Button>
-          <Button asChild size="sm" className="sm:h-11 sm:px-5">
-            <Link href={lien(langue, "/inscription")}>{t.site.inscription}</Link>
-          </Button>
-          <MenuMobile liens={liens} />
+          <Suspense fallback={<BoutonsInvite liens={liens} />}>
+            <ZoneCompte liens={liens} />
+          </Suspense>
         </div>
       </div>
     </header>
+  )
+}
+
+/* Visiteur non connecté (aussi affiché pendant la lecture de la session). */
+async function BoutonsInvite({ liens }: { liens: Lien[] }) {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  return (
+    <>
+      <Button asChild variant="ghost" className="hidden xl:inline-flex">
+        <Link href={lien(langue, "/connexion")}>{t.site.connexion}</Link>
+      </Button>
+      <Button asChild size="sm" className="sm:h-11 sm:px-5">
+        <Link href={lien(langue, "/inscription")}>{t.site.inscription}</Link>
+      </Button>
+      <MenuMobile liens={liens} />
+    </>
+  )
+}
+
+/* Lit la session (cookie vérifié côté serveur) : « Mon espace » et « Déconnexion » si connecté. */
+async function ZoneCompte({ liens }: { liens: Lien[] }) {
+  const u = await utilisateurCourant()
+  if (!u) return <BoutonsInvite liens={liens} />
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  const espace = CHEMIN_ESPACE[u.espace]
+  return (
+    <>
+      <BoutonDeconnexion className="hidden xl:inline-flex" />
+      <Button asChild size="sm" className="sm:h-11 sm:px-5">
+        <Link href={lien(langue, espace)}>
+          <UserRoundIcon aria-hidden="true" />
+          <span className="max-w-[9rem] truncate">{t.site.monEspace}</span>
+        </Link>
+      </Button>
+      <MenuMobile liens={liens} compte={{ prenom: u.prenom, espace }} />
+    </>
   )
 }

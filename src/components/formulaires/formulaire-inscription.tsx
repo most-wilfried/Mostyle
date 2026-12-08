@@ -1,8 +1,10 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, useTransition, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
-import { CheckIcon, HouseIcon, ScissorsIcon, StoreIcon, UserIcon, UsersIcon } from "lucide-react"
+import { CheckIcon, HouseIcon, LoaderCircleIcon, ScissorsIcon, StoreIcon, UserIcon, UsersIcon } from "lucide-react"
+
+import { sInscrire } from "@/app/actions/comptes"
 
 import { ICONES_SERVICES } from "@/components/services/icone-service"
 import { Button } from "@/components/ui/button"
@@ -10,8 +12,9 @@ import { Input } from "@/components/ui/input"
 import { SERVICES, type Deplacement } from "@/data/services"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { motDePasseValide } from "@/lib/mot-de-passe"
+import { emailValide, normaliserTelephone, type Clientele } from "@/lib/validation"
 
-import { AvisDemonstration, Champ, MessageEnvoye } from "./champ"
+import { AvisDemonstration, Champ } from "./champ"
 import { ChampMotDePasse, ReglesMotDePasse } from "./champ-mot-de-passe"
 import { ChoixSegmente } from "./choix-segmente"
 import { ConnexionSociale } from "./connexion-sociale"
@@ -22,15 +25,9 @@ type Erreurs = Partial<
   Record<"nom" | "prenom" | "telephone" | "email" | "motDePasse" | "confirmation" | "conditions" | "prestations" | "autreVille" | "quartier", string>
 >
 
-/** Numéro camerounais : 9 chiffres commençant par 6 (mobile) ou 2 (fixe), avec ou sans +237. */
-export function normaliserTelephone(brut: string) {
-  const chiffres = brut.replace(/[\s.\-()]/g, "").replace(/^(\+|00)?237/, "")
-  return /^[26]\d{8}$/.test(chiffres) ? `+237${chiffres}` : null
-}
-
 export function FormulaireInscription() {
   const params = useSearchParams()
-  const { t } = useLangue()
+  const { langue, t } = useLangue()
   const f = t.formulaires
   const fi = f.inscription
 
@@ -42,7 +39,10 @@ export function FormulaireInscription() {
   const [reglesVisibles, setReglesVisibles] = useState(false)
   const [tentative, setTentative] = useState(false)
   const [erreurs, setErreurs] = useState<Erreurs>({})
-  const [envoye, setEnvoye] = useState(false)
+  const [genre, setGenre] = useState<"homme" | "femme" | "aucun">("aucun")
+  const [clientele, setClientele] = useState<Clientele>("tous")
+  const [enCours, demarrer] = useTransition()
+  const [erreurServeur, setErreurServeur] = useState<string | null>(null)
 
   function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -52,7 +52,7 @@ export function FormulaireInscription() {
     if (texte("nom").length < 2) nouvelles.nom = f.erreurs.nom
     if (texte("prenom").length < 1) nouvelles.prenom = f.erreurs.prenom
     if (!normaliserTelephone(texte("telephone"))) nouvelles.telephone = f.erreurs.telephone
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texte("email"))) nouvelles.email = f.erreurs.emailRequis
+    if (!emailValide(texte("email"))) nouvelles.email = f.erreurs.emailRequis
     if (!motDePasseValide(motDePasse)) nouvelles.motDePasse = f.erreurs.motDePasseRegles
     if (!confirmation || confirmation !== motDePasse) nouvelles.confirmation = f.erreurs.confirmation
     if (role === "professionnel") {
@@ -64,18 +64,14 @@ export function FormulaireInscription() {
     setTentative(true)
     setReglesVisibles(true)
     setErreurs(nouvelles)
-    setEnvoye(Object.keys(nouvelles).length === 0)
-  }
-
-  if (envoye) {
-    return (
-      <MessageEnvoye titre={f.formulaireValide}>
-        {fi.envoye}{" "}
-        <button type="button" onClick={() => setEnvoye(false)} className="font-semibold text-accent-strong underline underline-offset-4">
-          {f.revenir}
-        </button>
-      </MessageEnvoye>
-    )
+    setErreurServeur(null)
+    if (Object.keys(nouvelles).length) return
+    d.set("langue", langue)
+    demarrer(async () => {
+      const r = await sInscrire(d)
+      if (r.erreur) setErreurServeur(r.erreur)
+      else if (r.cible) window.location.assign(r.cible)
+    })
   }
 
   return (
@@ -101,6 +97,18 @@ export function FormulaireInscription() {
           <Input id="prenom" name="prenom" autoComplete="given-name" aria-invalid={!!erreurs.prenom} aria-describedby={erreurs.prenom ? "prenom-erreur" : undefined} />
         </Champ>
       </div>
+      <ChoixSegmente<"homme" | "femme" | "aucun">
+        name="genre"
+        legende={fi.genre}
+        valeur={genre}
+        onChange={setGenre}
+        options={[
+          { valeur: "homme", label: fi.genres.homme, description: fi.genreTexte },
+          { valeur: "femme", label: fi.genres.femme, description: fi.genreTexte },
+          { valeur: "aucun", label: fi.genres.aucun, description: fi.genreTexte },
+        ]}
+      />
+
       {role === "professionnel" && (
         <div className="animate-in duration-300 fade-in-0 slide-in-from-top-1">
           <Champ id="nomSalon" label={fi.nomSalon} aide={fi.aideNomSalon}>
@@ -167,6 +175,14 @@ export function FormulaireInscription() {
               { valeur: "domicile", label: t.pros.deplacements.domicile, icone: HouseIcon, description: fi.deplacementsTextes.domicile },
               { valeur: "les-deux", label: t.pros.deplacements["les-deux"], icone: UsersIcon, description: fi.deplacementsTextes["les-deux"] },
             ]}
+          />
+
+          <ChoixSegmente<Clientele>
+            name="clientele"
+            legende={fi.clientele}
+            valeur={clientele}
+            onChange={setClientele}
+            options={(["hommes", "femmes", "tous"] as const).map((c) => ({ valeur: c, label: fi.clienteles[c], description: fi.clienteleTexte[c] }))}
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -252,8 +268,14 @@ export function FormulaireInscription() {
         </label>
         {erreurs.conditions && <p className="text-[0.875rem] font-medium text-destructive">{erreurs.conditions}</p>}
       </div>
-      <Button type="submit" size="lg" className="w-full">
-        {fi.bouton}
+      {erreurServeur && (
+        <p role="alert" className="animate-in rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive duration-300 fade-in-0">
+          {erreurServeur}
+        </p>
+      )}
+      <Button type="submit" size="lg" className="w-full" disabled={enCours}>
+        {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
+        {enCours ? fi.enCours : fi.bouton}
       </Button>
       <ConnexionSociale />
       <p className="text-center text-[0.9375rem] text-muted-foreground">

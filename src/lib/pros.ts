@@ -1,0 +1,31 @@
+import "server-only"
+
+import { prisma } from "@/lib/prisma"
+
+/* Professionnels inscrits et actifs (visibles des clients). */
+export async function prosActifs() {
+  const pros = await prisma.professionnel.findMany({
+    where: { statut: "actif" },
+    orderBy: { creeLe: "desc" },
+    include: {
+      user: { select: { id: true, prenom: true, nom: true, genre: true } },
+      realisations: { orderBy: { creeLe: "desc" }, take: 1, include: { vues: { where: { vue: { in: ["face", "main", "pied"] } }, take: 1 } } },
+      _count: { select: { realisations: true } },
+    },
+  })
+  return pros.map((p) => ({
+    userId: p.user.id,
+    nom: p.nomSalon ?? `${p.user.prenom} ${p.user.nom}`,
+    genre: p.user.genre,
+    clientele: p.clientele,
+    services: p.services,
+    deplacement: p.deplacement,
+    ville: p.ville,
+    quartier: p.quartier,
+    presentation: p.presentation,
+    nbRealisations: p._count.realisations,
+    photo: p.realisations[0]?.vues[0]?.fichier ?? null,
+  }))
+}
+
+export type ProActif = Awaited<ReturnType<typeof prosActifs>>[number]

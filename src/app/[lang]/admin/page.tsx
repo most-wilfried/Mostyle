@@ -1,0 +1,103 @@
+import type { Metadata } from "next"
+import { Suspense } from "react"
+import Link from "next/link"
+
+import { Bloc, Chargement } from "@/components/espace/blocs"
+import { StatutPro } from "@/components/espace/statut-pro"
+import { EnTetePage } from "@/components/site/en-tete-page"
+import type { Service } from "@/data/services"
+import { lien } from "@/i18n/config"
+import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { prisma } from "@/lib/prisma"
+import { exigerUtilisateur } from "@/lib/session"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDictionnaire()).espace.admin.titre, robots: { index: false } }
+}
+
+export default function Admin() {
+  return (
+    <Suspense fallback={<Chargement />}>
+      <Contenu />
+    </Suspense>
+  )
+}
+
+async function Contenu() {
+  const langue = await getLangue()
+  const t = await getDictionnaire()
+  const e = t.espace
+  await exigerUtilisateur(langue, "/admin", ["admin"])
+  const [nbComptes, nbPros, nbConvs, nbRdv, pros, comptes] = await Promise.all([
+    prisma.user.count(),
+    prisma.professionnel.count(),
+    prisma.conversation.count(),
+    prisma.rendezVous.count(),
+    prisma.professionnel.findMany({ orderBy: [{ statut: "asc" }, { creeLe: "desc" }], include: { user: { select: { prenom: true, nom: true, email: true } } }, take: 100 }),
+    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 20, select: { id: true, prenom: true, nom: true, email: true, role: true, createdAt: true, professionnel: { select: { id: true } } } }),
+  ])
+  const date = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "medium" }).format(d)
+  const aVerifier = pros.filter((p) => p.statut === "a_verifier")
+  const LignePro = ({ p }: { p: (typeof pros)[number] }) => (
+    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <Link href={lien(langue, `/pro/${p.userId}`)} className="font-semibold hover:underline">
+          {p.nomSalon ?? `${p.user.prenom} ${p.user.nom}`}
+        </Link>
+        <p className="truncate text-[0.875rem] text-muted-foreground">
+          {p.user.email} · {p.services.map((s) => t.services.noms[s as Service] ?? s).join(", ")} · {p.quartier}, {p.ville}
+        </p>
+        <span className="mt-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-[0.75rem] font-semibold">{e.statut[p.statut as keyof typeof e.statut]}</span>
+      </div>
+      <StatutPro id={p.id} statut={p.statut} />
+    </li>
+  )
+  return (
+    <>
+      <EnTetePage titre={e.admin.titre} intro={e.admin.intro} />
+      <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            [e.adminComptes, nbComptes],
+            [e.adminPros, nbPros],
+            [e.adminConversations, nbConvs],
+            [e.adminRdv, nbRdv],
+          ].map(([l, n]) => (
+            <li key={String(l)} className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-[0.875rem] text-muted-foreground">{l}</p>
+              <p className="text-3xl font-bold">{n}</p>
+            </li>
+          ))}
+        </ul>
+        <Bloc titre={`${e.aVerifier} (${aVerifier.length})`}>
+          <p className="-mt-2 mb-2 text-[0.875rem] text-muted-foreground">{e.noteAdmin}</p>
+          {aVerifier.length ? (
+            <ul className="divide-y divide-border">{aVerifier.map((p) => <LignePro key={p.id} p={p} />)}</ul>
+          ) : (
+            <p className="text-muted-foreground">{e.aucunAVerifier}</p>
+          )}
+        </Bloc>
+        <Bloc titre={e.tousLesPros}>
+          <ul className="divide-y divide-border">{pros.filter((p) => p.statut !== "a_verifier").map((p) => <LignePro key={p.id} p={p} />)}</ul>
+        </Bloc>
+        <Bloc titre={e.derniersComptes}>
+          <ul className="divide-y divide-border">
+            {comptes.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-[0.9375rem]">
+                <span className="min-w-0">
+                  <span className="font-semibold">
+                    {c.prenom} {c.nom}
+                  </span>{" "}
+                  <span className="break-all text-muted-foreground">{c.email}</span>
+                </span>
+                <span className="text-[0.8125rem] text-muted-foreground">
+                  {c.role === "administrateur" ? e.roles.administrateur : c.professionnel ? t.formulaires.inscription.pro : t.formulaires.inscription.client} · {date(c.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Bloc>
+      </div>
+    </>
+  )
+}

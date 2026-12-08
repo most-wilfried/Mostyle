@@ -44,3 +44,22 @@ export const estService = (v: string | null | undefined): v is Service => !!v &&
 /** Le professionnel reçoit-il au salon ? Se déplace-t-il chez le client ? */
 export const recoitAuSalon = (d: Deplacement) => d !== "domicile"
 export const seDeplace = (d: Deplacement) => d !== "salon"
+
+/** Vues d'une photo de réalisation ou d'un essai. */
+export const VUES = ["face", "profil-gauche", "profil-droit", "dos", "dessus", "main", "pied"] as const
+export type Vue = (typeof VUES)[number]
+export const estVue = (v: string): v is Vue => (VUES as readonly string[]).includes(v)
+
+/**
+ * Vues attendues selon la prestation :
+ * - coiffure et barbier : 5 vues (face, deux profils, dos, dessus) pour bien apprécier le volume ;
+ * - ongles et manucure : une main ; pédicure : un pied ;
+ * - maquillage, sourcils, cils, soins : le visage de face.
+ * La première vue est obligatoire (photo principale).
+ */
+export function vuesPour(service: Service): Vue[] {
+  if (service === "coiffure" || service === "barbier") return ["face", "profil-gauche", "profil-droit", "dos", "dessus"]
+  if (service === "manucure" || service === "ongles") return ["main"]
+  if (service === "pedicure") return ["pied"]
+  return ["face"]
+}

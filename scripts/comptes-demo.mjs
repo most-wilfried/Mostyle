@@ -7,7 +7,8 @@
  * les règles du site : ces comptes sont écrits directement en base, sans passer par le formulaire.
  */
 import { randomUUID } from "node:crypto"
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync, rmSync } from "node:fs"
+import path from "node:path"
 
 import { hashPassword } from "better-auth/crypto"
 import pg from "pg"
@@ -37,6 +38,13 @@ try {
   await client.query("begin")
   // Supprimer d'abord les comptes de démonstration (les tables liées suivent par cascade).
   const { rowCount } = await client.query(`delete from "user" where email = any($1)`, [emails])
+  // Photos de réalisations dont la fiche n'existe plus (supprimée avec les comptes).
+  const dossier = path.join("stockage", "realisations")
+  if (existsSync(dossier)) {
+    const { rows } = await client.query("select id from realisation")
+    const gardes = new Set(rows.map((r) => r.id))
+    for (const d of readdirSync(dossier)) if (!gardes.has(d) && /^[a-z0-9]+$/i.test(d)) rmSync(path.join(dossier, d), { recursive: true, force: true })
+  }
   if (process.argv.includes("--supprimer")) {
     await client.query("commit")
     console.log(`✓ ${rowCount} compte(s) de démonstration supprimé(s).`)
@@ -82,7 +90,7 @@ try {
   const messages = [
     [cli, "texte", "Bonjour, je voudrais un dégradé américain avec la barbe. Vous avez de la place demain ?", null, -50],
     [pro, "texte", "Bonjour Junior ! Oui, demain matin c'est possible. Je vous propose 10 h au salon.", null, -40],
-    [pro, "rendez_vous", "Rendez-vous proposé", rdv, -39],
+    [pro, "rendez_vous", "propose", rdv, -39],
   ]
   for (const [auteur, type, texte, rdvId, minutes] of messages)
     await client.query(

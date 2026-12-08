@@ -6,6 +6,8 @@ import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from "lucide-react"
 
 import { VisuelCoiffure } from "@/components/coiffures/visuel-coiffure"
+import { VisionneuseVues } from "@/components/vues/visionneuse-vues"
+import { vuesPour } from "@/data/services"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { COIFFURES, formaterDuree, trouverCoiffure } from "@/data/coiffures"
@@ -65,12 +67,21 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
   return (
       <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div className="overflow-hidden rounded-3xl border border-border shadow-lift">
-          <VisuelCoiffure
-            coiffure={coiffure}
-            alt={coiffure.photo ? coiffure.nom : `${t.coiffures.illustration} ${coiffure.nom}`}
-            sizes="(min-width: 768px) 560px, 100vw"
-            prioritaire
-            className="aspect-[6/7] w-full"
+          <VisionneuseVues
+            alt={coiffure.nom}
+            className="rounded-none border-0"
+            vues={vuesPour("coiffure").map((vue) => ({ vue }))}
+            rendu={{
+              face: (
+                <VisuelCoiffure
+                  coiffure={coiffure}
+                  alt={coiffure.photo ? coiffure.nom : `${t.coiffures.illustration} ${coiffure.nom}`}
+                  sizes="(min-width: 768px) 560px, 100vw"
+                  prioritaire
+                  className="h-full w-full"
+                />
+              ),
+            }}
           />
           {coiffure.photo?.autres && (
             <ul className="grid grid-cols-3 gap-2 bg-card p-2">

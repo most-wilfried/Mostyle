@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // Permet d'ouvrir le site de développement depuis un téléphone du même Wi-Fi.
   allowedDevOrigins: adressesLocales(),
   cacheComponents: true,
+  experimental: {
+    // Photos des réalisations : réduites dans le navigateur, puis vérifiées par le serveur.
+    serverActions: { bodySizeLimit: "12mb" },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

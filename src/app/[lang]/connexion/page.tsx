@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { FormulaireConnexion } from "@/components/formulaires/formulaire-connexion"
 import { EnTetePage } from "@/components/site/en-tete-page"
@@ -14,7 +15,9 @@ export default async function PageConnexion() {
     <>
       <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
       <div className="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
-        <FormulaireConnexion />
+        <Suspense>
+          <FormulaireConnexion />
+        </Suspense>
       </div>
     </>
   )

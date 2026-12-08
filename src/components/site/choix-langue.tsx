@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { usePathname } from "next/navigation"
 import { LanguagesIcon } from "lucide-react"
 
@@ -12,9 +13,24 @@ import { cn } from "@/lib/utils"
  * Lien vers la même page dans l'autre langue. Le choix est gardé un an dans un cookie.
  * Rechargement complet : la langue change aussi l'attribut lang de la page.
  */
-export function ChoixLangue({ className, avecTexte = false }: { className?: string; avecTexte?: boolean }) {
+type Props = { className?: string; avecTexte?: boolean }
+
+/* La lecture de l'adresse est isolée dans un Suspense (impossible pendant le pré-rendu des
+   pages dynamiques) ; en attendant, le lien mène à l'accueil dans l'autre langue. */
+export function ChoixLangue(props: Props) {
+  return (
+    <Suspense fallback={<LienLangue {...props} chemin="/" />}>
+      <ChoixLangueAdresse {...props} />
+    </Suspense>
+  )
+}
+
+function ChoixLangueAdresse(props: Props) {
+  return <LienLangue {...props} chemin={usePathname()} />
+}
+
+function LienLangue({ className, avecTexte = false, chemin }: Props & { chemin: string }) {
   const { langue, t } = useLangue()
-  const chemin = usePathname()
   const autre: Langue = langue === "fr" ? "en" : "fr"
   const cible = lien(autre, cheminSansLangue(chemin))
 

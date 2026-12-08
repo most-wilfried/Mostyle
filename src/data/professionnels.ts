@@ -5,6 +5,7 @@
 
 import type { Coiffure, Fond, Teinte } from "@/components/illustrations/portrait"
 import type { Deplacement, Service } from "@/data/services"
+import type { Clientele } from "@/lib/validation"
 import type { Langue } from "@/i18n/config"
 
 export type ProfessionnelExemple = {
@@ -14,6 +15,9 @@ export type ProfessionnelExemple = {
   services: Service[]
   /** Au salon, à domicile, ou les deux. */
   deplacement: Deplacement
+  /** Genre du professionnel et clientèle servie : servent aux suggestions. */
+  genre: "homme" | "femme"
+  clientele: Clientele
   ville: string
   quartier: string
   /** Position approximative (centre du quartier), pour trier par distance. */
@@ -33,6 +37,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Studio Awa",
     services: ["coiffure"],
     deplacement: "les-deux",
+    genre: "femme",
+    clientele: "tous",
     ville: "Douala",
     quartier: "Bonapriso",
     position: { lat: 4.0297, lng: 9.6936 },
@@ -48,6 +54,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Kévin Barber",
     services: ["barbier", "coiffure"],
     deplacement: "salon",
+    genre: "homme",
+    clientele: "hommes",
     ville: "Douala",
     quartier: "Akwa",
     position: { lat: 4.0511, lng: 9.7003 },
@@ -63,6 +71,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Nails by Grâce",
     services: ["manucure", "ongles", "pedicure"],
     deplacement: "les-deux",
+    genre: "femme",
+    clientele: "femmes",
     ville: "Yaoundé",
     quartier: "Bastos",
     position: { lat: 3.8960, lng: 11.5130 },
@@ -78,6 +88,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Maison Nadège",
     services: ["coiffure", "soins-visage"],
     deplacement: "salon",
+    genre: "femme",
+    clientele: "femmes",
     ville: "Yaoundé",
     quartier: "Mvog-Mbi",
     position: { lat: 3.8510, lng: 11.5160 },
@@ -93,6 +105,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Salon Ndolo",
     services: ["barbier", "coiffure"],
     deplacement: "les-deux",
+    genre: "homme",
+    clientele: "tous",
     ville: "Douala",
     quartier: "Bonamoussadi",
     position: { lat: 4.0920, lng: 9.7410 },
@@ -108,6 +122,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Éclat Esthétique",
     services: ["soins-visage", "epilation", "massage"],
     deplacement: "salon",
+    genre: "femme",
+    clientele: "tous",
     ville: "Douala",
     quartier: "Bali",
     position: { lat: 4.0405, lng: 9.6975 },
@@ -123,6 +139,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Pieds de Reine",
     services: ["pedicure", "manucure"],
     deplacement: "domicile",
+    genre: "femme",
+    clientele: "tous",
     ville: "Douala",
     quartier: "Makepe",
     position: { lat: 4.0800, lng: 9.7500 },
@@ -138,6 +156,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Sourcils & Co",
     services: ["microblading", "cils", "maquillage"],
     deplacement: "salon",
+    genre: "femme",
+    clientele: "femmes",
     ville: "Yaoundé",
     quartier: "Essos",
     position: { lat: 3.8730, lng: 11.5400 },
@@ -153,6 +173,8 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     nom: "Glow by Mireille",
     services: ["maquillage", "cils"],
     deplacement: "les-deux",
+    genre: "femme",
+    clientele: "femmes",
     ville: "Douala",
     quartier: "Bonamoussadi",
     position: { lat: 4.0950, lng: 9.7380 },

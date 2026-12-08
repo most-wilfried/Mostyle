@@ -1,10 +1,12 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { redirect } from "next/navigation"
 
 import { estService } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
+import { notifier, type ModeleNotification } from "@/lib/notifications"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 
@@ -18,12 +20,23 @@ export type Resultat = { erreur?: string; ok?: boolean }
 const LONGUEUR_MAX_MESSAGE = 2000
 const langueDe = (v: unknown): Langue => (typeof v === "string" && estLangue(v) ? v : "fr")
 
+const autre = (p: { u: { id: string }; conv: { clientId: string; professionnelId: string } }) =>
+  p.u.id === p.conv.clientId ? p.conv.professionnelId : p.conv.clientId
+
 async function participant(conversationId: string) {
   const u = await utilisateurCourant()
   if (!u) return null
   const conv = await prisma.conversation.findUnique({ where: { id: conversationId } })
   if (!conv || (conv.clientId !== u.id && conv.professionnelId !== u.id)) return null
   return { u, conv }
+}
+
+/** Prévient l'autre personne (WhatsApp + e-mail) après la réponse, sans la ralentir. */
+function prevenir(userId: string, modele: ModeleNotification, conversationId: string) {
+  after(async () => {
+    const u = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, prenom: true, email: true, telephone: true } })
+    if (u) await notifier(u, modele, `/messages/${conversationId}`)
+  })
 }
 
 function rafraichir(conversationId: string) {
@@ -47,6 +60,28 @@ export async function demarrerConversation(d: FormData) {
   redirect(lien(langue, `/messages/${conv.id}`))
 }
 
+/**
+ * « Je veux cette réalisation » : ouvre la conversation avec le professionnel, y dépose la
+ * réalisation choisie, puis ouvre le formulaire de rendez-vous déjà réglé sur sa prestation.
+ */
+export async function demanderRealisation(d: FormData) {
+  const langue = langueDe(d.get("langue"))
+  const realisationId = String(d.get("realisation") ?? "")
+  const r = await prisma.realisation.findUnique({ where: { id: realisationId }, include: { professionnel: true } })
+  if (!r || r.professionnel.statut !== "actif") redirect(lien(langue, "/professionnels"))
+  const u = await utilisateurCourant()
+  if (!u) redirect(lien(langue, `/connexion?suite=${encodeURIComponent(`/pro/${r.professionnel.userId}`)}`))
+  if (u.id === r.professionnel.userId) redirect(lien(langue, `/pro/${u.id}`))
+  const conv = await prisma.conversation.upsert({
+    where: { clientId_professionnelId: { clientId: u.id, professionnelId: r.professionnel.userId } },
+    create: { clientId: u.id, professionnelId: r.professionnel.userId },
+    update: { majLe: new Date() },
+  })
+  await prisma.message.create({ data: { conversationId: conv.id, auteurId: u.id, type: "realisation", texte: r.id } })
+  prevenir(r.professionnel.userId, "nouveau_message", conv.id)
+  redirect(lien(langue, `/messages/${conv.id}?proposer=${encodeURIComponent(r.service)}`))
+}
+
 export async function envoyerMessage(conversationId: string, texte: string): Promise<Resultat> {
   const p = await participant(conversationId)
   if (!p) return { erreur: "acces" }
@@ -56,6 +91,7 @@ export async function envoyerMessage(conversationId: string, texte: string): Pro
     prisma.message.create({ data: { conversationId, auteurId: p.u.id, texte: propre } }),
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
   ])
+  prevenir(autre(p), "nouveau_message", conversationId)
   rafraichir(conversationId)
   return { ok: true }
 }
@@ -91,6 +127,8 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
     await tx.message.create({ data: { conversationId, auteurId: p.u.id, type: "rendez_vous", texte: "propose", rendezVousId: rdv.id } })
     await tx.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } })
   })
+  // Client → professionnel : « nouvelle demande ». Professionnel → client : « rendez-vous proposé ».
+  prevenir(autre(p), p.u.id === p.conv.clientId ? "nouvelle_demande" : "rdv_propose", conversationId)
   rafraichir(conversationId)
   return { ok: true }
 }
@@ -116,6 +154,7 @@ export async function repondreRendezVous(rendezVousId: string, decision: Decisio
     prisma.message.create({ data: { conversationId: rdv.conversationId, auteurId: p.u.id, type: "rendez_vous", texte: TEXTES[decision], rendezVousId: rdv.id } }),
     prisma.conversation.update({ where: { id: rdv.conversationId }, data: { majLe: new Date() } }),
   ])
+  if (decision === "confirmer") prevenir(rdv.proposePar, "rdv_confirme", rdv.conversationId)
   rafraichir(rdv.conversationId)
   return { ok: true }
 }

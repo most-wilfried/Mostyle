@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
+import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
+import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, HeartHandshakeIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
 
 import { envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
 import { Button } from "@/components/ui/button"
@@ -34,12 +36,17 @@ type Props = {
   services: Service[]
   /** Lieux possibles selon le déplacement du professionnel. */
   lieux: ("salon" | "domicile")[]
+  /** Réalisations citées dans la conversation, par identifiant. */
+  realisations: Record<string, { titre: string; service: string; photo: string | null; prix: number | null }>
+  lienPro: string
+  /** Prestation à présélectionner : ouvre directement le formulaire de rendez-vous. */
+  proposerInitial?: Service
 }
 
 const FUSEAU = "Africa/Douala"
 const INTERVALLE = 5000
 
-export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux }: Props) {
+export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux, realisations, lienPro, proposerInitial }: Props) {
   const { langue, t } = useLangue()
   const m = t.messagerie
   const router = useRouter()
@@ -47,7 +54,8 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
   const [texte, setTexte] = useState("")
   const [erreur, setErreur] = useState<string | null>(null)
   const [enCours, demarrer] = useTransition()
-  const [formRdv, setFormRdv] = useState(false)
+  const [formRdv, setFormRdv] = useState(!!proposerInitial)
+  const [notifie, setNotifie] = useState(false)
   const locale = langue === "fr" ? "fr-FR" : "en-GB"
   const dateHeure = (iso: string) =>
     new Intl.DateTimeFormat(locale, { timeZone: FUSEAU, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
@@ -94,6 +102,31 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
       <ol className="flex flex-col gap-3 pb-4" aria-live="polite">
         {messages.map((msg) => {
           const moi = msg.auteurId === moiId
+          if (msg.type === "realisation") {
+            const r = realisations[msg.texte]
+            if (!r) return null
+            return (
+              <li key={msg.id} className={cn("flex animate-in duration-300 fade-in-0", moi ? "justify-end" : "justify-start")}>
+                <div className="w-64 overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+                  {r.photo && <Image src={r.photo} alt="" width={256} height={320} unoptimized className="aspect-[4/5] w-full object-cover" />}
+                  <div className="p-3">
+                    <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                      <HeartHandshakeIcon aria-hidden="true" className="size-3.5" />
+                      {moi ? m.vous : nomAutre} {m.realisationDemandee}
+                    </p>
+                    <p className="font-bold">{r.titre}</p>
+                    <p className="text-[0.8125rem] text-muted-foreground">
+                      {t.services.noms[r.service as Service] ?? r.service}
+                      {r.prix !== null && <> · {fcfa(r.prix, langue)}</>} · {heure(msg.creeLe)}
+                    </p>
+                    <Link href={lienPro} className="mt-1 inline-flex min-h-11 items-center text-[0.875rem] font-semibold text-accent-strong hover:underline">
+                      {m.voirRealisation}
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            )
+          }
           if (msg.type !== "texte" && msg.rdv) {
             const auteur = moi ? m.vous : nomAutre
             const evenement = m.evenements[msg.texte as keyof typeof m.evenements] ?? msg.texte
@@ -130,8 +163,14 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
         </p>
       )}
 
+      {notifie && !formRdv && (
+        <p role="status" className="mb-3 animate-in rounded-xl border border-mint bg-mint/40 px-4 py-2.5 text-[0.875rem] duration-300 fade-in-0">
+          {m.notifie}
+        </p>
+      )}
       {formRdv ? (
         <FormulaireRdv
+          initial={proposerInitial}
           services={services}
           lieux={lieux}
           enCours={enCours}
@@ -142,6 +181,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
               if (r.erreur) return afficherErreur(r.erreur)
               setErreur(null)
               setFormRdv(false)
+              setNotifie(true)
               router.refresh()
             })
           }
@@ -251,12 +291,14 @@ function CarteRdv({
 }
 
 function FormulaireRdv({
+  initial,
   services,
   lieux,
   enCours,
   onAnnuler,
   onProposer,
 }: {
+  initial?: Service
   services: Service[]
   lieux: ("salon" | "domicile")[]
   enCours: boolean
@@ -286,7 +328,7 @@ function FormulaireRdv({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.prestation}
-          <select name="prestation" className={champ}>
+          <select name="prestation" defaultValue={initial} className={champ}>
             {services.map((s) => (
               <option key={s} value={s}>
                 {t.services.noms[s]}

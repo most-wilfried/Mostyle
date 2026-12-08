@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
+import { HeartHandshakeIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
 
-import { demarrerConversation } from "@/app/actions/messagerie"
+import { demanderRealisation, demarrerConversation } from "@/app/actions/messagerie"
 import { Chargement } from "@/components/espace/blocs"
 import { EssayerSurMoi } from "@/components/realisations/essayer-sur-moi"
 import { Button } from "@/components/ui/button"
@@ -123,7 +123,19 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                       </p>
                       {r.description && <p className="mt-1 text-[0.9375rem]">{r.description}</p>}
                     </div>
-                    {!soi && <EssayerSurMoi />}
+                    {!soi && (
+                      <div className="flex flex-wrap items-start gap-2">
+                        <form action={demanderRealisation}>
+                          <input type="hidden" name="realisation" value={r.id} />
+                          <input type="hidden" name="langue" value={langue} />
+                          <Button type="submit" size="sm">
+                            <HeartHandshakeIcon aria-hidden="true" />
+                            {p.demander}
+                          </Button>
+                        </form>
+                        <EssayerSurMoi />
+                      </div>
+                    )}
                   </li>
                 )
               })}

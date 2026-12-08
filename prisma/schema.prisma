@@ -41,6 +41,7 @@ model User {
   messages            Message[]
   rendezVousClient    RendezVous[]   @relation("RendezVousClient")
   rendezVousPro       RendezVous[]   @relation("RendezVousPro")
+  notifications       Notification[]
 
   @@map("user")
 }
@@ -220,4 +221,29 @@ model RealisationVue {
 
   @@unique([realisationId, vue])
   @@map("realisation_vue")
+}
+
+/// Trace de chaque notification (WhatsApp, e-mail), envoyée, simulée ou en échec.
+/// Le numéro et l'adresse sont masqués : on garde seulement de quoi vérifier l'envoi.
+model Notification {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// "whatsapp" ou "email"
+  canal        String
+  /// Destination masquée (+2376•••••771, j•••@gmail.com)
+  destination  String
+  /// Modèle de message : "nouvelle_demande", "rdv_propose", "rdv_confirme"…
+  modele       String
+  lien         String?
+  /// "envoye", "simule" (aucune clé configurée), "echec" ou "ignore" (trop rapproché, pas de numéro)
+  statut       String
+  erreur       String?
+  /// Identifiant renvoyé par le fournisseur (WhatsApp, e-mail)
+  reference    String?
+  creeLe       DateTime @default(now())
+
+  @@index([creeLe])
+  @@index([userId, modele, creeLe])
+  @@map("notification")
 }

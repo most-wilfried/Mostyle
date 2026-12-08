@@ -10,22 +10,26 @@ import { estService, recoitAuSalon, seDeplace, type Deplacement } from "@/data/s
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { conversationDetail } from "@/lib/messagerie"
+import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).messagerie.titre, robots: { index: false } }
 }
 
-export default function PageConversation({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ proposer?: string }> }
+
+export default function PageConversation({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<Chargement />}>
-      <Contenu params={params} />
+      <Contenu params={params} searchParams={searchParams} />
     </Suspense>
   )
 }
 
-async function Contenu({ params }: { params: Promise<{ id: string }> }) {
+async function Contenu({ params, searchParams }: Props) {
   const { id } = await params
+  const { proposer } = await searchParams
   const langue = await getLangue()
   const t = await getDictionnaire()
   const u = await exigerUtilisateur(langue, `/messages/${id}`)
@@ -59,6 +63,19 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
       : null,
   }))
 
+  // Réalisations citées dans la conversation (« Je veux cette réalisation »).
+  const ids = c.messages.filter((m) => m.type === "realisation").map((m) => m.texte)
+  const citees = ids.length
+    ? await prisma.realisation.findMany({ where: { id: { in: ids } }, include: { vues: { orderBy: { creeLe: "asc" } } } })
+    : []
+  const realisations = Object.fromEntries(
+    citees.map((r) => {
+      const photo = r.vues.find((v) => ["face", "main", "pied"].includes(v.vue)) ?? r.vues[0]
+      return [r.id, { titre: r.titre, service: r.service, photo: photo?.fichier ?? null, prix: r.prix }]
+    }),
+  )
+  const servicesPro = (profil?.services ?? ["coiffure"]).filter(estService)
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
       <div className="sticky top-16 z-10 -mx-4 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-[4.5rem]">
@@ -77,7 +94,10 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
         moiId={u.id}
         nomAutre={nomAutre}
         messages={messages}
-        services={(profil?.services ?? ["coiffure"]).filter(estService)}
+        services={servicesPro}
+        realisations={realisations}
+        lienPro={lien(langue, `/pro/${c.professionnelId}`)}
+        proposerInitial={estService(proposer) && servicesPro.includes(proposer) ? proposer : undefined}
         lieux={lieux.length ? lieux : ["salon"]}
       />
     </div>

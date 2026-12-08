@@ -28,14 +28,16 @@ async function Contenu() {
   const t = await getDictionnaire()
   const e = t.espace
   await exigerUtilisateur(langue, "/admin", ["admin"])
-  const [nbComptes, nbPros, nbConvs, nbRdv, pros, comptes] = await Promise.all([
+  const [nbComptes, nbPros, nbConvs, nbRdv, pros, comptes, notifications] = await Promise.all([
     prisma.user.count(),
     prisma.professionnel.count(),
     prisma.conversation.count(),
     prisma.rendezVous.count(),
     prisma.professionnel.findMany({ orderBy: [{ statut: "asc" }, { creeLe: "desc" }], include: { user: { select: { prenom: true, nom: true, email: true } } }, take: 100 }),
     prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 20, select: { id: true, prenom: true, nom: true, email: true, role: true, createdAt: true, professionnel: { select: { id: true } } } }),
+    prisma.notification.findMany({ orderBy: { creeLe: "desc" }, take: 20, include: { user: { select: { prenom: true, nom: true } } } }),
   ])
+  const heure = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "short", timeStyle: "short" }).format(d)
   const date = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "medium" }).format(d)
   const aVerifier = pros.filter((p) => p.statut === "a_verifier")
   const LignePro = ({ p }: { p: (typeof pros)[number] }) => (
@@ -79,6 +81,33 @@ async function Contenu() {
         </Bloc>
         <Bloc titre={e.tousLesPros}>
           <ul className="divide-y divide-border">{pros.filter((p) => p.statut !== "a_verifier").map((p) => <LignePro key={p.id} p={p} />)}</ul>
+        </Bloc>
+        <Bloc titre={e.notifications}>
+          <p className="-mt-2 mb-1 text-[0.875rem] text-muted-foreground">{e.notificationsTexte}</p>
+          <p className="mb-3 text-[0.875rem]">
+            {e.numeroEnvoi} : <span className="font-semibold">{process.env.MOSTYLE_WHATSAPP_NUMERO ?? e.nonConfigure}</span>
+          </p>
+          {notifications.length ? (
+            <ul className="divide-y divide-border">
+              {notifications.map((n) => (
+                <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.875rem]">
+                  <span className="min-w-0">
+                    <span className="font-semibold">{n.canal === "whatsapp" ? "WhatsApp" : "E-mail"}</span> · {n.modele} · {n.user ? `${n.user.prenom} ${n.user.nom}` : "—"}{" "}
+                    <span className="text-muted-foreground">({n.destination})</span>
+                    {n.erreur && <span className="block text-[0.8125rem] text-destructive">{n.erreur}</span>}
+                  </span>
+                  <span className="flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
+                    <span className={n.statut === "envoye" ? "rounded-full bg-mint px-2 py-0.5 font-semibold text-foreground" : n.statut === "echec" ? "rounded-full bg-rose-soft px-2 py-0.5 font-semibold text-foreground" : "rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground"}>
+                      {e.statutsNotification[n.statut as keyof typeof e.statutsNotification] ?? n.statut}
+                    </span>
+                    {heure(n.creeLe)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">{e.aucuneNotification}</p>
+          )}
         </Bloc>
         <Bloc titre={e.derniersComptes}>
           <ul className="divide-y divide-border">

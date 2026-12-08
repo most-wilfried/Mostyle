@@ -1,6 +1,6 @@
 # Backlog de Mostyle
 
-Dernière mise à jour : 7 décembre 2026. Sources : [ROADMAP.md](../ROADMAP.md), [docs/cadrage.md](cadrage.md), [CLAUDE.md](../CLAUDE.md) et les demandes faites en cours de projet.
+Dernière mise à jour : 8 décembre 2026. Sources : [ROADMAP.md](../ROADMAP.md), [docs/cadrage.md](cadrage.md), [CLAUDE.md](../CLAUDE.md) et les demandes faites en cours de projet.
 
 ## Comment le lire
 
@@ -422,6 +422,10 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 **Tâches**
 - [ ] Better Auth avec Prisma 7 et PostgreSQL (prompt `docs/prompts/03-comptes-utilisateurs.md`)
 - [ ] Choix Client ou Professionnel ; le rôle administrateur ne peut jamais être choisi
+- [ ] Numéro de téléphone obligatoire (format `+237…`), validé côté serveur
+- [ ] Mot de passe saisi deux fois ; règles de `src/lib/mot-de-passe.ts` vérifiées aussi côté serveur
+- [ ] Compte professionnel créé « inactif » : il ne devient actif qu'après la vérification d'identité (P2-10)
+- [ ] Professionnel : prestations multiples, déplacement (salon, domicile, les deux), ville et quartier
 - [ ] Professionnel nouvellement inscrit à l'état « À vérifier »
 
 **Critères d'acceptation**
@@ -444,6 +448,118 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 
 **Critères d'acceptation**
 - Un visiteur non connecté est redirigé vers la connexion.
+
+### P1-02C · Étape 2 ter : Toutes les prestations de beauté
+- **Type** : étape
+- **Priorité** : haute
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : étape, page, contenu
+- **Dépend de** : P1-02
+
+**User story** : En tant que visiteur, je veux trouver toutes les prestations de beauté (coiffure, ongles, maquillage, sourcils, soins), afin de ne pas penser que Mostyle ne fait que la coiffure.
+
+**Tâches**
+- [ ] P1-02C.1 Liste des prestations et profils multi-services
+- [ ] P1-02C.2 Accueil : section « Toutes les prestations » et types d'essai à venir
+- [ ] P1-02C.3 Professionnels : salon proche ou domicile, position et demande simulée
+- [ ] P1-02C.4 Inscription professionnelle : prestations multiples et déplacement
+- [ ] P1-02C.5 Vêtements mis en attente
+
+**Critères d'acceptation**
+- Les onze prestations sont visibles en français et en anglais.
+- Réalisé sur la branche `feat/multi-services`, en attente de validation.
+
+### P1-02C.1 · Liste des prestations et profils multi-services
+- **Parent** : P1-02C
+- **Priorité** : haute
+- **Taille** : S
+- **État** : à faire
+- **Étiquettes** : contenu
+- **Dépend de** : P1-02
+
+**User story** : En tant que porteur du projet, je veux une liste unique des prestations, afin qu'elle soit la même partout.
+
+**Tâches**
+- [ ] `src/data/services.ts` : coiffure, barbier, manucure, pédicure, pose d'ongles et nail art, maquillage, microblading et sourcils, cils, soins du visage, épilation, massage
+- [ ] Profils d'exemple : plusieurs prestations, déplacement (salon, domicile, les deux), position du quartier
+
+**Critères d'acceptation**
+- Un professionnel peut proposer plusieurs prestations.
+
+### P1-02C.2 · Accueil : section « Toutes les prestations » et types d'essai à venir
+- **Parent** : P1-02C
+- **Priorité** : haute
+- **Taille** : S
+- **État** : à faire
+- **Étiquettes** : page, design
+- **Dépend de** : P1-02C.1
+
+**User story** : En tant que visiteur, je veux voir d'un coup d'œil tout ce que propose Mostyle, afin de trouver ma prestation.
+
+**Tâches**
+- [ ] Section « Toutes les prestations » : chaque carte mène aux professionnels de cette prestation
+- [ ] Badges « Essai en démonstration » (coiffure, barbier) et « Essai bientôt » (ongles, maquillage, microblading)
+- [ ] Page Essai : coiffure, ongles, maquillage, microblading
+- [ ] Questions fréquentes : prestations et notifications
+
+**Critères d'acceptation**
+- Aucun essai n'est annoncé comme disponible s'il ne l'est pas.
+
+### P1-02C.3 · Professionnels : salon proche ou domicile, position et demande simulée
+- **Parent** : P1-02C
+- **Priorité** : haute
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : page, fonctionnalité
+- **Dépend de** : P1-02C.1
+
+**User story** : En tant que client, je veux choisir « au salon près de chez moi » ou « à domicile », afin de voir les professionnels proches qui me conviennent.
+
+**Tâches**
+- [ ] Choix du lieu : au salon, à domicile, peu importe
+- [ ] « Utiliser ma position », ou choix de la ville ; tri du plus proche au plus loin
+- [ ] Filtre par prestation, gardé dans l'adresse
+- [ ] « Faire une demande » : message simulé qui annonce la notification WhatsApp et e-mail
+
+**Critères d'acceptation**
+- La position reste dans le navigateur : ni envoyée, ni enregistrée, et l'écran le dit.
+- À domicile : seuls les professionnels qui se déplacent sont proposés.
+
+### P1-02C.4 · Inscription professionnelle : prestations multiples et déplacement
+- **Parent** : P1-02C
+- **Priorité** : haute
+- **Taille** : S
+- **État** : à faire
+- **Étiquettes** : page, fonctionnalité
+- **Dépend de** : P1-02C.1
+
+**User story** : En tant que professionnel, je veux indiquer tout ce que je fais et si je me déplace, afin d'être trouvé par les bons clients.
+
+**Tâches**
+- [ ] Téléphone (+237) pour tous
+- [ ] Prestations à cocher (au moins une)
+- [ ] « Où travaillez-vous ? » : au salon, à domicile, les deux
+- [ ] Ville et quartier
+
+**Critères d'acceptation**
+- Le formulaire signale chaque champ manquant et reste un formulaire de démonstration jusqu'aux comptes.
+
+### P1-02C.5 · Vêtements mis en attente
+- **Parent** : P1-02C
+- **Priorité** : basse
+- **Taille** : S
+- **État** : à faire
+- **Étiquettes** : contenu
+- **Dépend de** : P1-02
+
+**User story** : En tant que visiteur, je veux savoir que le dressing n'est pas encore ouvert, afin de ne pas le chercher en vain.
+
+**Tâches**
+- [ ] Univers et page Vêtements marqués « Bientôt »
+
+**Critères d'acceptation**
+- Aucun bouton de la partie Vêtements ne laisse croire qu'elle fonctionne.
 
 ### P1-03 · Étape 3 : Catalogue des coiffures
 - **Type** : étape
@@ -513,6 +629,24 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 
 **Critères d'acceptation**
 - Le lien mène au parcours d'essai (P1-05).
+
+### P1-03.4 · Catalogue étendu : modèles d'ongles, maquillages et sourcils
+- **Parent** : P1-03
+- **Priorité** : moyenne
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : page, contenu
+- **Dépend de** : P1-03.1, P1-02C.1
+
+**User story** : En tant que cliente, je veux parcourir des modèles d'ongles, de maquillage et de sourcils, afin de choisir avant de réserver.
+
+**Tâches**
+- [ ] Catégories de modèles par prestation
+- [ ] Photos sous licence ou fournies avec l'accord écrit des personnes
+- [ ] Lien « Trouver un professionnel » filtré sur la prestation
+
+**Critères d'acceptation**
+- Aucune photo prise sur Google, Instagram ou Pinterest.
 
 ### P1-04 · Étape 4 : Fiche d'une coiffure
 - **Type** : étape
@@ -645,7 +779,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 **User story** : En tant que visiteur, je veux trouver un professionnel fiable près de chez moi, afin de réserver.
 
 **Tâches**
-- [ ] P1-06.1 Liste avec filtres : métier, quartier, prix
+- [ ] P1-06.1 Liste avec filtres : prestation, quartier, prix
 - [ ] P1-06.2 Profil : travaux, tarifs, critères, avis
 
 **Critères d'acceptation**
@@ -659,10 +793,10 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-02.10
 
-**User story** : En tant que visiteur, je veux filtrer par métier, quartier et prix, afin de trouver vite.
+**User story** : En tant que visiteur, je veux filtrer par prestation, quartier et prix, afin de trouver vite.
 
 **Tâches**
-- [ ] Filtres : coiffure, barbier, manucure, esthétique ; ville et quartier ; budget ; se déplace
+- [ ] Filtres : prestation, salon ou domicile et distance (faits en P1-02C.3) ; quartier ; budget
 - [ ] Filtres gardés dans l'adresse
 
 **Critères d'acceptation**
@@ -736,6 +870,23 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 **Critères d'acceptation**
 - L'écran dit clairement que rien n'est encore envoyé.
 
+### P1-07.3 · Confirmation et annonce des notifications
+- **Parent** : P1-07
+- **Priorité** : moyenne
+- **Taille** : S
+- **État** : à faire
+- **Étiquettes** : page
+- **Dépend de** : P1-07.2
+
+**User story** : En tant que client, je veux savoir comment le professionnel sera prévenu, afin d'attendre sa réponse en confiance.
+
+**Tâches**
+- [ ] Écran « Demande envoyée » : prévenu par WhatsApp (numéro de Mostyle) et par e-mail
+- [ ] Rappel : le numéro du client n'est pas transmis dans ce message
+
+**Critères d'acceptation**
+- Tant que les notifications ne sont pas branchées, l'écran dit qu'aucun message n'est réellement envoyé.
+
 ### P1-08 · Étape 8 : Compléter les comptes
 - **Type** : étape
 - **Priorité** : moyenne
@@ -781,6 +932,9 @@ Tâche technique.
 
 **Tâches**
 - [ ] Choisir et brancher un service d'e-mail
+- [ ] Vérifier l'adresse par un code envoyé par e-mail, avant d'activer le compte
+- [ ] Contrôler les adresses avec une API de vérification (adresse jetable, domaine inexistant)
+- [ ] Mot de passe oublié ; plus tard, connexion par clé d'accès (passkey)
 - [ ] E-mails en français et en anglais
 
 **Critères d'acceptation**
@@ -1295,6 +1449,23 @@ Tâche de conformité.
 
 ---
 
+### PAR-06 · Comparer les IA pour les ongles, le maquillage et le microblading
+- **Priorité** : moyenne
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : parallèle, fonctionnalité
+- **Dépend de** : PAR-02
+
+**User story** : En tant que porteur du projet, je veux une IA de bonne qualité à un prix raisonnable, afin de proposer d'autres essais que la coiffure.
+
+**Tâches**
+- [ ] Essais : modèles d'ongles sur la photo des mains, maquillage et sourcils sur la photo du visage
+- [ ] Tableau : qualité, prix par essai, délai, conditions d'usage des photos
+- [ ] Recommandation pour la phase 2
+
+**Critères d'acceptation**
+- Le coût par essai est connu, pour fixer les crédits (2 essais gratuits, puis payants).
+
 ## Jalon : Fonctionnement (phase 2)
 
 Plus général, à affiner le moment venu.
@@ -1421,6 +1592,61 @@ Tâche technique.
 
 ---
 
+### P2-10 · Activation du compte professionnel : pièce d'identité et visage
+- **Priorité** : haute
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : fonctionnalité, sécurité, juridique
+- **Dépend de** : P2-01, P1-02B.2
+
+**User story** : En tant que client, je veux que chaque professionnel soit vérifié, afin d'être en sécurité, surtout à domicile.
+
+**Tâches**
+- [ ] Après les informations de base, le professionnel complète son compte : formulaire d'identité (type et numéro de pièce, dates de délivrance et d'expiration)
+- [ ] Scan du recto et du verso de la pièce, puis selfie en direct
+- [ ] Comparaison du visage et lecture des dates par un service spécialisé ; examen par l'équipe en cas de doute
+- [ ] Tant que ce n'est pas fait, le compte reste inactif et la vitrine invisible
+- [ ] Rappel avant l'expiration de la pièce
+
+**Critères d'acceptation**
+- Images supprimées après la décision ; consentement distinct ; voir `docs/acteurs-et-roles.md`.
+
+### P2-08 · Recherche par proximité avec PostGIS
+- **Priorité** : haute
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : fonctionnalité, technique
+- **Dépend de** : P2-01, P2-03
+
+**User story** : En tant que client, je veux les vrais professionnels les plus proches, afin de choisir sans traverser la ville.
+
+**Tâches**
+- [ ] Localisation exacte du salon, ou du domicile du professionnel qui se déplace, choisie sur une carte (au début : seulement le quartier)
+- [ ] Position du salon (et zone de déplacement) enregistrée dans la base
+- [ ] Requête PostGIS : professionnels triés par distance, filtrés par prestation et par déplacement
+- [ ] La position du client sert à la recherche, sans être conservée
+
+**Critères d'acceptation**
+- La position exacte d'un professionnel à domicile n'est jamais affichée aux clients.
+
+### P2-09 · Notifications WhatsApp et e-mail
+- **Priorité** : haute
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : fonctionnalité, sécurité
+- **Dépend de** : P2-04
+
+**User story** : En tant que professionnel, je veux être prévenu sur WhatsApp quand un client me sollicite, afin de répondre vite.
+
+**Tâches**
+- [ ] Numéro WhatsApp Business de Mostyle et modèle de message générique, avec un lien vers la demande
+- [ ] E-mail en solution de secours ; SMS seulement en dernier recours
+- [ ] Accord du professionnel pour recevoir ces messages, et moyen de les arrêter
+- [ ] Coût par message estimé et plafonné
+
+**Critères d'acceptation**
+- Le message ne contient ni le numéro ni les données du client : seulement le lien.
+
 ## Jalon : Ouverture au public (phase 3)
 
 ### P3-01 · Mise en ligne du site officiel
@@ -1540,6 +1766,8 @@ Tâche de conformité.
 
 **User story** : En tant que visiteur, je veux voir un vêtement porté sur ma silhouette, afin de choisir avant d'acheter.
 
+**En attente** : partie mise en pause le 8 décembre 2026 ; le site l'affiche « bientôt ».
+
 **Tâches**
 - [ ] Essai de vêtements sur une photo du corps entier
 - [ ] Conseils de style, boutiques partenaires
@@ -1566,6 +1794,76 @@ Tâche de conformité.
 - Le mode économe divise au moins par deux le poids des pages.
 
 ---
+
+### S-05 · Essais par IA : ongles, maquillage et microblading
+- **Type** : étape
+- **Priorité** : moyenne
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : étape, fonctionnalité
+- **Dépend de** : P2-05, PAR-06
+
+**User story** : En tant que cliente, je veux voir un modèle d'ongles, un maquillage ou des sourcils sur moi, afin de choisir avant de réserver.
+
+**Tâches**
+- [ ] S-05.1 Essai d'ongles et de nail art
+- [ ] S-05.2 Essai de maquillage
+- [ ] S-05.3 Essai de microblading et de sourcils
+
+**Critères d'acceptation**
+- Chaque résultat porte la mention « Simulation ». Mêmes règles de consentement et de suppression que pour l'essai de coiffure.
+
+### S-05.1 · Essai d'ongles et de nail art
+- **Parent** : S-05
+- **Priorité** : moyenne
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : fonctionnalité
+- **Dépend de** : P2-05, PAR-06
+
+**User story** : En tant que cliente, je veux photographier ou filmer mes ongles et y voir différents modèles, afin de choisir le plus beau.
+
+**Tâches**
+- [ ] Photo des mains (ou courte vidéo), consentement
+- [ ] Modèles d'ongles posés sur la photo, avant/après
+- [ ] Lien vers les professionnels de l'onglerie proches
+
+**Critères d'acceptation**
+- La photo des mains est supprimée rapidement, sauf choix contraire.
+
+### S-05.2 · Essai de maquillage
+- **Parent** : S-05
+- **Priorité** : moyenne
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : fonctionnalité
+- **Dépend de** : P2-05, PAR-06
+
+**User story** : En tant que cliente, je veux voir un maquillage sur mon visage, afin de choisir le style de ma soirée ou de mon mariage.
+
+**Tâches**
+- [ ] Looks de maquillage appliqués sur la photo du visage
+- [ ] Lien vers les maquilleuses proches
+
+**Critères d'acceptation**
+- Le rendu fonctionne sur toutes les couleurs de peau.
+
+### S-05.3 · Essai de microblading et de sourcils
+- **Parent** : S-05
+- **Priorité** : moyenne
+- **Taille** : L
+- **État** : à faire
+- **Étiquettes** : fonctionnalité
+- **Dépend de** : P2-05, PAR-06
+
+**User story** : En tant que cliente, je veux voir sur mon visage des sourcils réalisés chez d'autres personnes, afin de savoir lesquels me vont.
+
+**Tâches**
+- [ ] Modèles de sourcils issus de réalisations (avec l'accord écrit des personnes)
+- [ ] Simulation sur la photo du visage
+
+**Critères d'acceptation**
+- Les photos de réalisations utilisées comme modèles ont l'accord écrit des personnes.
 
 ## Propositions hors documents
 

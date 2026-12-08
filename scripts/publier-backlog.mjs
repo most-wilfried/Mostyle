@@ -143,7 +143,7 @@ for (const i of issues) {
 for (const i of issues.filter((x) => x.etat === "terminé")) {
   const etat = api(`repos/${DEPOT}/issues/${numeros[i.id]}`).state
   if (etat !== "closed") {
-    gh(["issue", "close", String(numeros[i.id]), "--repo", DEPOT, "--reason", "completed", "--comment", "Déjà livré : voir les pull requests #1 et #2."])
+    gh(["issue", "close", String(numeros[i.id]), "--repo", DEPOT, "--reason", "completed", "--comment", "Déjà livré et fusionné."])
     journal(`Fermée (terminée) : #${numeros[i.id]} ${i.id}`)
   }
 }
@@ -177,8 +177,14 @@ if (OPTIONS.some((o) => !nomsActuels.includes(o.name))) {
 }
 const option = (nom) => statut.options.find((o) => o.name === nom).id
 
-// État de chaque issue dans le tableau. L'accueil attend ta validation (pull request #2).
-const A_VERIFIER = new Set(["P1-02"])
+// État de chaque issue dans le tableau : « À vérifier » = livré dans une pull request
+// qui attend la validation du porteur du projet (#2, #91, #93, puis feat/multi-services).
+const A_VERIFIER = new Set([
+  "P1-02",
+  "P1-02B.1",
+  "PAR-01", "PAR-01.1", "PAR-01.2", "PAR-01.3",
+  "P1-02C", "P1-02C.1", "P1-02C.2", "P1-02C.3", "P1-02C.4", "P1-02C.5",
+])
 const lireTableau = () =>
   new Map(
     JSON.parse(gh(["project", "item-list", String(projet.number), "--owner", PROPRIETAIRE, "--format", "json", "--limit", "500"]))

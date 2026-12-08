@@ -14,11 +14,12 @@ import { motDePasseValide } from "@/lib/mot-de-passe"
 import { AvisDemonstration, Champ, MessageEnvoye } from "./champ"
 import { ChampMotDePasse, ReglesMotDePasse } from "./champ-mot-de-passe"
 import { ChoixSegmente } from "./choix-segmente"
+import { ConnexionSociale } from "./connexion-sociale"
 
 type Role = "client" | "professionnel"
 type VilleChoisie = "douala" | "yaounde" | "autre"
 type Erreurs = Partial<
-  Record<"nom" | "telephone" | "email" | "motDePasse" | "confirmation" | "conditions" | "prestations" | "autreVille" | "quartier", string>
+  Record<"nom" | "prenom" | "telephone" | "email" | "motDePasse" | "confirmation" | "conditions" | "prestations" | "autreVille" | "quartier", string>
 >
 
 /** Numéro camerounais : 9 chiffres commençant par 6 (mobile) ou 2 (fixe), avec ou sans +237. */
@@ -49,6 +50,7 @@ export function FormulaireInscription() {
     const texte = (cle: string) => String(d.get(cle) ?? "").trim()
     const nouvelles: Erreurs = {}
     if (texte("nom").length < 2) nouvelles.nom = f.erreurs.nom
+    if (texte("prenom").length < 1) nouvelles.prenom = f.erreurs.prenom
     if (!normaliserTelephone(texte("telephone"))) nouvelles.telephone = f.erreurs.telephone
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texte("email"))) nouvelles.email = f.erreurs.emailRequis
     if (!motDePasseValide(motDePasse)) nouvelles.motDePasse = f.erreurs.motDePasseRegles
@@ -91,9 +93,21 @@ export function FormulaireInscription() {
         ]}
       />
 
-      <Champ id="nom" label={role === "professionnel" ? fi.nomPro : fi.nom} erreur={erreurs.nom}>
-        <Input id="nom" name="nom" autoComplete="name" aria-invalid={!!erreurs.nom} aria-describedby={erreurs.nom ? "nom-erreur" : undefined} />
-      </Champ>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Champ id="nom" label={fi.nom} erreur={erreurs.nom}>
+          <Input id="nom" name="nom" autoComplete="family-name" aria-invalid={!!erreurs.nom} aria-describedby={erreurs.nom ? "nom-erreur" : undefined} />
+        </Champ>
+        <Champ id="prenom" label={fi.prenom} erreur={erreurs.prenom}>
+          <Input id="prenom" name="prenom" autoComplete="given-name" aria-invalid={!!erreurs.prenom} aria-describedby={erreurs.prenom ? "prenom-erreur" : undefined} />
+        </Champ>
+      </div>
+      {role === "professionnel" && (
+        <div className="animate-in duration-300 fade-in-0 slide-in-from-top-1">
+          <Champ id="nomSalon" label={fi.nomSalon} aide={fi.aideNomSalon}>
+            <Input id="nomSalon" name="nomSalon" autoComplete="organization" aria-describedby="nomSalon-aide" />
+          </Champ>
+        </div>
+      )}
 
       <Champ id="telephone" label={fi.telephone} aide={fi.aideTelephone} erreur={erreurs.telephone}>
         <div className="flex items-stretch overflow-hidden rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/20 has-[[aria-invalid=true]]:border-destructive">
@@ -241,6 +255,7 @@ export function FormulaireInscription() {
       <Button type="submit" size="lg" className="w-full">
         {fi.bouton}
       </Button>
+      <ConnexionSociale />
       <p className="text-center text-[0.9375rem] text-muted-foreground">
         {fi.dejaInscrit}{" "}
         <LienLocal href="/connexion" className="font-semibold text-accent-strong underline underline-offset-4">

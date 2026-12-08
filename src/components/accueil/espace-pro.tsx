@@ -34,7 +34,7 @@ export async function EspacePro() {
               </li>
             ))}
           </ul>
-          <Button asChild size="lg" className="mt-7">
+          <Button asChild size="lg" className="mt-7 w-full sm:w-auto">
             <Link href={lien(langue, "/inscription?role=professionnel")}>{t.espacePro.bouton}</Link>
           </Button>
         </div>

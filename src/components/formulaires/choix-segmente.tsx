@@ -1,5 +1,6 @@
 "use client"
 
+import type { CSSProperties } from "react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -17,24 +18,35 @@ type Props<T extends string> = {
 }
 
 /*
- * Choix unique, fin et léger : une pilule fine, un curseur coloré qui glisse sous l'option
- * choisie, et la description de cette option en dessous. Boutons radio natifs (clavier
- * et lecteurs d'écran). L'animation est coupée si l'utilisateur a réduit les animations.
+ * Choix unique, fin et léger : un contour fin, un curseur coloré qui glisse sous l'option
+ * choisie, et la description de cette option en dessous.
+ * - 2 options : une ligne, partout.
+ * - 3 options ou plus : une liste verticale sur mobile (le texte respire), une ligne dès 640 px.
+ * Boutons radio natifs (clavier et lecteurs d'écran). Animations coupées si l'utilisateur les a réduites.
  */
 export function ChoixSegmente<T extends string>({ name, legende, options, valeur, onChange, legendeMasquee }: Props<T>) {
   const index = Math.max(0, options.findIndex((o) => o.valeur === valeur))
   const description = options[index]?.description
+  const empile = options.length > 2
+  const vars = { "--n": options.length, "--i": index } as CSSProperties
   return (
     <fieldset>
       <legend className={cn("mb-2 text-[0.9375rem] font-semibold", legendeMasquee && "sr-only")}>{legende}</legend>
       <div
-        className="relative grid rounded-full border border-border bg-card p-0.5 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+        style={vars}
+        className={cn(
+          "relative grid border border-border bg-card p-1 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20",
+          empile ? "grid-cols-1 rounded-2xl sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:rounded-full" : "grid-cols-[repeat(var(--n),minmax(0,1fr))] rounded-full",
+        )}
       >
         <span
           aria-hidden="true"
-          className="absolute inset-y-0.5 left-0.5 rounded-full bg-primary shadow-soft transition-transform duration-300 ease-(--ease-douce)"
-          style={{ width: `calc((100% - 0.25rem) / ${options.length})`, transform: `translateX(${index * 100}%)` }}
+          className={cn(
+            "absolute top-1 left-1 bg-primary shadow-soft transition-transform duration-300 ease-(--ease-douce)",
+            empile
+              ? "h-[calc((100%-0.5rem)/var(--n))] w-[calc(100%-0.5rem)] translate-y-[calc(var(--i)*100%)] rounded-xl sm:h-[calc(100%-0.5rem)] sm:w-[calc((100%-0.5rem)/var(--n))] sm:translate-x-[calc(var(--i)*100%)] sm:translate-y-0 sm:rounded-full"
+              : "h-[calc(100%-0.5rem)] w-[calc((100%-0.5rem)/var(--n))] translate-x-[calc(var(--i)*100%)] rounded-full",
+          )}
         />
         {options.map((o) => {
           const choisi = o.valeur === valeur
@@ -42,19 +54,20 @@ export function ChoixSegmente<T extends string>({ name, legende, options, valeur
             <label
               key={o.valeur}
               className={cn(
-                "relative z-10 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-center text-[0.875rem] font-semibold transition-colors duration-200",
+                "relative z-10 flex min-h-12 cursor-pointer items-center gap-2 px-4 text-[0.9375rem] font-semibold transition-colors duration-200",
+                empile ? "justify-start sm:justify-center sm:px-3" : "justify-center px-3",
                 choisi ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <input type="radio" name={name} value={o.valeur} checked={choisi} onChange={() => onChange(o.valeur)} className="sr-only" />
-              {o.icone && <o.icone aria-hidden="true" className="hidden size-4 shrink-0 min-[400px]:block" />}
-              <span className="truncate whitespace-nowrap">{o.label}</span>
+              {o.icone && <o.icone aria-hidden="true" className="size-[1.125rem] shrink-0" />}
+              <span className="whitespace-nowrap">{o.label}</span>
             </label>
           )
         })}
       </div>
       {description && (
-        <p key={valeur} className="mt-2 animate-in text-[0.875rem] text-muted-foreground duration-300 fade-in-0 slide-in-from-top-1">
+        <p key={valeur} className="mt-2 animate-in px-1 text-[0.875rem] text-muted-foreground duration-300 fade-in-0 slide-in-from-top-1">
           {description}
         </p>
       )}

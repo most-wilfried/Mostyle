@@ -6,7 +6,7 @@ import { CheckIcon, EyeIcon, EyeOffIcon, XIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useLangue } from "@/i18n/client"
-import { INTERDITS_AFFICHES, REGLES, SPECIAUX_AUTORISES, verifierMotDePasse } from "@/lib/mot-de-passe"
+import { REGLES, SPECIAUX_AUTORISES, verifierMotDePasse } from "@/lib/mot-de-passe"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -80,7 +80,7 @@ export function ReglesMotDePasse({ id, motDePasse, envoye }: { id: string; motDe
     minuscule: r.minuscule,
     chiffre: r.chiffre,
     special: r.special.replace("{liste}", SPECIAUX_AUTORISES),
-    autorises: r.autorises.replace("{liste}", INTERDITS_AFFICHES),
+    autorises: r.autorises,
   }
   return (
     <div id={id} aria-live="polite" className="animate-in rounded-xl border border-border bg-card p-3.5 duration-300 fade-in-0 slide-in-from-top-1">

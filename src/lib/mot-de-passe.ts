@@ -15,8 +15,7 @@ export const LONGUEUR_MAX = 128
 
 /** Caractères spéciaux autorisés, affichés tels quels à l'utilisateur. */
 export const SPECIAUX_AUTORISES = ". , ; : ! ? @ # $ % & * - _ + = ( ) [ ] { } /"
-/** Caractères refusés, affichés à l'utilisateur. */
-export const INTERDITS_AFFICHES = "' \" ` \\ < > et les espaces"
+/* Tout autre caractère est refusé, notamment ' " ` \ < > et les espaces. Seuls les caractères acceptés sont montrés à l'utilisateur. */
 
 const SPECIAL = /[.,;:!?@#$%&*\-_+=()[\]{}/]/
 /** Seuls caractères acceptés : lettres sans accent, chiffres et spéciaux autorisés. */

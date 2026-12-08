@@ -1,18 +1,30 @@
 "use client"
 
-import { MenuIcon } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { ArrowRightIcon, MenuIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { LienLocal, useLangue } from "@/i18n/client"
+import { cheminSansLangue } from "@/i18n/config"
+import { cn } from "@/lib/utils"
 import type { Lien } from "@/lib/site"
 
 import { ChoixLangue } from "./choix-langue"
 
+/*
+ * Entrée de chaque élément : il glisse depuis la droite, l'un après l'autre.
+ * Sortie : tous repartent ensemble, un peu plus vite, pendant que le panneau se ferme.
+ */
+const ENTREE = "animate-in fade-in-0 slide-in-from-right-6 [animation-fill-mode:both] duration-500 ease-(--ease-douce)"
+const SORTIE = "group-data-[state=closed]/menu:animate-out group-data-[state=closed]/menu:fade-out-0 group-data-[state=closed]/menu:slide-out-to-right-6 group-data-[state=closed]/menu:duration-200 group-data-[state=closed]/menu:[animation-delay:0ms]"
+const delai = (i: number) => ({ animationDelay: `${120 + i * 55}ms` })
+
 export function MenuMobile({ liens }: { liens: Lien[] }) {
   const { t } = useLangue()
+  const chemin = cheminSansLangue(usePathname())
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -20,31 +32,44 @@ export function MenuMobile({ liens }: { liens: Lien[] }) {
           <MenuIcon className="size-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-[86%] max-w-sm gap-0 bg-card p-0">
+      <SheetContent side="right" className="group/menu w-[86%] max-w-sm gap-0 bg-card p-0 duration-300 ease-(--ease-douce)">
         <div className="flex h-16 items-center border-b border-border px-5">
           <Logo />
         </div>
         <SheetTitle className="sr-only">{t.site.menu}</SheetTitle>
         <SheetDescription className="sr-only">{t.site.menuDescription}</SheetDescription>
         <nav aria-label={t.site.navMobile} className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="flex flex-col gap-1">
-            {liens.map((l) => (
-              <li key={l.href}>
-                <SheetClose asChild>
-                  <LienLocal href={l.href} className="flex min-h-12 items-center rounded-lg px-4 text-base font-medium hover:bg-muted">
-                    {l.label}
-                  </LienLocal>
-                </SheetClose>
-              </li>
-            ))}
+          <ul className="flex flex-col gap-2">
+            {liens.map((l, i) => {
+              const actif = !l.href.includes("#") && l.href === chemin
+              return (
+                <li key={l.href} className={cn(ENTREE, SORTIE)} style={delai(i)}>
+                  <SheetClose asChild>
+                    <LienLocal
+                      href={l.href}
+                      aria-current={actif ? "page" : undefined}
+                      className={cn(
+                        "group/lien flex min-h-12 items-center justify-between rounded-full border px-5 text-base font-medium transition-[background-color,border-color,transform] duration-200 active:scale-[0.98]",
+                        actif ? "border-accent-strong bg-sky" : "border-border bg-card hover:border-input hover:bg-muted",
+                      )}
+                    >
+                      {l.label}
+                      <ArrowRightIcon aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-hover/lien:translate-x-0.5" />
+                    </LienLocal>
+                  </SheetClose>
+                </li>
+              )
+            })}
           </ul>
-          <p className="mt-5 px-4 text-[0.8125rem] font-bold text-muted-foreground">{t.site.reglages}</p>
-          <div className="mt-1 flex flex-col">
+          <p className={cn("mt-6 px-4 text-[0.8125rem] font-bold text-muted-foreground", ENTREE, SORTIE)} style={delai(liens.length)}>
+            {t.site.reglages}
+          </p>
+          <div className={cn("mt-1 flex flex-col", ENTREE, SORTIE)} style={delai(liens.length + 1)}>
             <ChoixLangue avecTexte className="h-12 px-4 font-medium" />
             <BoutonTheme avecTexte className="h-12 px-4 font-medium" />
           </div>
         </nav>
-        <div className="flex flex-col gap-2 border-t border-border p-4">
+        <div className={cn("flex flex-col gap-2 border-t border-border p-4", ENTREE, SORTIE)} style={delai(liens.length + 2)}>
           <SheetClose asChild>
             <Button asChild variant="outline" size="lg">
               <LienLocal href="/connexion">{t.site.connexion}</LienLocal>

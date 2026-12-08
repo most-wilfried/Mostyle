@@ -1,7 +1,8 @@
 # Mostyle
 
 Application web de beauté, pour les hommes et les femmes, destinée d'abord au Cameroun.
-Elle permet d'essayer une coiffure sur son visage, puis de trouver et réserver un professionnel.
+Elle permet d'essayer une coiffure (puis des ongles, un maquillage, des sourcils) sur soi, puis de trouver et réserver un professionnel de la beauté, au salon ou à domicile.
+Acteurs, rôles, prestations et notifications : `docs/acteurs-et-roles.md`.
 
 L'ordre de travail est dans `ROADMAP.md`. Lis-le au début de chaque session.
 Les règles propres à la version installée de Next.js sont dans `AGENTS.md`.
@@ -82,15 +83,17 @@ Palette retenue : **bleu pastel, rose et menthe**, la plus légère et la plus f
 
 ## Fonctions prévues
 
-- **Catalogue** : recherche d'une coiffure par son nom, avec photos.
-- **Essai** : la coiffure choisie posée sur la photo de la personne, avec un avant/après.
+- **Prestations** : coiffure, barbier, manucure, pédicure, pose d'ongles et nail art, maquillage, microblading et sourcils, cils, soins du visage, épilation, massage (`src/data/services.ts`). Un professionnel en propose plusieurs.
+- **Catalogue** : recherche d'une coiffure par son nom, avec photos. Plus tard : modèles d'ongles, maquillages, sourcils.
+- **Essai** : la coiffure choisie posée sur la photo de la personne, avec un avant/après. Ensuite : ongles (photo des mains), maquillage et microblading (photo du visage). 2 essais gratuits, puis crédits payés par le client ou offerts par le professionnel.
 - **Suggestions** : cinq modèles proposés selon le visage et les cheveux, et un bouton pour en voir d'autres.
-- **Vitrine** : coiffeurs, barbiers, manucures, esthéticiennes, avec leurs travaux, tarifs et avis.
+- **Vitrine** : tous les professionnels de la beauté, avec leurs prestations, travaux, tarifs, avis, et s'ils se déplacent.
 - **Prix** : montant de la main-d'œuvre par coiffure, « Prix fixe » ou « Discutable » selon des critères choisis par le professionnel. Mèches et déplacement affichés à part.
-- **Demande** : aller chez le professionnel ou le faire venir à domicile.
+- **Demande** : « au salon près de chez moi » ou « à domicile ». La position du client sert à proposer les professionnels proches (et qui se déplacent, pour le domicile).
+- **Notifications** : message WhatsApp générique depuis le numéro de Mostyle, avec un lien vers la demande ; e-mail en secours.
 - **Chat** : discussion et proposition de prix. Informer que les messages sont conservés et consultables par l'équipe en cas de signalement, de litige ou d'alerte de sécurité.
 - **Domicile, version 2** : identité vérifiée des deux côtés, confirmation de fin, bouton SOS, équipe joignable.
-- **Dressing, version 3** : essai de vêtements.
+- **Dressing, version 3, en attente** : essai de vêtements, affiché « bientôt ».
 
 ## Règles à ne pas oublier
 

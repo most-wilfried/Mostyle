@@ -17,6 +17,7 @@ La base locale est validée. Ajoute maintenant l'inscription et la connexion, en
 - Choix **Client** ou **Professionnel**. Le rôle administrateur ne peut jamais être choisi dans un formulaire ni envoyé par le navigateur.
 - Tables d'authentification générées selon la documentation, plus un profil avec le type de compte, le téléphone, la ville facultative et les dates.
 - Un professionnel nouvellement inscrit a l'état « À vérifier ». Aucune pièce d'identité n'est demandée à cette étape.
+- Le profil professionnel enregistre : les prestations cochées (plusieurs, liste de `src/data/services.ts`, au moins une), le déplacement (`salon`, `domicile` ou `les-deux`), la ville et le quartier. La position précise (PostGIS) viendra avec la recherche réelle par proximité.
 - Une page `/compte` protégée côté serveur affiche le nom, l'adresse e-mail et le type de compte.
 - L'en-tête affiche Connexion et Inscription, ou Mon compte et Déconnexion.
 

@@ -29,6 +29,12 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 - [x] Mode clair et mode sombre, choix de la langue (français, anglais)
 - [ ] Validation de la page d'accueil
 
+### 2 ter. Toutes les prestations de beauté
+- [x] Liste des prestations et profils d'exemple multi-services
+- [x] Accueil : section « Toutes les prestations », types d'essai à venir
+- [x] Professionnels : salon proche ou domicile, position, demande simulée
+- [x] Inscription : téléphone, prestations multiples, déplacement, ville et quartier
+
 ### 2 bis. Base locale et premiers comptes
 Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/prompts/03-comptes-utilisateurs.md`
 - [x] Vérifier PostgreSQL et créer la base locale (Docker, PostGIS : voir `docs/base-de-donnees.md`)
@@ -49,11 +55,13 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
 ### 6. Vitrine des professionnels
-- [ ] Liste avec filtres : métier, quartier, prix
+- [x] Liste avec filtres : prestation, salon ou domicile, distance (données d'exemple)
+- [ ] Filtres par quartier et par prix
 - [ ] Profil : travaux, tarifs de main-d'œuvre, critères, avis
 
 ### 7. Demande de prestation
 - [ ] Formulaire : prestation, date, budget, chez le professionnel ou à domicile
+- [ ] Écran « message envoyé » qui annonce la notification WhatsApp et e-mail
 - [ ] Récapitulatif et confirmation
 
 ### 8. Compléter les comptes
@@ -84,13 +92,16 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 - [ ] Réunir la banque d'images : liste de 40 coiffures, source, licence et accord pour chaque photo
 - [ ] Tester 2 ou 3 services d'IA sur 10 coiffures, dès que la page d'accueil est prête
+- [ ] Comparer les IA pour les ongles, le maquillage et le microblading : qualité et prix
 - [ ] Choisir le nom, vérifier les marques, puis réserver le domaine
 
 ## Phase 2 : faire fonctionner
 
 - [ ] Étendre la base aux coiffures, profils et demandes
 - [ ] Catalogue et profils réels
+- [ ] Recherche par proximité dans la base (PostGIS)
 - [ ] Demandes, puis chat en direct
+- [ ] Notifications : WhatsApp Business depuis le numéro de Mostyle, e-mail en secours
 - [ ] Essai par IA, avec quota et plafond de dépense
 - [ ] Acompte par paiement mobile
 
@@ -103,7 +114,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 ## Ensuite
 
 - [ ] Prestations à domicile, avec vérification d'identité et alertes
-- [ ] Dressing virtuel
+- [ ] Essai d'ongles, de maquillage et de microblading par IA
+- [ ] Dressing virtuel (en attente)
 
 ## Rythme proposé
 

@@ -49,7 +49,7 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
   const langue = await getLangue()
   const t = await getDictionnaire()
   return (
-    <html lang={langue} className={`${jakarta.variable} h-full`} suppressHydrationWarning>
+    <html lang={langue} className={`${jakarta.variable} h-full`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
       </head>

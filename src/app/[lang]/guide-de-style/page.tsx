@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 
 import { Portrait, type Cheveux, type Coiffure, type Teinte } from "@/components/illustrations/portrait"
+import { BoutonsExemple } from "@/components/guide/boutons-exemple"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -44,15 +44,7 @@ export default function GuideDeStyle() {
 
       <section className="space-y-4">
         <h2 className="titre-section">Boutons et badges</h2>
-        <div className="flex flex-wrap gap-3">
-          <Button>Essayer une coiffure</Button>
-          <Button variant="secondary">Secondaire</Button>
-          <Button variant="rose">Rose</Button>
-          <Button variant="outline">Contour</Button>
-          <Button variant="ghost">Discret</Button>
-          <Button variant="link">Lien</Button>
-          <Button size="lg">Grand bouton</Button>
-        </div>
+        <BoutonsExemple />
         <div className="flex flex-wrap gap-2">
           <Badge variant="fixe">Prix fixe</Badge>
           <Badge variant="discutable">Discutable</Badge>

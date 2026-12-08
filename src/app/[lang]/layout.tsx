@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google"
 import { EnTete } from "@/components/site/en-tete"
 import { PiedDePage } from "@/components/site/pied-de-page"
 import { SCRIPT_THEME } from "@/components/theme/script-theme"
+import { Assistant } from "@/components/assistant/assistant"
 import { FournisseurLangue } from "@/i18n/client"
 import { LANGUES } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
@@ -60,6 +61,7 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
             {children}
           </main>
           <PiedDePage />
+          <Assistant />
         </FournisseurLangue>
       </body>
     </html>

@@ -55,7 +55,7 @@ async function Contenu() {
             ))}
           </ul>
         </Bloc>
-        <Bloc titre={e.monProfil} className="lg:col-span-2">
+        <Bloc titre={e.monProfil} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/compte")}>{t.compte.titre}</LienFleche>}>
           <dl className="grid grid-cols-1 gap-3 text-[0.9375rem] sm:grid-cols-3">
             <div>
               <dt className="text-muted-foreground">{e.email}</dt>

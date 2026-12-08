@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { BellIcon, UserRoundIcon } from "lucide-react"
+import { BellIcon, SettingsIcon, UserRoundIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
@@ -90,6 +90,9 @@ async function ZoneCompte({ liens }: { liens: Lien[] }) {
   return (
     <>
       <BoutonDeconnexion className="hidden xl:inline-flex" />
+      <Link href={lien(langue, "/compte")} aria-label={t.compte.titre} className="hidden size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted sm:flex">
+        <SettingsIcon aria-hidden="true" className="size-5" />
+      </Link>
       <Link
         href={lien(langue, "/messages")}
         aria-label={nonLus ? `${t.espace.messages} : ${nonLus} ${nonLus > 1 ? t.espace.nonLus : t.espace.nonLu}` : t.espace.messages}

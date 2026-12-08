@@ -61,7 +61,12 @@ export function MenuMobile({ liens, compte }: { liens: Lien[]; compte?: { prenom
                   </LienLocal>
                 </Button>
               </SheetClose>
-              <BoutonDeconnexion variant="outline" size="lg" className="w-full" />
+              <SheetClose asChild>
+                <Button asChild variant="outline" size="lg">
+                  <LienLocal href="/compte">{t.compte.titre}</LienLocal>
+                </Button>
+              </SheetClose>
+              <BoutonDeconnexion variant="ghost" size="lg" className="w-full" />
             </>
           ) : (
             <>

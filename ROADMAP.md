@@ -31,7 +31,7 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 
 ### 2 bis. Base locale et premiers comptes
 Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/prompts/03-comptes-utilisateurs.md`
-- [ ] Vérifier PostgreSQL et créer la base locale
+- [x] Vérifier PostgreSQL et créer la base locale (Docker, PostGIS : voir `docs/base-de-donnees.md`)
 - [ ] Inscription, connexion et déconnexion
 - [ ] Page de compte protégée
 

@@ -11,6 +11,8 @@ npm run dev      # puis ouvrir http://localhost:3000
 
 Autres commandes : `npm run lint`, `npm run typecheck`, `npm run build`.
 
+Base de données locale (Docker) : `npm run db:preparer`, `npm run db:start`, puis `npm run db:check`. Détails dans [docs/base-de-donnees.md](docs/base-de-donnees.md).
+
 ## Langues et thème
 
 - Français : http://localhost:3000 · Anglais : http://localhost:3000/en

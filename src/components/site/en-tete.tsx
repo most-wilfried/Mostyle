@@ -28,18 +28,18 @@ export async function EnTete() {
       >
         {t.site.allerAuContenu}
       </a>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem]">
-        <Link href={lien(langue, "/")} className="-ml-1 flex min-h-11 items-center rounded-lg px-1" aria-label={t.site.accueilAria}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem] xl:gap-6">
+        <Link href={lien(langue, "/")} className="-ml-1 flex min-h-11 shrink-0 items-center rounded-lg px-1" aria-label={t.site.accueilAria}>
           <Logo prioritaire />
         </Link>
 
-        <nav aria-label={t.site.navPrincipale} className="hidden xl:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label={t.site.navPrincipale} className="hidden min-w-0 xl:block">
+          <ul className="flex items-center gap-0.5">
             {liens.map((l) => (
               <li key={l.href}>
                 <Link
                   href={lien(langue, l.href)}
-                  className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-foreground/85 transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-[0.9375rem] font-medium whitespace-nowrap text-foreground/85 transition-colors hover:bg-muted hover:text-foreground 2xl:px-2.5"
                 >
                   {l.label}
                 </Link>
@@ -48,7 +48,7 @@ export async function EnTete() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <div className="hidden items-center sm:flex">
             <ChoixLangue />
             <BoutonTheme />
@@ -89,7 +89,7 @@ async function ZoneCompte({ liens }: { liens: Lien[] }) {
   const nonLus = await nombreNonLus(u.id)
   return (
     <>
-      <BoutonDeconnexion className="hidden xl:inline-flex" />
+      <BoutonDeconnexion icone className="hidden xl:inline-flex" />
       <Link href={lien(langue, "/compte")} aria-label={t.compte.titre} className="hidden size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted sm:flex">
         <SettingsIcon aria-hidden="true" className="size-5" />
       </Link>

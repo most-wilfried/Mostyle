@@ -6,7 +6,7 @@ Décisions prises avec le porteur du projet le 8 décembre 2026. Ce document ser
 
 - **Un seul compte par personne, avec des rôles.** Tout le monde s'inscrit comme client. Une personne qui veut proposer ses services ajoute un **profil professionnel**, qui reste « À vérifier » jusqu'à sa validation.
 - **Un compte par professionnel.** Les salons à plusieurs employés (un gérant qui ajoute son équipe) viendront plus tard.
-- **Connexion par téléphone et par e-mail**, avec le téléphone mis en avant. Dans la première version, le numéro de téléphone est demandé, mais la connexion se fait par e-mail et mot de passe. La connexion par code SMS arrivera avec un vrai service d'envoi de SMS.
+- **Connexion par téléphone et par e-mail**, avec le téléphone mis en avant. Dans la première version, le numéro de téléphone est demandé dès l'inscription, mais la connexion se fait par e-mail et mot de passe. La connexion par code SMS arrivera avec un vrai service d'envoi de SMS.
 - **Rôles de départ : client, professionnel, administrateur.** Le rôle administrateur ne peut jamais être choisi dans un formulaire ni envoyé par le navigateur. Le premier administrateur est créé par une commande sur le serveur.
 
 ## 1. Visiteur (sans compte)
@@ -108,7 +108,8 @@ Règles communes :
   - ou **le professionnel offre** l'essai : il achète des crédits et les met à disposition sur ses coiffures (« Essai offert par [salon] »). L'essai est alors à ses frais.
 - Un essai consomme un crédit, une seule fois. En cas d'échec technique, le crédit est rendu automatiquement.
 - Moyens de paiement : à choisir plus tard, avec MTN Mobile Money et Orange Money en priorité.
-- À décider : un ou deux essais gratuits à l'inscription, pour faire découvrir le service.
+- **2 essais gratuits** à l'inscription, pour faire découvrir le service (décidé le 8 décembre 2026). Chaque essai consomme des appels à l'IA, donc ce nombre reste limité.
+- **Comptes de test** : pendant les essais internes, un compte réservé à l'équipe aura des essais illimités. Ce droit ne peut être donné que par un super-administrateur, jamais depuis un formulaire, et il est retiré avant l'ouverture au public.
 
 ## Dressing (version 3)
 

@@ -811,4 +811,22 @@ export const en: Dictionnaire = {
       bouton: "Send",
     },
   },
+  codeVerification: {
+    titre: "Enter the code you received",
+    texte: "We sent a 6-digit code to {destination}. It is valid for 10 minutes.",
+    aide: "Type or paste the code: the boxes fill in by themselves.",
+    chiffre: "Digit {n} of {total}",
+    verifier: "Verify",
+    enCours: "Verifying…",
+    renvoyer: "Resend the code",
+    renvoyerDans: "Resend in {s} s",
+    renvoye: "A new code has just been sent.",
+    tropDEnvois: "Too many codes requested. Try again in a quarter of an hour.",
+    resultats: {
+      ok: "Code confirmed.",
+      invalide: "This code is not right. Check it and try again.",
+      expire: "This code has expired. Ask for a new one.",
+      bloque: "Too many attempts. Try again in a quarter of an hour.",
+    },
+  },
 }

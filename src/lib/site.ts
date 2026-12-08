@@ -9,8 +9,8 @@ export function navigation(t: Dictionnaire): Lien[] {
   return [
     { label: t.navigation.accueil, href: "/" },
     { label: t.navigation.coiffures, href: "/#coiffures" },
-    { label: t.navigation.univers, href: "/#univers" },
-    { label: t.navigation.professionnels, href: "/#professionnels" },
+    { label: t.navigation.prestations, href: "/#prestations" },
+    { label: t.navigation.professionnels, href: "/professionnels" },
     { label: t.navigation.commentCaMarche, href: "/#comment-ca-marche" },
   ]
 }
@@ -23,7 +23,7 @@ export function piedDePage(t: Dictionnaire): { titre: string; liens: Lien[] }[] 
       liens: [
         { label: t.navigation.accueil, href: "/" },
         { label: t.navigation.coiffures, href: "/coiffures" },
-        { label: t.navigation.univers, href: "/#univers" },
+        { label: t.navigation.prestations, href: "/#prestations" },
         { label: t.navigation.professionnels, href: "/professionnels" },
       ],
     },

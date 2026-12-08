@@ -4,21 +4,24 @@
  */
 
 import type { Coiffure, Fond, Teinte } from "@/components/illustrations/portrait"
+import type { Deplacement, Service } from "@/data/services"
 import type { Langue } from "@/i18n/config"
-
-export type Metier = "coiffure" | "barbier" | "manucure" | "esthetique"
 
 export type ProfessionnelExemple = {
   id: string
   nom: string
-  metier: Metier
+  /** Prestations proposées (plusieurs possibles), la première est la principale. */
+  services: Service[]
+  /** Au salon, à domicile, ou les deux. */
+  deplacement: Deplacement
   ville: string
   quartier: string
+  /** Position approximative (centre du quartier), pour trier par distance. */
+  position: { lat: number; lng: number }
   specialite: string
   prestation: string
   mainOeuvre: number
   prix: "fixe" | "discutable"
-  domicile: boolean
   /** Textes en anglais. */
   en: { specialite: string; prestation: string }
   avatar: { teinte: Teinte; coiffure: Coiffure; fond: Fond; barbe?: boolean }
@@ -28,86 +31,137 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
   {
     id: "studio-awa",
     nom: "Studio Awa",
-    metier: "coiffure",
+    services: ["coiffure"],
+    deplacement: "les-deux",
     ville: "Douala",
     quartier: "Bonapriso",
+    position: { lat: 4.0297, lng: 9.6936 },
     specialite: "Tresses, vanilles et nattes collées",
     prestation: "Box braids, taille moyenne",
     mainOeuvre: 10000,
     prix: "discutable",
-    domicile: true,
     en: { specialite: "Braids, twists and cornrows", prestation: "Box braids, medium size" },
     avatar: { teinte: "caramel", coiffure: "box-braids", fond: "rose-soft" },
   },
   {
     id: "kevin-barber",
     nom: "Kévin Barber",
-    metier: "barbier",
+    services: ["barbier", "coiffure"],
+    deplacement: "salon",
     ville: "Douala",
     quartier: "Akwa",
+    position: { lat: 4.0511, lng: 9.7003 },
     specialite: "Dégradés, contours et barbe",
     prestation: "Dégradé américain",
     mainOeuvre: 2000,
     prix: "fixe",
-    domicile: false,
     en: { specialite: "Fades, line-ups and beard", prestation: "Skin fade" },
     avatar: { teinte: "brune", coiffure: "degrade", fond: "sky", barbe: true },
   },
   {
     id: "nails-by-grace",
     nom: "Nails by Grâce",
-    metier: "manucure",
+    services: ["manucure", "ongles", "pedicure"],
+    deplacement: "les-deux",
     ville: "Yaoundé",
     quartier: "Bastos",
+    position: { lat: 3.8960, lng: 11.5130 },
     specialite: "Gel, capsules et nail art",
     prestation: "Pose gel, mains",
     mainOeuvre: 7000,
     prix: "fixe",
-    domicile: true,
     en: { specialite: "Gel, tips and nail art", prestation: "Gel manicure, hands" },
     avatar: { teinte: "miel", coiffure: "chignon", fond: "mint" },
   },
   {
     id: "maison-nadege",
     nom: "Maison Nadège",
-    metier: "coiffure",
+    services: ["coiffure", "soins-visage"],
+    deplacement: "salon",
     ville: "Yaoundé",
     quartier: "Mvog-Mbi",
+    position: { lat: 3.8510, lng: 11.5160 },
     specialite: "Cheveux naturels et soins",
     prestation: "Afro naturel, mise en forme",
     mainOeuvre: 3000,
     prix: "discutable",
-    domicile: false,
     en: { specialite: "Natural hair and treatments", prestation: "Natural afro, styling" },
     avatar: { teinte: "ebene", coiffure: "afro-volume", fond: "primary" },
   },
   {
     id: "salon-ndolo",
     nom: "Salon Ndolo",
-    metier: "barbier",
+    services: ["barbier", "coiffure"],
+    deplacement: "les-deux",
     ville: "Douala",
     quartier: "Bonamoussadi",
+    position: { lat: 4.0920, lng: 9.7410 },
     specialite: "Waves, twists et locks",
     prestation: "Twists courts",
     mainOeuvre: 4000,
     prix: "discutable",
-    domicile: true,
     en: { specialite: "Waves, twists and locs", prestation: "Short twists" },
     avatar: { teinte: "ebene", coiffure: "twists-homme", fond: "rose" },
   },
   {
     id: "eclat-esthetique",
     nom: "Éclat Esthétique",
-    metier: "esthetique",
+    services: ["soins-visage", "epilation", "massage"],
+    deplacement: "salon",
     ville: "Douala",
     quartier: "Bali",
+    position: { lat: 4.0405, lng: 9.6975 },
     specialite: "Soins du visage et sourcils",
     prestation: "Soin du visage, 45 min",
     mainOeuvre: 8000,
     prix: "fixe",
-    domicile: false,
     en: { specialite: "Facials and eyebrows", prestation: "Facial, 45 min" },
     avatar: { teinte: "brune", coiffure: "naturel-attache", fond: "sky" },
+  },
+  {
+    id: "pieds-de-reine",
+    nom: "Pieds de Reine",
+    services: ["pedicure", "manucure"],
+    deplacement: "domicile",
+    ville: "Douala",
+    quartier: "Makepe",
+    position: { lat: 4.0800, lng: 9.7500 },
+    specialite: "Pédicure, soin des pieds et vernis, chez vous",
+    prestation: "Pédicure complète",
+    mainOeuvre: 6000,
+    prix: "discutable",
+    en: { specialite: "Pedicure, foot care and polish, at your home", prestation: "Full pedicure" },
+    avatar: { teinte: "brune", coiffure: "tresse-classique", fond: "mint" },
+  },
+  {
+    id: "sourcils-and-co",
+    nom: "Sourcils & Co",
+    services: ["microblading", "cils", "maquillage"],
+    deplacement: "salon",
+    ville: "Yaoundé",
+    quartier: "Essos",
+    position: { lat: 3.8730, lng: 11.5400 },
+    specialite: "Microblading, rehaussement et extensions de cils",
+    prestation: "Microblading, première séance",
+    mainOeuvre: 35000,
+    prix: "fixe",
+    en: { specialite: "Microblading, lash lift and lash extensions", prestation: "Microblading, first session" },
+    avatar: { teinte: "caramel", coiffure: "carre", fond: "rose-soft" },
+  },
+  {
+    id: "glow-by-mireille",
+    nom: "Glow by Mireille",
+    services: ["maquillage", "cils"],
+    deplacement: "les-deux",
+    ville: "Douala",
+    quartier: "Bonamoussadi",
+    position: { lat: 4.0950, lng: 9.7380 },
+    specialite: "Maquillage de mariée, de soirée et shooting",
+    prestation: "Maquillage de soirée",
+    mainOeuvre: 15000,
+    prix: "discutable",
+    en: { specialite: "Bridal, evening and photo-shoot make-up", prestation: "Evening make-up" },
+    avatar: { teinte: "ebene", coiffure: "longs-lisses", fond: "primary" },
   },
 ]
 
@@ -116,3 +170,18 @@ export function professionnelsEn(langue: Langue): ProfessionnelExemple[] {
   if (langue === "fr") return PROFESSIONNELS
   return PROFESSIONNELS.map((p) => ({ ...p, specialite: p.en.specialite, prestation: p.en.prestation }))
 }
+
+/** Distance à vol d'oiseau en kilomètres (formule de haversine). */
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const rad = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+
+/** Centres-villes, quand la personne préfère ne pas partager sa position. */
+export const VILLES = {
+  douala: { nom: "Douala", position: { lat: 4.0511, lng: 9.7679 } },
+  yaounde: { nom: "Yaoundé", position: { lat: 3.848, lng: 11.5021 } },
+} as const
+
+export type Ville = keyof typeof VILLES

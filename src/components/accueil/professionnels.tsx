@@ -7,6 +7,9 @@ import { professionnelsEn } from "@/data/professionnels"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
+/** Six profils variés pour l'accueil : coiffure, barbier, ongles, maquillage, sourcils, pédicure. */
+const A_LA_UNE = ["studio-awa", "kevin-barber", "nails-by-grace", "glow-by-mireille", "sourcils-and-co", "pieds-de-reine"]
+
 export async function Professionnels() {
   const langue = await getLangue()
   const t = await getDictionnaire()
@@ -31,7 +34,7 @@ export async function Professionnels() {
           </Button>
         </div>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {professionnelsEn(langue).map((pro) => (
+          {professionnelsEn(langue).filter((pro) => A_LA_UNE.includes(pro.id)).map((pro) => (
             <li key={pro.id} className="apparition">
               <CarteProfessionnel pro={pro} langue={langue} t={t} />
             </li>

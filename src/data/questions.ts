@@ -31,6 +31,16 @@ export const QUESTIONS: Record<Langue, Question[]> = {
       reponse:
         "Certains professionnels indiquent qu'ils se déplacent. Les prestations à domicile ouvriront plus tard, avec une identité vérifiée des deux côtés et une équipe joignable pendant la prestation.",
     },
+    {
+      question: "Quelles prestations trouve-t-on sur Mostyle ?",
+      reponse:
+        "Coiffure, barbier, manucure, pédicure, pose d'ongles et nail art, maquillage, microblading et sourcils, cils, soins du visage, épilation, massage. Un même professionnel peut proposer plusieurs prestations. L'essai par simulation commence par la coiffure ; les ongles, le maquillage et les sourcils suivront.",
+    },
+    {
+      question: "Comment le professionnel est-il prévenu de ma demande ?",
+      reponse:
+        "Quand les demandes seront ouvertes, le professionnel recevra un message WhatsApp envoyé depuis le numéro de Mostyle, et un e-mail, avec un lien pour voir votre demande sur le site. Votre numéro n'est pas transmis dans ce message.",
+    },
   ],
   en: [
     {
@@ -57,6 +67,16 @@ export const QUESTIONS: Record<Langue, Question[]> = {
       question: "Can a professional come to my home?",
       reponse:
         "Some professionals say they travel. Home services will open later, with verified identities on both sides and a team reachable during the appointment.",
+    },
+    {
+      question: "Which services can I find on Mostyle?",
+      reponse:
+        "Hairdressing, barbering, manicure, pedicure, nail extensions and nail art, make-up, microblading and brows, lashes, facials, hair removal, massage. One professional can offer several services. Try-on simulation starts with hairstyles; nails, make-up and brows will follow.",
+    },
+    {
+      question: "How is the professional notified of my request?",
+      reponse:
+        "Once requests open, the professional will receive a WhatsApp message sent from the Mostyle number, and an email, with a link to see your request on the site. Your number is not shared in that message.",
     },
   ],
 }

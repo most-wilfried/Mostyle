@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
-import { CarteProfessionnel } from "@/components/professionnels/carte-professionnel"
+import { RechercheProfessionnels } from "@/components/professionnels/recherche-professionnels"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Button } from "@/components/ui/button"
-import { professionnelsEn } from "@/data/professionnels"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
@@ -20,15 +20,11 @@ export default async function PageProfessionnels() {
   return (
     <>
       <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {professionnelsEn(langue).map((pro) => (
-            <li key={pro.id}>
-              <CarteProfessionnel pro={pro} langue={langue} t={t} />
-            </li>
-          ))}
-        </ul>
-        <div className="mt-10 rounded-2xl border border-border bg-card p-6 text-center shadow-soft">
+      <Suspense>
+        <RechercheProfessionnels />
+      </Suspense>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
+        <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-soft">
           <p className="text-lg font-bold">{p.encartTitre}</p>
           <p className="mt-1 text-muted-foreground">{p.encartTexte}</p>
           <Button asChild className="mt-4">

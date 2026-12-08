@@ -4,6 +4,9 @@ import { useState, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
 import { ScissorsIcon, UserIcon } from "lucide-react"
 
+import { ICONES_SERVICES } from "@/components/services/icone-service"
+import { DEPLACEMENTS, SERVICES, type Deplacement } from "@/data/services"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LienLocal, useLangue } from "@/i18n/client"
@@ -12,7 +15,13 @@ import { cn } from "@/lib/utils"
 import { AvisDemonstration, Champ, MessageEnvoye } from "./champ"
 
 type Role = "client" | "professionnel"
-type Erreurs = Partial<Record<"nom" | "email" | "motDePasse" | "conditions", string>>
+type Erreurs = Partial<Record<"nom" | "telephone" | "email" | "motDePasse" | "conditions" | "prestations" | "quartier", string>>
+
+/** Numéro camerounais : 9 chiffres commençant par 6 (mobile) ou 2 (fixe), avec ou sans +237. */
+export function normaliserTelephone(brut: string) {
+  const chiffres = brut.replace(/[\s.\-()]/g, "").replace(/^(\+|00)?237/, "")
+  return /^[26]\d{8}$/.test(chiffres) ? `+237${chiffres}` : null
+}
 
 export function FormulaireInscription() {
   const params = useSearchParams()
@@ -25,6 +34,7 @@ export function FormulaireInscription() {
   const [role, setRole] = useState<Role>(params.get("role") === "professionnel" ? "professionnel" : "client")
   const [erreurs, setErreurs] = useState<Erreurs>({})
   const [envoye, setEnvoye] = useState(false)
+  const [deplacement, setDeplacement] = useState<Deplacement>("salon")
 
   function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -34,6 +44,11 @@ export function FormulaireInscription() {
     const motDePasse = String(d.get("motDePasse") ?? "")
     const nouvelles: Erreurs = {}
     if (nom.length < 2) nouvelles.nom = f.erreurs.nom
+    if (!normaliserTelephone(String(d.get("telephone") ?? ""))) nouvelles.telephone = f.erreurs.telephone
+    if (role === "professionnel") {
+      if (d.getAll("prestations").length === 0) nouvelles.prestations = f.erreurs.prestations
+      if (String(d.get("quartier") ?? "").trim().length < 2) nouvelles.quartier = f.erreurs.quartier
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nouvelles.email = f.erreurs.emailRequis
     if (motDePasse.length < 8) nouvelles.motDePasse = f.erreurs.motDePasseCourt
     if (!d.get("conditions")) nouvelles.conditions = f.erreurs.conditions
@@ -83,6 +98,78 @@ export function FormulaireInscription() {
       <Champ id="nom" label={role === "professionnel" ? f.inscription.nomPro : f.inscription.nom} erreur={erreurs.nom}>
         <Input id="nom" name="nom" autoComplete="name" aria-invalid={!!erreurs.nom} aria-describedby={erreurs.nom ? "nom-erreur" : undefined} />
       </Champ>
+      <Champ id="telephone" label={f.inscription.telephone} aide={f.inscription.aideTelephone} erreur={erreurs.telephone}>
+        <div className="flex items-stretch gap-2">
+          <span className="flex items-center rounded-xl border border-input bg-muted px-3 text-base font-semibold" aria-hidden="true">
+            +237
+          </span>
+          <Input id="telephone" name="telephone" type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={!!erreurs.telephone} aria-describedby={erreurs.telephone ? "telephone-erreur" : "telephone-aide"} />
+        </div>
+      </Champ>
+
+      {role === "professionnel" && (
+        <>
+          <fieldset aria-describedby={erreurs.prestations ? "prestations-erreur" : "prestations-aide"}>
+            <legend className="text-[0.9375rem] font-semibold">{f.inscription.prestations}</legend>
+            <p id="prestations-aide" className="text-sm text-muted-foreground">
+              {f.inscription.aidePrestations}
+            </p>
+            <div className="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+              {SERVICES.map((service) => {
+                const Icone = ICONES_SERVICES[service]
+                return (
+                  <label
+                    key={service}
+                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-[0.9375rem] has-[:checked]:border-accent-strong has-[:checked]:bg-sky has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20"
+                  >
+                    <input type="checkbox" name="prestations" value={service} className="size-5 shrink-0 accent-accent-strong" />
+                    <Icone aria-hidden="true" className="size-4 shrink-0" />
+                    {t.services.noms[service]}
+                  </label>
+                )
+              })}
+            </div>
+            {erreurs.prestations && (
+              <p id="prestations-erreur" className="mt-1 text-[0.875rem] font-medium text-destructive">
+                {erreurs.prestations}
+              </p>
+            )}
+          </fieldset>
+
+          <fieldset>
+            <legend className="text-[0.9375rem] font-semibold">{f.inscription.deplacement}</legend>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {DEPLACEMENTS.map((d) => (
+                <label
+                  key={d}
+                  className={cn(
+                    "flex cursor-pointer flex-col rounded-xl border-2 bg-card p-3 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20",
+                    deplacement === d ? "border-accent-strong" : "border-border hover:border-input"
+                  )}
+                >
+                  <input type="radio" name="deplacement" value={d} checked={deplacement === d} onChange={() => setDeplacement(d)} className="sr-only" />
+                  <span className="font-bold">{t.pros.deplacements[d]}</span>
+                  <span className="text-sm text-muted-foreground">{f.inscription.deplacementsTextes[d]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Champ id="ville" label={f.inscription.ville}>
+              <select id="ville" name="ville" defaultValue="douala" className="h-11 w-full rounded-xl border border-input bg-card px-3 text-base">
+                <option value="douala">{f.inscription.villes.douala}</option>
+                <option value="yaounde">{f.inscription.villes.yaounde}</option>
+                <option value="autre">{f.inscription.villes.autre}</option>
+              </select>
+            </Champ>
+            <Champ id="quartier" label={f.inscription.quartier} aide={f.inscription.aideQuartier} erreur={erreurs.quartier}>
+              <Input id="quartier" name="quartier" autoComplete="address-level3" aria-invalid={!!erreurs.quartier} aria-describedby={erreurs.quartier ? "quartier-erreur" : "quartier-aide"} />
+            </Champ>
+          </div>
+        </>
+      )}
+
       <Champ id="email" label={f.email} erreur={erreurs.email}>
         <Input id="email" name="email" type="email" autoComplete="email" aria-invalid={!!erreurs.email} aria-describedby={erreurs.email ? "email-erreur" : undefined} />
       </Champ>

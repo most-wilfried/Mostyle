@@ -88,3 +88,13 @@ SMTP_EXPEDITEUR=Mostyle <notifications@votre-domaine>
 Le même numéro servira à envoyer des **codes de vérification**, à la connexion ou pour retrouver un mot de passe. Meta prévoit une catégorie de modèles **« Authentification »**, avec un bouton « Copier le code ». Ces codes s'ajouteront à Better Auth (connexion par code à usage unique) une fois WhatsApp activé. Voir le backlog (P1-08.2).
 
 Quand le nom de domaine existera, remplacer `MOSTYLE_URL_PUBLIQUE` par l'adresse du site. Les liens des messages suivront.
+
+## Code de vérification à 6 chiffres (prêt, pas encore branché)
+
+Servira à confirmer la création d'un compte, à changer un mot de passe oublié et à confirmer l'identité d'un professionnel. Le code partira par e-mail (puis WhatsApp).
+
+- Serveur : `src/lib/code-verification.ts`. `creerCode(identifiant, objet)` renvoie le code à envoyer ; `verifierCode(identifiant, objet, saisie)` répond `ok`, `invalide`, `expire` ou `bloque`.
+- Tiré au hasard avec `crypto.randomInt`. Seule une empreinte HMAC est gardée (table `verification` de Better Auth), jamais le code.
+- Valable 10 minutes, une seule utilisation, un nouveau code remplace l'ancien. 3 envois et 5 essais faux au plus par quart d'heure.
+- Interface : `SaisieCode` et `ChampCode` dans `src/components/formulaires/champ-code.tsx` (six cases, collage, remplissage automatique du téléphone, renvoi avec compte à rebours). Démonstration sur `/guide-de-style`.
+- Le limiteur est en mémoire : suffisant sur un seul serveur, à passer en base ou dans Redis sur plusieurs.

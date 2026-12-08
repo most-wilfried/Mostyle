@@ -821,6 +821,24 @@ export const fr = {
       bouton: "Envoyer",
     },
   },
+  codeVerification: {
+    titre: "Saisissez le code reçu",
+    texte: "Nous avons envoyé un code à 6 chiffres à {destination}. Il est valable 10 minutes.",
+    aide: "Tapez ou collez le code : les cases se remplissent seules.",
+    chiffre: "Chiffre {n} sur {total}",
+    verifier: "Vérifier",
+    enCours: "Vérification…",
+    renvoyer: "Renvoyer le code",
+    renvoyerDans: "Renvoyer dans {s} s",
+    renvoye: "Un nouveau code vient d'être envoyé.",
+    tropDEnvois: "Trop de codes demandés. Réessayez dans un quart d'heure.",
+    resultats: {
+      ok: "Code confirmé.",
+      invalide: "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
+      expire: "Ce code a expiré. Demandez-en un nouveau.",
+      bloque: "Trop d'essais. Réessayez dans un quart d'heure.",
+    },
+  },
 }
 
 /** Forme d'un dictionnaire : mêmes clés que le français, textes libres. */

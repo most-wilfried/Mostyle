@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { Portrait, type Cheveux, type Coiffure, type Teinte } from "@/components/illustrations/portrait"
 import { BoutonsExemple } from "@/components/guide/boutons-exemple"
+import { CodeExemple } from "@/components/guide/code-exemple"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -66,6 +67,15 @@ export default function GuideDeStyle() {
             <Input id="exemple" placeholder="Ex. box braids" />
           </CardContent>
         </Card>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="titre-section">Code de vérification</h2>
+        <p className="max-w-2xl text-muted-foreground">
+          Prêt pour plus tard : confirmation du compte, mot de passe oublié, identité. Six chiffres tirés au hasard, valables 10 minutes,
+          une seule utilisation, 5 essais au plus. Ici, démonstration sans envoi.
+        </p>
+        <CodeExemple />
       </section>
 
       <section className="space-y-4">

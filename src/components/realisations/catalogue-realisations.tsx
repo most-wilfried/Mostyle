@@ -11,26 +11,11 @@ import { Input } from "@/components/ui/input"
 import { VisionneuseVues, type PhotoVue } from "@/components/vues/visionneuse-vues"
 import { vuesPour, type Service, type Vue } from "@/data/services"
 import { useLangue } from "@/i18n/client"
+import { reduirePhoto } from "@/lib/image-navigateur"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 type Realisation = { id: string; titre: string; service: Service; description: string | null; prix: number | null; vues: PhotoVue[] }
-
-/** Réduit la photo dans le navigateur (1600 px, JPEG) : moins de données mobiles à envoyer. */
-async function reduire(fichier: File): Promise<File> {
-  try {
-    const image = await createImageBitmap(fichier, { imageOrientation: "from-image" })
-    const ratio = Math.min(1, 1600 / Math.max(image.width, image.height))
-    const toile = document.createElement("canvas")
-    toile.width = Math.round(image.width * ratio)
-    toile.height = Math.round(image.height * ratio)
-    toile.getContext("2d")?.drawImage(image, 0, 0, toile.width, toile.height)
-    const blob = await new Promise<Blob | null>((r) => toile.toBlob(r, "image/jpeg", 0.85))
-    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : fichier
-  } catch {
-    return fichier // le serveur dira si le format n'est pas accepté
-  }
-}
 
 export function CatalogueRealisations({ services, coiffures, realisations }: { services: Service[]; coiffures: { slug: string; nom: string }[]; realisations: Realisation[] }) {
   const { langue, t } = useLangue()
@@ -48,7 +33,7 @@ export function CatalogueRealisations({ services, coiffures, realisations }: { s
 
   async function choisir(vue: Vue, f: File | undefined) {
     if (!f) return
-    const reduit = await reduire(f)
+    const reduit = await reduirePhoto(f)
     setPhotos((p) => {
       if (p[vue]) URL.revokeObjectURL(p[vue]!.apercu)
       return { ...p, [vue]: { fichier: reduit, apercu: URL.createObjectURL(reduit) } }

@@ -111,11 +111,17 @@ model Professionnel {
   ville       String
   quartier    String
   presentation String?
+  /// Photo de profil (chemin /medias/profils/…), carrée, sans métadonnées
+  photo       String?
+  /// Frais de déplacement à domicile, en FCFA, affichés à part
+  fraisDeplacement Int?
   /// "a_verifier", "actif", "suspendu" ou "refuse". Actif seulement après vérification d'identité.
   statut      String   @default("a_verifier")
   creeLe      DateTime @default(now())
   majLe       DateTime @updatedAt
   realisations Realisation[]
+  tarifs       Tarif[]
+  horaires     Horaire[]
 
   @@index([statut])
   @@map("professionnel")
@@ -262,4 +268,43 @@ model AbonnementPush {
 
   @@index([userId])
   @@map("abonnement_push")
+}
+
+/// Tarif d'une prestation : prix de la main-d'œuvre, fixe ou discutable, avec ses critères.
+model Tarif {
+  id              String        @id @default(cuid())
+  professionnelId String
+  professionnel   Professionnel @relation(fields: [professionnelId], references: [id], onDelete: Cascade)
+  /// Prestation (liste de src/data/services.ts)
+  service         String
+  /// Ce qui est proposé : « Box braids, taille moyenne »
+  libelle         String
+  /// Prix de la main-d'œuvre en FCFA (minimum si fourchette)
+  prixMin         Int
+  prixMax         Int?
+  /// "fixe" ou "discutable"
+  type            String        @default("fixe")
+  /// Critères qui font varier le prix : longueur, taille des tresses…
+  criteres        String?
+  dureeMinutes    Int?
+  /// Mèches ou produits non compris, à payer à part
+  mechesAPart     Boolean       @default(false)
+  creeLe          DateTime      @default(now())
+
+  @@index([professionnelId])
+  @@map("tarif")
+}
+
+/// Horaires d'ouverture : une ligne par jour travaillé (0 = dimanche … 6 = samedi).
+model Horaire {
+  id              String        @id @default(cuid())
+  professionnelId String
+  professionnel   Professionnel @relation(fields: [professionnelId], references: [id], onDelete: Cascade)
+  jour            Int
+  /// Heures au format HH:MM, heure du Cameroun
+  debut           String
+  fin             String
+
+  @@unique([professionnelId, jour])
+  @@map("horaire")
 }

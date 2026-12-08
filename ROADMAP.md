@@ -45,6 +45,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Suggestions selon le genre du client
 - [x] Catalogue de réalisations des professionnels, photos par vue (5 vues pour la coiffure)
 - [x] Visionneuse multi-vues sur les fiches (vues manquantes annoncées pour l'IA, voir `docs/vues-et-ia.md`)
+- [x] Notifications gratuites : navigateur (Web Push), cloche des non-lus ; WhatsApp simulé (payant), e-mail à configurer
+- [x] Profil professionnel : photo, présentation, tarifs par prestation (fixe ou discutable, critères, mèches à part), horaires, frais de déplacement, complétude
 
 ### 3. Catalogue des coiffures
 - [ ] Grille, recherche et filtres

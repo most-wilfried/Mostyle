@@ -10,6 +10,7 @@ export async function prosActifs() {
     include: {
       user: { select: { id: true, prenom: true, nom: true, genre: true } },
       realisations: { orderBy: { creeLe: "desc" }, take: 1, include: { vues: { where: { vue: { in: ["face", "main", "pied"] } }, take: 1 } } },
+      tarifs: { orderBy: { prixMin: "asc" }, take: 1, select: { prixMin: true } },
       _count: { select: { realisations: true } },
     },
   })
@@ -24,7 +25,8 @@ export async function prosActifs() {
     quartier: p.quartier,
     presentation: p.presentation,
     nbRealisations: p._count.realisations,
-    photo: p.realisations[0]?.vues[0]?.fichier ?? null,
+    photo: p.photo ?? p.realisations[0]?.vues[0]?.fichier ?? null,
+    prixDepart: p.tarifs[0]?.prixMin ?? null,
   }))
 }
 

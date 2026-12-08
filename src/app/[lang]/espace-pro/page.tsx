@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { EyeIcon, ImagesIcon, ShieldCheckIcon } from "lucide-react"
+import { CheckIcon, CircleIcon, EyeIcon, ImagesIcon, ShieldCheckIcon, UserRoundPenIcon } from "lucide-react"
 
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
@@ -34,13 +34,34 @@ async function Contenu() {
   const e = t.espace
   const u = await exigerUtilisateur(langue, "/espace-pro", ["pro"])
   const pro = u.professionnel!
-  const [convs, rdvs, nbRealisations] = await Promise.all([conversationsDe(u.id), rendezVousAVenir(u.id, 8), prisma.realisation.count({ where: { professionnelId: pro.id } })])
+  const [convs, rdvs, nbRealisations, nbTarifs, nbHoraires] = await Promise.all([
+    conversationsDe(u.id),
+    rendezVousAVenir(u.id, 8),
+    prisma.realisation.count({ where: { professionnelId: pro.id } }),
+    prisma.tarif.count({ where: { professionnelId: pro.id } }),
+    prisma.horaire.count({ where: { professionnelId: pro.id } }),
+  ])
+  const p = t.profilPro
+  const etapes = [
+    { cle: "photo", fait: !!pro.photo, ancre: "photo" },
+    { cle: "presentation", fait: !!pro.presentation, ancre: "informations" },
+    { cle: "tarifs", fait: nbTarifs > 0, ancre: "tarifs" },
+    { cle: "horaires", fait: nbHoraires > 0, ancre: "horaires" },
+    { cle: "realisations", fait: nbRealisations > 0, ancre: "" },
+  ] as const
+  const pourcentage = Math.round((etapes.filter((x) => x.fait).length / etapes.length) * 100)
   const statut = pro.statut as keyof typeof e.statut
   return (
     <>
       <EnTetePage surtitre={pro.nomSalon ?? e.pro.titre} titre={e.bonjour.replace("{prenom}", u.prenom)} intro={e.pro.intro}>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button asChild>
+            <Link href={lien(langue, "/espace-pro/profil")}>
+              <UserRoundPenIcon aria-hidden="true" />
+              {p.titre}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href={lien(langue, "/espace-pro/realisations")}>
               <ImagesIcon aria-hidden="true" />
               {e.gererRealisations}
@@ -70,6 +91,33 @@ async function Contenu() {
           </div>
           {statut !== "actif" && <Badge variant="bientot">{e.verifierIdentite} · {e.bientot}</Badge>}
         </section>
+        {pourcentage < 100 && (
+          <section className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold">{p.completude.replace("{n}", String(pourcentage))}</h2>
+              <LienFleche href={lien(langue, "/espace-pro/profil")}>{p.completer}</LienFleche>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pourcentage} aria-valuemin={0} aria-valuemax={100} aria-label={p.completude.replace("{n}", String(pourcentage))}>
+              <div className="h-full rounded-full bg-accent-strong transition-[width] duration-700 ease-(--ease-douce)" style={{ width: `${pourcentage}%` }} />
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {etapes.map((x) => (
+                <li key={x.cle}>
+                  <Link
+                    href={lien(langue, x.cle === "realisations" ? "/espace-pro/realisations" : `/espace-pro/profil#${x.ancre}`)}
+                    className={cn(
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[0.875rem] font-medium transition-colors",
+                      x.fait ? "border-mint bg-mint/50" : "border-border hover:bg-muted",
+                    )}
+                  >
+                    {x.fait ? <CheckIcon aria-hidden="true" className="size-4 text-mint-strong" /> : <CircleIcon aria-hidden="true" className="size-4 text-muted-foreground" />}
+                    {p.etapes[x.cle]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="lg:col-span-2">
           <ActiverNotifications />
         </div>

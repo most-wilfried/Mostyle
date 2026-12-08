@@ -4,6 +4,7 @@ import { HouseIcon, ImagesIcon, MapPinIcon, StoreIcon } from "lucide-react"
 
 import { recoitAuSalon, seDeplace, type Deplacement, type Service } from "@/data/services"
 import { lien, type Langue } from "@/i18n/config"
+import { fcfa } from "@/lib/site"
 import type { Dictionnaire } from "@/i18n/dictionnaires/fr"
 
 type Pro = {
@@ -16,6 +17,7 @@ type Pro = {
   presentation: string | null
   nbRealisations: number
   photo: string | null
+  prixDepart?: number | null
 }
 
 /* Carte d'un professionnel inscrit (compte réel), qui mène à sa page publique. */
@@ -44,6 +46,12 @@ export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; 
           <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
           {pro.quartier}, {pro.ville}
         </p>
+        {pro.prixDepart != null && (
+          <p className="text-[0.9375rem]">
+            <span className="text-muted-foreground">{t.profilPro.aPartirDe} </span>
+            <span className="font-bold">{fcfa(pro.prixDepart, langue)}</span>
+          </p>
+        )}
         <ul className="flex flex-wrap gap-1.5">
           {pro.services.map((s) => (
             <li key={s} className="rounded-full bg-sky px-2.5 py-0.5 text-[0.8125rem] font-medium">

@@ -5,6 +5,7 @@ import { ArrowRightIcon, XIcon } from "lucide-react"
 
 import { CarteCoiffure } from "@/components/coiffures/carte-coiffure"
 import { Button } from "@/components/ui/button"
+import { useJaimes } from "@/components/coiffures/jaimes"
 import { coiffuresEn, rechercherCoiffures, type Univers } from "@/data/coiffures"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
@@ -22,8 +23,11 @@ export function CoiffuresADecouvrir() {
     { valeur: "femme", label: c.femme },
   ]
 
+  const jaimes = useJaimes()
+  const trier = jaimes?.trier
   const resultats = useMemo(() => {
-    const toutes = coiffuresEn(langue)
+    // Les coiffures les plus aimées passent en premier (sauf pendant une recherche).
+    const toutes = !requete && trier ? trier(coiffuresEn(langue)) : coiffuresEn(langue)
     const parUnivers = filtre === "toutes" ? toutes : toutes.filter((x) => x.univers === filtre)
     const trouvees = rechercherCoiffures(parUnivers, requete)
     // Sans recherche, la page d'accueil montre une sélection : 4 par univers, en alternance.
@@ -31,7 +35,7 @@ export function CoiffuresADecouvrir() {
     const hommes = trouvees.filter((x) => x.univers === "homme").slice(0, 4)
     const femmes = trouvees.filter((x) => x.univers === "femme").slice(0, 4)
     return hommes.flatMap((h, i) => (femmes[i] ? [femmes[i], h] : [h]))
-  }, [filtre, requete, langue])
+  }, [filtre, requete, langue, trier])
 
   return (
     <section id="coiffures" aria-labelledby="titre-coiffures" className="py-16 sm:py-20">

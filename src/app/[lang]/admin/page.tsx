@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 
 import { Bloc, Chargement } from "@/components/espace/blocs"
+import { DecisionSignalement } from "@/components/espace/decision-signalement"
 import { StatutPro } from "@/components/espace/statut-pro"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import type { Service } from "@/data/services"
@@ -28,7 +29,7 @@ async function Contenu() {
   const t = await getDictionnaire()
   const e = t.espace
   await exigerUtilisateur(langue, "/admin", ["admin"])
-  const [nbComptes, nbPros, nbConvs, nbRdv, pros, comptes, notifications] = await Promise.all([
+  const [nbComptes, nbPros, nbConvs, nbRdv, pros, comptes, notifications, signalements] = await Promise.all([
     prisma.user.count(),
     prisma.professionnel.count(),
     prisma.conversation.count(),
@@ -36,6 +37,15 @@ async function Contenu() {
     prisma.professionnel.findMany({ orderBy: [{ statut: "asc" }, { creeLe: "desc" }], include: { user: { select: { prenom: true, nom: true, email: true } } }, take: 100 }),
     prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 20, select: { id: true, prenom: true, nom: true, email: true, role: true, createdAt: true, professionnel: { select: { id: true } } } }),
     prisma.notification.findMany({ orderBy: { creeLe: "desc" }, take: 20, include: { user: { select: { prenom: true, nom: true } } } }),
+    prisma.signalement.findMany({
+      where: { statut: "en_attente" },
+      orderBy: { creeLe: "asc" },
+      take: 50,
+      include: {
+        auteur: { select: { prenom: true, nom: true } },
+        commentaire: { include: { auteur: { select: { prenom: true, nom: true } }, cible: { select: { id: true, prenom: true, nom: true, professionnel: { select: { id: true } } } } } },
+      },
+    }),
   ])
   const heure = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "short", timeStyle: "short" }).format(d)
   const date = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "medium" }).format(d)
@@ -71,6 +81,27 @@ async function Contenu() {
             </li>
           ))}
         </ul>
+        <Bloc titre={`${e.signalements} (${signalements.length})`}>
+          {signalements.length ? (
+            <ul className="divide-y divide-border">
+              {signalements.map((s) => (
+                <li key={s.id} className="space-y-2 py-4">
+                  <blockquote className="rounded-xl bg-muted px-4 py-3 text-[0.9375rem] break-words whitespace-pre-wrap">« {s.commentaire.texte} »</blockquote>
+                  <p className="text-[0.8125rem] text-muted-foreground">
+                    {s.commentaire.auteur.prenom} {s.commentaire.auteur.nom} {e.surLeProfil}{" "}
+                    <Link href={lien(langue, s.commentaire.cible.professionnel ? `/pro/${s.commentaire.cible.id}` : `/membre/${s.commentaire.cible.id}`)} className="font-semibold underline">
+                      {s.commentaire.cible.prenom} {s.commentaire.cible.nom}
+                    </Link>{" "}
+                    · {e.signalePar} {s.auteur.prenom} {s.auteur.nom} · <span className="font-semibold text-foreground">{t.commentaires.motifs[s.motif as keyof typeof t.commentaires.motifs] ?? s.motif}</span> · {heure(s.creeLe)}
+                  </p>
+                  <DecisionSignalement id={s.id} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">{e.aucunSignalement}</p>
+          )}
+        </Bloc>
         <Bloc titre={`${e.aVerifier} (${aVerifier.length})`}>
           <p className="-mt-2 mb-2 text-[0.875rem] text-muted-foreground">{e.noteAdmin}</p>
           {aVerifier.length ? (

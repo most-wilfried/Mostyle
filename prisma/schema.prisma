@@ -43,6 +43,10 @@ model User {
   rendezVousPro       RendezVous[]   @relation("RendezVousPro")
   notifications       Notification[]
   abonnementsPush     AbonnementPush[]
+  jaimes              JaimeCoiffure[]
+  commentairesEcrits  Commentaire[]  @relation("CommentaireAuteur")
+  commentairesRecus   Commentaire[]  @relation("CommentaireCible")
+  signalements        Signalement[]
 
   @@map("user")
 }
@@ -155,6 +159,10 @@ model Message {
   texte          String
   rendezVousId   String?
   rendezVous     RendezVous?  @relation(fields: [rendezVousId], references: [id], onDelete: SetNull)
+  /// Image jointe (type "image") : chemin /medias/messages/…, visible des seuls participants
+  fichier        String?
+  largeur        Int?
+  hauteur        Int?
   creeLe         DateTime     @default(now())
   luLe           DateTime?
 
@@ -307,4 +315,56 @@ model Horaire {
 
   @@unique([professionnelId, jour])
   @@map("horaire")
+}
+
+/// « J'aime » d'une coiffure du catalogue (une fois par compte).
+model JaimeCoiffure {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Coiffure du catalogue (slug de src/data/coiffures.ts)
+  coiffure String
+  creeLe   DateTime @default(now())
+
+  @@unique([userId, coiffure])
+  @@index([coiffure])
+  @@map("jaime_coiffure")
+}
+
+/// Commentaire laissé sur le profil d'une personne (professionnel ou client),
+/// seulement par quelqu'un qui a déjà échangé avec elle.
+model Commentaire {
+  id          String        @id @default(cuid())
+  auteurId    String
+  auteur      User          @relation("CommentaireAuteur", fields: [auteurId], references: [id], onDelete: Cascade)
+  cibleId     String
+  cible       User          @relation("CommentaireCible", fields: [cibleId], references: [id], onDelete: Cascade)
+  texte       String
+  /// Note de 1 à 5, facultative
+  note        Int?
+  /// Masqué par l'administrateur après un signalement
+  masque      Boolean       @default(false)
+  creeLe      DateTime      @default(now())
+  signalements Signalement[]
+
+  @@index([cibleId, creeLe])
+  @@map("commentaire")
+}
+
+/// Signalement d'un commentaire, traité par l'administrateur.
+model Signalement {
+  id            String      @id @default(cuid())
+  commentaireId String
+  commentaire   Commentaire @relation(fields: [commentaireId], references: [id], onDelete: Cascade)
+  auteurId      String
+  auteur        User        @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  motif         String
+  /// "en_attente", "supprime" (commentaire masqué) ou "conserve"
+  statut        String      @default("en_attente")
+  creeLe        DateTime    @default(now())
+  traiteLe      DateTime?
+
+  @@unique([commentaireId, auteurId])
+  @@index([statut, creeLe])
+  @@map("signalement")
 }

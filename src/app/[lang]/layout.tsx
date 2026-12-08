@@ -5,6 +5,7 @@ import { EnTete } from "@/components/site/en-tete"
 import { PiedDePage } from "@/components/site/pied-de-page"
 import { SCRIPT_THEME } from "@/components/theme/script-theme"
 import { Assistant } from "@/components/assistant/assistant"
+import { FournisseurJaimes } from "@/components/coiffures/jaimes"
 import { FournisseurLangue } from "@/i18n/client"
 import { LANGUES } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
@@ -56,12 +57,14 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
       </head>
       <body className="flex min-h-full flex-col">
         <FournisseurLangue langue={langue} t={t}>
+          <FournisseurJaimes>
           <EnTete />
           <main id="contenu" className="flex flex-1 flex-col">
             {children}
           </main>
           <PiedDePage />
           <Assistant />
+          </FournisseurJaimes>
         </FournisseurLangue>
       </body>
     </html>

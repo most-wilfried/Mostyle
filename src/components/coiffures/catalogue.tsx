@@ -6,6 +6,8 @@ import { SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { coiffuresEn, rechercherCoiffures, type Univers } from "@/data/coiffures"
+
+import { useJaimes } from "./jaimes"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { lien } from "@/i18n/config"
 import { cn } from "@/lib/utils"
@@ -27,11 +29,14 @@ export function Catalogue() {
   const q = params.get("q") ?? ""
   const univers = (params.get("univers") === "homme" || params.get("univers") === "femme" ? params.get("univers") : "toutes") as Univers | "toutes"
 
+  const trier = useJaimes()?.trier
   const resultats = useMemo(() => {
     const toutes = coiffuresEn(langue)
     const base = univers === "toutes" ? toutes : toutes.filter((c) => c.univers === univers)
-    return rechercherCoiffures(base, q)
-  }, [q, univers, langue])
+    const trouvees = rechercherCoiffures(base, q)
+    // Sans recherche : les plus aimées d'abord.
+    return !q && trier ? trier(trouvees) : trouvees
+  }, [q, univers, langue, trier])
 
   function changer(cle: "q" | "univers", valeur: string) {
     const suivants = new URLSearchParams(params.toString())

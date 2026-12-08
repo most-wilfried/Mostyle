@@ -48,6 +48,9 @@ async function Contenu({ params, searchParams }: Props) {
     texte: m.texte,
     creeLe: m.creeLe.toISOString(),
     luLe: m.luLe?.toISOString() ?? null,
+    fichier: m.fichier,
+    largeur: m.largeur,
+    hauteur: m.hauteur,
     rdv: m.rendezVous
       ? {
           id: m.rendezVous.id,
@@ -84,7 +87,11 @@ async function Contenu({ params, searchParams }: Props) {
         </Link>
         <span className="flex size-10 items-center justify-center rounded-full bg-sky font-bold">{nomAutre.slice(0, 1)}</span>
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold">{nomAutre}</h1>
+          <h1 className="truncate text-lg font-bold">
+            <Link href={lien(langue, estClient ? `/pro/${c.professionnelId}` : `/membre/${c.clientId}`)} className="hover:underline">
+              {nomAutre}
+            </Link>
+          </h1>
           <p className="text-[0.8125rem] text-muted-foreground">{t.messagerie.miseAJour}</p>
         </div>
       </div>

@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, HeartHandshakeIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
+import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, HeartHandshakeIcon, ImagePlusIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
 
-import { envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
+import { envoyerImage, envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
+import { reduirePhoto } from "@/lib/image-navigateur"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -25,7 +26,36 @@ export type RdvFil = {
   proposePar: string
   professionnelId: string
 }
-export type MessageFil = { id: string; auteurId: string; type: string; texte: string; creeLe: string; luLe: string | null; rdv: RdvFil | null }
+export type MessageFil = {
+  id: string
+  auteurId: string
+  type: string
+  texte: string
+  creeLe: string
+  luLe: string | null
+  rdv: RdvFil | null
+  fichier?: string | null
+  largeur?: number | null
+  hauteur?: number | null
+}
+
+/* Texte d'un message, avec les adresses web rendues cliquables (ouvertes dans un nouvel onglet). */
+function TexteAvecLiens({ texte }: { texte: string }) {
+  const morceaux = texte.split(/((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/gi)
+  return (
+    <>
+      {morceaux.map((m, i) =>
+        i % 2 === 1 ? (
+          <a key={i} href={m.startsWith("http") ? m : `https://${m}`} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold underline underline-offset-2 break-all">
+            {m}
+          </a>
+        ) : (
+          m
+        ),
+      )}
+    </>
+  )
+}
 
 type Props = {
   conversationId: string
@@ -102,6 +132,19 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
       <ol className="flex flex-col gap-3 pb-4" aria-live="polite">
         {messages.map((msg) => {
           const moi = msg.auteurId === moiId
+          if (msg.type === "image" && msg.fichier) {
+            return (
+              <li key={msg.id} className={cn("flex animate-in duration-300 fade-in-0 slide-in-from-bottom-1", moi ? "justify-end" : "justify-start")}>
+                <div className={cn("max-w-[75%] overflow-hidden rounded-2xl border sm:max-w-[60%]", moi ? "rounded-br-md border-primary bg-primary text-primary-foreground" : "rounded-bl-md border-border bg-card")}>
+                  <a href={msg.fichier} target="_blank" rel="noopener" aria-label={t.messagerieImages.ouvrir} className="block">
+                    <Image src={msg.fichier} alt={msg.texte || t.messagerieImages.photo} width={msg.largeur ?? 800} height={msg.hauteur ?? 1000} unoptimized className="max-h-96 w-full object-cover" />
+                  </a>
+                  {msg.texte && <p className="px-3.5 pt-2 text-[0.9375rem] break-words whitespace-pre-wrap"><TexteAvecLiens texte={msg.texte} /></p>}
+                  <p className={cn("px-3.5 pt-1 pb-2 text-right text-[0.75rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>{heure(msg.creeLe)}</p>
+                </div>
+              </li>
+            )
+          }
           if (msg.type === "realisation") {
             const r = realisations[msg.texte]
             if (!r) return null
@@ -145,7 +188,9 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
           return (
             <li key={msg.id} className={cn("flex animate-in duration-300 fade-in-0 slide-in-from-bottom-1", moi ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[70%]", moi ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card")}>
-                <p className="text-[0.9375rem] break-words whitespace-pre-wrap">{msg.texte}</p>
+                <p className="text-[0.9375rem] break-words whitespace-pre-wrap">
+                  <TexteAvecLiens texte={msg.texte} />
+                </p>
                 <p className={cn("mt-1 text-right text-[0.75rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>
                   {heure(msg.creeLe)}
                   {moi && msg.luLe && <CheckIcon aria-label="Lu" className="ml-1 inline size-3.5" />}
@@ -189,6 +234,31 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
       ) : (
         <div className="sticky bottom-0 space-y-2 border-t border-border bg-background/95 pt-3 pb-2 backdrop-blur">
           <form onSubmit={envoyer} className="flex items-end gap-2">
+            <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20">
+              {enCours ? <LoaderCircleIcon aria-hidden="true" className="size-5 animate-spin" /> : <ImagePlusIcon aria-hidden="true" className="size-5" />}
+              <span className="sr-only">{t.messagerieImages.joindre}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                disabled={enCours}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ""
+                  if (!f) return
+                  const d = new FormData()
+                  d.set("image", await reduirePhoto(f))
+                  if (texte.trim()) d.set("legende", texte)
+                  demarrer(async () => {
+                    const r = await envoyerImage(conversationId, d)
+                    if (r.erreur) return setErreur(t.messagerieImages.erreurs[r.erreur])
+                    setTexte("")
+                    setErreur(null)
+                    router.refresh()
+                  })
+                }}
+              />
+            </label>
             <label htmlFor="message" className="sr-only">
               {m.ecrire}
             </label>

@@ -51,6 +51,7 @@ export function ListeConversations({ convs, langue, t, moiId }: { convs: (Conv &
     if (!c.dernier) return ""
     const qui = c.dernier.auteurId === moiId ? `${t.messagerie.vous} : ` : ""
     if (c.dernier.type === "texte") return qui + c.dernier.texte
+    if (c.dernier.type === "image") return `${qui}📷 ${t.messagerieImages.photo}`
     if (c.dernier.type === "realisation") return `${c.dernier.auteurId === moiId ? t.messagerie.vous : c.nomAutre} ${t.messagerie.realisationDemandee}`
     return `${c.dernier.auteurId === moiId ? t.messagerie.vous : c.nomAutre} ${t.messagerie.evenements[c.dernier.texte as keyof typeof t.messagerie.evenements] ?? ""}`
   }

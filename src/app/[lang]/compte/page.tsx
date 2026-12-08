@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon } from "lucide-react"
+import { EyeIcon, ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon } from "lucide-react"
 
 import { FormulaireInformations, FormulaireMotDePasse } from "@/components/compte/formulaires-compte"
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
@@ -47,6 +47,7 @@ async function Contenu() {
           { href: "/espace-pro/realisations", label: c.realisations, icone: ImagesIcon },
         ]
       : []),
+    ...(u.espace !== "admin" ? [{ href: u.espace === "pro" ? `/pro/${u.id}` : `/membre/${u.id}`, label: t.membre.monProfilPublic, icone: EyeIcon }] : []),
   ]
 
   return (

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from "lucide-react"
 
+import { BoutonJaime } from "@/components/coiffures/jaimes"
 import { VisuelCoiffure } from "@/components/coiffures/visuel-coiffure"
 import { VisionneuseVues } from "@/components/vues/visionneuse-vues"
 import { vuesPour } from "@/data/services"
@@ -113,7 +114,10 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
             <Badge variant="secondary">{coiffure.univers === "homme" ? t.coiffures.homme : t.coiffures.femme}</Badge>
             <Badge variant="exemple">{f.ficheExemple}</Badge>
           </div>
-          <h1 className="titre-hero mt-3">{coiffure.nom}</h1>
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <h1 className="titre-hero">{coiffure.nom}</h1>
+            <BoutonJaime slug={coiffure.slug} nom={coiffure.nom} className="mt-1 shrink-0" />
+          </div>
           <p className="mt-3 text-lg text-muted-foreground">{coiffure.resume}</p>
 
           <dl className="mt-6 grid grid-cols-2 gap-3">

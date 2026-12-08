@@ -6,6 +6,7 @@ import Image from "next/image"
 import { ClockIcon, HeartHandshakeIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
 
 import { demanderRealisation, demarrerConversation } from "@/app/actions/messagerie"
+import { SectionCommentaires } from "@/components/commentaires/section-commentaires"
 import { Chargement } from "@/components/espace/blocs"
 import { EssayerSurMoi } from "@/components/realisations/essayer-sur-moi"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import { VisionneuseVues, type PhotoVue } from "@/components/vues/visionneuse-vu
 import { estService, recoitAuSalon, seDeplace, vuesPour, type Deplacement, type Service, type Vue } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { commentairesDe, ontEchange } from "@/lib/commentaires"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 import { estOuvert, ORDRE_JOURS } from "@/lib/horaires"
@@ -51,6 +53,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   const soi = moi?.id === id
   // Un profil non actif n'est visible que par son propriétaire et l'équipe.
   if (!pro || (pro.statut !== "actif" && !soi && moi?.role !== "administrateur")) notFound()
+  const [commentaires, aEchange] = await Promise.all([commentairesDe(id, moi?.id ?? null), moi && !soi ? ontEchange(moi.id, id) : Promise.resolve(false)])
   const nom = pro.nomSalon ?? `${pro.user.prenom} ${pro.user.nom}`
   const d = pro.deplacement as Deplacement
   const pp = t.profilPro
@@ -217,6 +220,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
             </ul>
           )}
         </section>
+        <SectionCommentaires cibleId={id} commentaires={commentaires} moiId={moi?.id ?? null} peutCommenter={aEchange} estTitulaire={soi} cheminRetour={`/pro/${id}`} />
       </div>
     </>
   )

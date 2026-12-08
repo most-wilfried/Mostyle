@@ -8,6 +8,7 @@ import { LienLocal, useLangue } from "@/i18n/client"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
+import { BoutonJaime } from "./jaimes"
 import { VisuelCoiffure } from "./visuel-coiffure"
 
 export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemple; className?: string }) {
@@ -29,6 +30,7 @@ export function CarteCoiffure({ coiffure, className }: { coiffure: CoiffureExemp
         <Badge variant="outline" className="absolute top-3 left-3 border-transparent bg-card/95 shadow-soft">
           {coiffure.univers === "homme" ? t.coiffures.homme : t.coiffures.femme}
         </Badge>
+        <BoutonJaime slug={coiffure.slug} nom={coiffure.nom} className="absolute top-2 right-2" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-lg leading-snug font-bold">

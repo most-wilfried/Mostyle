@@ -1,6 +1,7 @@
 import "server-only"
 
 import nodemailer, { type Transporter } from "nodemailer"
+import { sendNotification, setVapidDetails, WebPushError } from "web-push"
 
 import { prisma } from "@/lib/prisma"
 
@@ -12,6 +13,9 @@ import { prisma } from "@/lib/prisma"
  * par Meta (voir docs/notifications.md). Aucune bibliothèque non officielle : elles enfreignent
  * les conditions de WhatsApp et font bannir le numéro.
  *
+ * Notifications du navigateur (Web Push) : gratuites, sur chaque appareil où la personne
+ * les a activées. Canal principal tant que WhatsApp n'est pas activé (payant).
+ *
  * Sans clés dans .env.local, rien ne part : la notification est enregistrée « simulée ».
  * Le message ne contient jamais le numéro ni les données du client, seulement un lien.
  */
@@ -20,21 +24,25 @@ export type ModeleNotification = "nouvelle_demande" | "rdv_propose" | "rdv_confi
 
 type Destinataire = { id: string; prenom: string; email: string; telephone: string | null }
 
-const TEXTES: Record<ModeleNotification, { sujet: string; texte: (prenom: string, lien: string) => string }> = {
+const TEXTES: Record<ModeleNotification, { sujet: string; court: string; texte: (prenom: string, lien: string) => string }> = {
   nouvelle_demande: {
     sujet: "Nouvelle demande de rendez-vous sur Mostyle",
+    court: "Un client vous demande un rendez-vous. Touchez pour voir la demande.",
     texte: (p, l) => `Bonjour ${p}, vous avez reçu une nouvelle demande de rendez-vous sur Mostyle. Consultez votre messagerie : ${l}`,
   },
   rdv_propose: {
     sujet: "Un rendez-vous vous est proposé sur Mostyle",
+    court: "Touchez pour le voir et le confirmer.",
     texte: (p, l) => `Bonjour ${p}, un rendez-vous vous est proposé sur Mostyle. Consultez votre messagerie pour le confirmer : ${l}`,
   },
   rdv_confirme: {
     sujet: "Votre rendez-vous Mostyle est confirmé",
+    court: "Touchez pour voir les détails.",
     texte: (p, l) => `Bonjour ${p}, votre rendez-vous a été confirmé sur Mostyle. Détails dans votre messagerie : ${l}`,
   },
   nouveau_message: {
     sujet: "Nouveau message sur Mostyle",
+    court: "Touchez pour lire le message.",
     texte: (p, l) => `Bonjour ${p}, vous avez un nouveau message sur Mostyle. Consultez votre messagerie : ${l}`,
   },
 }
@@ -79,6 +87,34 @@ async function envoyerWhatsApp(telephone: string, modele: ModeleNotification, pr
   const corps = (await reponse.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message?: string } }
   if (!reponse.ok) return { statut: "echec" as const, erreur: corps.error?.message?.slice(0, 300) ?? `HTTP ${reponse.status}` }
   return { statut: "envoye" as const, reference: corps.messages?.[0]?.id }
+}
+
+/* ------------------------------------------------- Notifications du navigateur */
+
+let vapidPret = false
+async function envoyerPush(userId: string, modele: ModeleNotification, chemin: string) {
+  const publique = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  const privee = process.env.VAPID_PRIVATE_KEY
+  if (!publique || !privee) return []
+  if (!vapidPret) {
+    setVapidDetails(`mailto:${process.env.MOSTYLE_EMAIL_CONTACT ?? "contact@mostyle.invalid"}`, publique, privee)
+    vapidPret = true
+  }
+  const abonnements = await prisma.abonnementPush.findMany({ where: { userId } })
+  const charge = JSON.stringify({ titre: TEXTES[modele].sujet, texte: TEXTES[modele].court, url: chemin, tag: chemin })
+  return Promise.all(
+    abonnements.map(async (a) => {
+      const destination = a.appareil ?? "appareil"
+      try {
+        await sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, charge, { TTL: 60 * 60 * 24, timeout: 10_000 })
+        return { canal: "push", destination, statut: "envoye" }
+      } catch (e) {
+        // Abonnement expiré ou retiré par l'appareil : on l'oublie.
+        if (e instanceof WebPushError && (e.statusCode === 404 || e.statusCode === 410)) await prisma.abonnementPush.delete({ where: { id: a.id } }).catch(() => {})
+        return { canal: "push", destination, statut: "echec", erreur: String(e).slice(0, 300) }
+      }
+    }),
+  )
 }
 
 /* -------------------------------------------------------------------- E-mail */
@@ -126,6 +162,11 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
   }
 
   const traces: { canal: string; destination: string; statut: string; erreur?: string; reference?: string }[] = []
+  try {
+    traces.push(...(await envoyerPush(destinataire.id, modele, chemin)))
+  } catch (e) {
+    traces.push({ canal: "push", destination: "—", statut: "echec", erreur: String(e).slice(0, 300) })
+  }
   if (destinataire.telephone) {
     try {
       const r = await envoyerWhatsApp(destinataire.telephone, modele, destinataire.prenom, lien)

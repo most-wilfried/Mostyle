@@ -1,12 +1,13 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { UserRoundIcon } from "lucide-react"
+import { BellIcon, UserRoundIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
 import { Button } from "@/components/ui/button"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { nombreNonLus } from "@/lib/messagerie"
 import { utilisateurCourant, CHEMIN_ESPACE } from "@/lib/session"
 import { navigation, type Lien } from "@/lib/site"
 
@@ -85,13 +86,27 @@ async function ZoneCompte({ liens }: { liens: Lien[] }) {
   const langue = await getLangue()
   const t = await getDictionnaire()
   const espace = CHEMIN_ESPACE[u.espace]
+  const nonLus = await nombreNonLus(u.id)
   return (
     <>
       <BoutonDeconnexion className="hidden xl:inline-flex" />
+      <Link
+        href={lien(langue, "/messages")}
+        aria-label={nonLus ? `${t.espace.messages} : ${nonLus} ${nonLus > 1 ? t.espace.nonLus : t.espace.nonLu}` : t.espace.messages}
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted"
+      >
+        <BellIcon aria-hidden="true" className="size-5" />
+        {nonLus > 0 && (
+          <span aria-hidden="true" className="absolute top-1 right-1 flex h-5 min-w-5 animate-in items-center justify-center rounded-full bg-accent-strong px-1 text-[0.6875rem] font-bold text-background duration-300 zoom-in-50">
+            {nonLus > 99 ? "99+" : nonLus}
+          </span>
+        )}
+      </Link>
       <Button asChild size="sm" className="sm:h-11 sm:px-5">
         <Link href={lien(langue, espace)}>
           <UserRoundIcon aria-hidden="true" />
-          <span className="max-w-[9rem] truncate">{t.site.monEspace}</span>
+          <span className="hidden max-w-[9rem] truncate min-[400px]:inline">{t.site.monEspace}</span>
+          <span className="sr-only min-[400px]:hidden">{t.site.monEspace}</span>
         </Link>
       </Button>
       <MenuMobile liens={liens} compte={{ prenom: u.prenom, espace }} />

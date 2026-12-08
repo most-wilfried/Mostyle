@@ -6,6 +6,8 @@
 import { randomBytes } from "node:crypto"
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 
+import { generateVAPIDKeys } from "web-push"
+
 const FICHIER = ".env.local"
 const contenu = existsSync(FICHIER) ? readFileSync(FICHIER, "utf8") : ""
 const present = (nom) => new RegExp(`^${nom}=`, "m").test(contenu)
@@ -19,6 +21,11 @@ if (!present("MOSTYLE_DB_PASSWORD")) ajouts.push(`MOSTYLE_DB_PASSWORD=${projet}`
 if (!present("DATABASE_URL")) ajouts.push(`DATABASE_URL=postgresql://mostyle:${projet}@127.0.0.1:5432/mostyle_dev`)
 if (!present("BETTER_AUTH_SECRET")) ajouts.push(`BETTER_AUTH_SECRET=${randomBytes(32).toString("base64")}`)
 if (!present("BETTER_AUTH_URL")) ajouts.push("BETTER_AUTH_URL=http://localhost:3000")
+if (!present("VAPID_PRIVATE_KEY")) {
+  // Clés des notifications du navigateur (Web Push), gratuites. La clé publique peut être vue.
+  const cles = generateVAPIDKeys()
+  ajouts.push(`NEXT_PUBLIC_VAPID_PUBLIC_KEY=${cles.publicKey}`, `VAPID_PRIVATE_KEY=${cles.privateKey}`)
+}
 if (!present("SHADOW_DATABASE_URL")) ajouts.push(`SHADOW_DATABASE_URL=postgresql://mostyle:${projet}@127.0.0.1:5432/mostyle_shadow`)
 
 if (ajouts.length === 0) {

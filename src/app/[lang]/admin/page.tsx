@@ -92,7 +92,7 @@ async function Contenu() {
               {notifications.map((n) => (
                 <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[0.875rem]">
                   <span className="min-w-0">
-                    <span className="font-semibold">{n.canal === "whatsapp" ? "WhatsApp" : "E-mail"}</span> · {n.modele} · {n.user ? `${n.user.prenom} ${n.user.nom}` : "—"}{" "}
+                    <span className="font-semibold">{e.canaux[n.canal as keyof typeof e.canaux] ?? n.canal}</span> · {n.modele} · {n.user ? `${n.user.prenom} ${n.user.nom}` : "—"}{" "}
                     <span className="text-muted-foreground">({n.destination})</span>
                     {n.erreur && <span className="block text-[0.8125rem] text-destructive">{n.erreur}</span>}
                   </span>

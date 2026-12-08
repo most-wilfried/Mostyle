@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
+import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
 import { CarteProInscrit } from "@/components/professionnels/carte-pro-inscrit"
 import { EnTetePage } from "@/components/site/en-tete-page"
@@ -35,6 +36,9 @@ async function Contenu() {
     <>
       <EnTetePage surtitre={e.client.titre} titre={e.bonjour.replace("{prenom}", u.prenom)} intro={e.client.intro} />
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 px-4 py-8 sm:px-6 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <ActiverNotifications />
+        </div>
         <Bloc titre={e.rendezVous}>
           <ListeRendezVous rdvs={rdvs} langue={langue} t={t} cote="client" />
         </Bloc>

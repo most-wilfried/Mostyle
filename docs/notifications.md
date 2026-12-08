@@ -13,8 +13,24 @@ Décidé le 8 décembre 2026 avec le porteur du projet.
 
 Chaque notification part :
 
-1. **par WhatsApp**, depuis le numéro de Mostyle (`MOSTYLE_WHATSAPP_NUMERO` dans `.env.local`), vers le numéro donné à l'inscription ;
-2. **par e-mail**, à l'adresse du compte, en secours.
+1. **par le navigateur** (Web Push), **gratuit**, sur chaque appareil où la personne a touché « Activer » dans son espace : la notification s'affiche comme celle d'une application, même site fermé, et ouvre la conversation ;
+2. **par WhatsApp**, depuis le numéro de Mostyle (`MOSTYLE_WHATSAPP_NUMERO` dans `.env.local`), vers le numéro donné à l'inscription : **payant**, donc simulé pour l'instant ;
+3. **par e-mail**, à l'adresse du compte : gratuit avec Brevo ou Gmail, une fois configuré.
+
+Dans l'en-tête, une **cloche** affiche le nombre de messages non lus.
+
+## Sans dépense pour commencer
+
+Décision du porteur du projet : aucune dépense dans les premières étapes.
+
+| Canal | Coût | État |
+| --- | --- | --- |
+| Navigateur (Web Push) | Gratuit | **Actif** (clés générées par `npm run db:preparer`) |
+| Cloche dans l'en-tête | Gratuit | **Actif** |
+| E-mail (Brevo : 300 par jour, ou Gmail) | Gratuit | À configurer (voir plus bas) |
+| WhatsApp (API Meta) | Payant par message | Simulé, à activer plus tard |
+
+Les notifications du navigateur demandent une connexion **https** : elles marchent sur `http://localhost:3000` et sur le site en ligne, mais pas depuis un téléphone via `http://192.168…`. Sur iPhone, il faut d'abord ajouter Mostyle à l'écran d'accueil (iOS 16.4 ou plus récent).
 
 Le message est générique. Il ne contient ni le numéro ni le nom du client, seulement un lien vers la messagerie. Exemple :
 

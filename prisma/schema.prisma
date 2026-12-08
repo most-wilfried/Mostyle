@@ -42,6 +42,7 @@ model User {
   rendezVousClient    RendezVous[]   @relation("RendezVousClient")
   rendezVousPro       RendezVous[]   @relation("RendezVousPro")
   notifications       Notification[]
+  abonnementsPush     AbonnementPush[]
 
   @@map("user")
 }
@@ -246,4 +247,19 @@ model Notification {
   @@index([creeLe])
   @@index([userId, modele, creeLe])
   @@map("notification")
+}
+
+/// Abonnement aux notifications du navigateur (Web Push, gratuit), un par appareil.
+model AbonnementPush {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint String   @unique
+  p256dh   String
+  auth     String
+  appareil String?
+  creeLe   DateTime @default(now())
+
+  @@index([userId])
+  @@map("abonnement_push")
 }

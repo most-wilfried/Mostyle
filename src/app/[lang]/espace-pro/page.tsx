@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { EyeIcon, ImagesIcon, ShieldCheckIcon } from "lucide-react"
 
+import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
@@ -69,6 +70,9 @@ async function Contenu() {
           </div>
           {statut !== "actif" && <Badge variant="bientot">{e.verifierIdentite} · {e.bientot}</Badge>}
         </section>
+        <div className="lg:col-span-2">
+          <ActiverNotifications />
+        </div>
         <Bloc titre={e.rendezVous}>
           <ListeRendezVous rdvs={rdvs} langue={langue} t={t} cote="pro" />
         </Bloc>

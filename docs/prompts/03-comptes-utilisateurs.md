@@ -4,7 +4,7 @@ La base locale est validée. Ajoute maintenant l'inscription et la connexion, en
 
 ## Avant de coder
 
-1. Lis `CLAUDE.md`, `docs/base-de-donnees.md` et les pages `/connexion` et `/inscription`.
+1. Lis `CLAUDE.md`, `docs/acteurs-et-roles.md`, `docs/base-de-donnees.md` et les pages `/connexion` et `/inscription`.
 2. Lance `npm run db:check`.
 3. Lis la documentation officielle actuelle de Better Auth pour Next.js, Prisma et PostgreSQL.
 4. Utilise Prisma 7 pour `prisma`, `@prisma/client` et `@prisma/adapter-pg` : l'adaptateur Better Auth ne prend pas encore en charge Prisma 8. Vérifie que c'est toujours le cas et fixe des versions compatibles.
@@ -12,9 +12,10 @@ La base locale est validée. Ajoute maintenant l'inscription et la connexion, en
 
 ## Première version
 
-- Inscription avec nom, adresse e-mail et mot de passe, puis connexion et déconnexion.
+- Inscription avec nom, numéro de téléphone, adresse e-mail et mot de passe, puis connexion et déconnexion.
+- Le numéro de téléphone est obligatoire et mis en avant. Il est enregistré au format international (`+237…` par défaut) et validé côté serveur. La connexion se fait par e-mail et mot de passe ; la connexion par code SMS viendra avec un vrai service d'envoi de SMS.
 - Choix **Client** ou **Professionnel**. Le rôle administrateur ne peut jamais être choisi dans un formulaire ni envoyé par le navigateur.
-- Tables d'authentification générées selon la documentation, plus un profil avec le type de compte, la ville facultative et les dates.
+- Tables d'authentification générées selon la documentation, plus un profil avec le type de compte, le téléphone, la ville facultative et les dates.
 - Un professionnel nouvellement inscrit a l'état « À vérifier ». Aucune pièce d'identité n'est demandée à cette étape.
 - Une page `/compte` protégée côté serveur affiche le nom, l'adresse e-mail et le type de compte.
 - L'en-tête affiche Connexion et Inscription, ou Mon compte et Déconnexion.

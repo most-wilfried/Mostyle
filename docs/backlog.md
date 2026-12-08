@@ -1,6 +1,6 @@
 # Backlog de Mostyle
 
-Dernière mise à jour : 8 décembre 2026. Sources : [ROADMAP.md](../ROADMAP.md), [docs/cadrage.md](cadrage.md), [CLAUDE.md](../CLAUDE.md) et les demandes faites en cours de projet.
+Dernière mise à jour : 8 décembre 2026 (version v0.1.0, portfolio, envoi en avion en papier, code de vérification). Sources : [ROADMAP.md](../ROADMAP.md), [docs/cadrage.md](cadrage.md), [CLAUDE.md](../CLAUDE.md) et les demandes faites en cours de projet.
 
 ## Comment le lire
 
@@ -8,7 +8,7 @@ Dernière mise à jour : 8 décembre 2026. Sources : [ROADMAP.md](../ROADMAP.md)
 - **Une issue principale par étape**, puis une issue par élément réalisable séparément. Le champ **Parent** relie un élément à son étape.
 - **Identifiants** (`P1-05.2`) : ils servent à écrire les dépendances avant que GitHub donne les vrais numéros. La publication les remplacera par `#numéro`.
 - **Priorité** : haute, moyenne, basse. **Taille** : S (moins d'une journée), M (2 à 3 jours), L (une semaine ou plus).
-- **État** : à faire, ou terminé pour ce qui est déjà livré. Les issues terminées seront créées puis fermées, pour garder l'historique.
+- **État** : à faire, en cours, à vérifier (livré, en attente de votre validation) ou terminé (livré et fusionné). Les issues terminées sont fermées, pour garder l'historique.
 - Critères communs à toutes les pages, sans être répétés : mobile d'abord (360 à 1440 px), aucun défilement horizontal, aucun bouton mort, zones tactiles de 44 px, contraste de 4,5:1, navigation au clavier, textes en français et en anglais, modes clair et sombre.
 
 ## Étiquettes
@@ -177,7 +177,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-01
 
@@ -360,7 +360,7 @@ Tâche technique.
 - **Parent** : P1-02
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-02.1, P1-02.2, P1-02.6
 
@@ -377,7 +377,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, technique
 - **Dépend de** : P1-02.10
 
@@ -395,7 +395,7 @@ Tâche technique.
 - **Parent** : P1-02B
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : technique, sécurité
 - **Dépend de** : P1-02.10
 
@@ -413,7 +413,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02B
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : fonctionnalité, sécurité
 - **Dépend de** : P1-02B.1
 
@@ -436,7 +436,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02B
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, sécurité
 - **Dépend de** : P1-02B.2
 
@@ -453,7 +453,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page, contenu
 - **Dépend de** : P1-02
 
@@ -474,7 +474,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02C
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : contenu
 - **Dépend de** : P1-02
 
@@ -491,7 +491,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02C
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, design
 - **Dépend de** : P1-02C.1
 
@@ -510,7 +510,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02C
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-02C.1
 
@@ -530,7 +530,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02C
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-02C.1
 
@@ -549,7 +549,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-02C
 - **Priorité** : basse
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : contenu
 - **Dépend de** : P1-02
 
@@ -565,7 +565,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-02.10
 
@@ -583,7 +583,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-03
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-02.10
 
@@ -618,7 +618,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-03
 - **Priorité** : moyenne
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-03.1
 
@@ -652,7 +652,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-03
 
@@ -669,7 +669,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-04
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-03.1
 
@@ -702,7 +702,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-04
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, contenu
 - **Dépend de** : P1-04.1
 
@@ -789,7 +789,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-02.10
 
@@ -806,7 +806,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-06
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-02.10
 
@@ -823,7 +823,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-06
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-06.1
 
@@ -841,7 +841,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-06
 
@@ -858,7 +858,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-07
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-06.2
 
@@ -875,7 +875,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-07
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-07.1
 
@@ -891,7 +891,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-07
 - **Priorité** : moyenne
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-07.2
 
@@ -908,7 +908,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Type** : étape
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, fonctionnalité
 - **Dépend de** : P1-02B
 
@@ -925,7 +925,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-08
 - **Priorité** : moyenne
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-02B.3
 
@@ -941,7 +941,7 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 - **Parent** : P1-08
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : fonctionnalité, sécurité
 - **Dépend de** : P1-08.1
 
@@ -961,7 +961,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-02B
 
@@ -995,7 +995,7 @@ Tâche technique.
 - **Parent** : P1-09
 - **Priorité** : moyenne
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-07.2
 
@@ -1011,7 +1011,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-07
 
@@ -1029,7 +1029,7 @@ Tâche technique.
 - **Parent** : P1-10
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-07.2
 
@@ -1045,7 +1045,7 @@ Tâche technique.
 - **Parent** : P1-10
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : fonctionnalité
 - **Dépend de** : P1-10.1
 
@@ -1062,7 +1062,7 @@ Tâche technique.
 - **Parent** : P1-10
 - **Priorité** : haute
 - **Taille** : S
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : juridique, sécurité
 - **Dépend de** : P1-10.1
 
@@ -1078,7 +1078,7 @@ Tâche de conformité.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-02B
 
@@ -1097,7 +1097,7 @@ Tâche de conformité.
 - **Parent** : P1-11
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-07.2
 
@@ -1113,7 +1113,7 @@ Tâche de conformité.
 - **Parent** : P1-11
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité, sécurité
 - **Dépend de** : P1-02B.3
 
@@ -1131,7 +1131,7 @@ Tâche de conformité.
 - **Parent** : P1-11
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité
 - **Dépend de** : P1-11.2
 
@@ -1148,7 +1148,7 @@ Tâche de conformité.
 - **Parent** : P1-11
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page
 - **Dépend de** : P1-11.1
 
@@ -1164,7 +1164,7 @@ Tâche de conformité.
 - **Parent** : P1-11
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, fonctionnalité, contenu
 - **Dépend de** : P1-02B.2
 
@@ -1183,7 +1183,7 @@ Tâche de conformité.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-02B
 
@@ -1202,7 +1202,7 @@ Tâche de conformité.
 - **Parent** : P1-12
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, sécurité
 - **Dépend de** : P1-02B.2
 
@@ -1234,7 +1234,7 @@ Tâche de conformité.
 - **Parent** : P1-12
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : page, sécurité
 - **Dépend de** : P1-10.1
 
@@ -1267,7 +1267,7 @@ Tâche de conformité.
 - **Type** : étape
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : étape, page
 - **Dépend de** : P1-12
 
@@ -1285,7 +1285,7 @@ Tâche de conformité.
 - **Parent** : P1-13
 - **Priorité** : moyenne
 - **Taille** : S
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : page, juridique
 - **Dépend de** : PAR-05
 
@@ -1301,7 +1301,7 @@ Tâche de conformité.
 - **Parent** : P1-13
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : fonctionnalité
 - **Dépend de** : P1-02.10
 
@@ -1318,7 +1318,7 @@ Tâche de conformité.
 - **Parent** : P1-13
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : technique
 - **Dépend de** : P1-13.1, P1-13.2
 
@@ -1339,7 +1339,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : étape, contenu, parallèle
 - **Dépend de** : —
 - **Jalon** : Interfaces (phase 1)
@@ -1358,7 +1358,7 @@ Tâche technique.
 - **Parent** : PAR-01
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : contenu, juridique, parallèle
 - **Dépend de** : —
 - **Jalon** : Interfaces (phase 1)
@@ -1377,7 +1377,7 @@ Tâche de contenu.
 - **Parent** : PAR-01
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : contenu, parallèle
 - **Dépend de** : —
 - **Jalon** : Interfaces (phase 1)
@@ -1396,7 +1396,7 @@ Tâche de contenu.
 - **Parent** : PAR-01
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : terminé
 - **Étiquettes** : contenu, design, parallèle
 - **Dépend de** : —
 - **Jalon** : Interfaces (phase 1)
@@ -1414,7 +1414,7 @@ Tâche de contenu.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, parallèle, technique
 - **Dépend de** : P1-02.10
 - **Jalon** : Interfaces (phase 1)
@@ -1510,7 +1510,7 @@ Plus général, à affiner le moment venu.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, technique
 - **Dépend de** : P1-02B
 
@@ -1527,7 +1527,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : étape, technique, sécurité
 - **Dépend de** : P2-01
 
@@ -1545,7 +1545,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : M
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, fonctionnalité
 - **Dépend de** : P2-01, P2-02
 
@@ -1562,7 +1562,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : étape, fonctionnalité
 - **Dépend de** : P2-03
 
@@ -1614,7 +1614,7 @@ Tâche technique.
 - **Type** : étape
 - **Priorité** : moyenne
 - **Taille** : M
-- **État** : à faire
+- **État** : à vérifier
 - **Étiquettes** : étape, fonctionnalité
 - **Dépend de** : P2-04
 
@@ -1647,6 +1647,25 @@ Tâche technique.
 **Critères d'acceptation**
 - Images supprimées après la décision ; consentement distinct ; voir `docs/acteurs-et-roles.md`.
 
+### P2-11 · Assistant conversationnel par IA
+- **Priorité** : moyenne
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : fonctionnalité, proposé
+- **Dépend de** : P2-01
+
+**User story** : En tant que visiteur, je veux poser mes questions à l'assistant en langage courant, afin d'être guidé dans l'application sans chercher.
+
+**Tâches**
+- [ ] Choisir un service d'IA avec une offre gratuite (limite par jour) et le comparer
+- [ ] Écrire le prompt complet : ce qu'est Mostyle, les pages, les prestations, les règles (prix en FCFA, simulation, données personnelles)
+- [ ] Brancher l'assistant actuel (19 sujets) : réponses de l'IA quand la question est inconnue, réponses locales si la limite est atteinte
+- [ ] Limite d'usage par personne et protection contre les abus
+
+**Critères d'acceptation**
+- Sans clé ou limite atteinte, l'assistant continue de répondre avec les sujets locaux.
+- Aucune donnée personnelle envoyée au service sans le dire.
+
 ### P2-08 · Recherche par proximité avec PostGIS
 - **Priorité** : haute
 - **Taille** : M
@@ -1668,7 +1687,7 @@ Tâche technique.
 ### P2-09 · Notifications WhatsApp et e-mail
 - **Priorité** : haute
 - **Taille** : L
-- **État** : à faire
+- **État** : en cours
 - **Étiquettes** : fonctionnalité, sécurité
 - **Dépend de** : P2-04
 

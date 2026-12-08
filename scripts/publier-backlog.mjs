@@ -177,15 +177,8 @@ if (OPTIONS.some((o) => !nomsActuels.includes(o.name))) {
 }
 const option = (nom) => statut.options.find((o) => o.name === nom).id
 
-// État de chaque issue dans le tableau : « À vérifier » = livré dans une pull request
-// qui attend la validation du porteur du projet (#2, #91, #93, puis feat/multi-services).
-const A_VERIFIER = new Set([
-  "P1-02",
-  "P1-02B.1",
-  "PAR-01", "PAR-01.1", "PAR-01.2", "PAR-01.3",
-  "P1-02C", "P1-02C.1", "P1-02C.2", "P1-02C.3", "P1-02C.4", "P1-02C.5",
-  "P1-02B", "P1-02B.2", "P1-02B.3", "P1-11.5", "P1-11.3", "P1-11.4",
-])
+// Colonne de chaque issue : elle suit le champ « État » de docs/backlog.md.
+const COLONNE = { "à faire": "À faire", "en cours": "En cours", "à vérifier": "À vérifier", "terminé": "Terminé" }
 const lireTableau = () =>
   new Map(
     JSON.parse(gh(["project", "item-list", String(projet.number), "--owner", PROPRIETAIRE, "--format", "json", "--limit", "500"]))
@@ -195,7 +188,7 @@ const lireTableau = () =>
 let dejaDansTableau = lireTableau()
 for (const i of issues) {
   const n = numeros[i.id]
-  const colonne = i.etat === "terminé" ? "Terminé" : A_VERIFIER.has(i.id) ? "À vérifier" : "À faire"
+  const colonne = COLONNE[i.etat] ?? "À faire"
   let element = dejaDansTableau.get(n)
   if (!element) {
     try {

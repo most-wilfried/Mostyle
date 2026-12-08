@@ -61,7 +61,7 @@ for (const i of issues) {
   if (i.parent && !ids.has(i.parent)) erreurs.push(`${i.id} a pour parent ${i.parent}, introuvable`)
   if (!["haute", "moyenne", "basse"].includes(i.priorite)) erreurs.push(`${i.id} : priorité « ${i.priorite} »`)
   if (!["S", "M", "L"].includes(i.taille)) erreurs.push(`${i.id} : taille « ${i.taille} »`)
-  if (!["à faire", "terminé"].includes(i.etat)) erreurs.push(`${i.id} : état « ${i.etat} »`)
+  if (!["à faire", "en cours", "à vérifier", "terminé"].includes(i.etat)) erreurs.push(`${i.id} : état « ${i.etat} »`)
   if (!i.jalon) erreurs.push(`${i.id} : sans jalon`)
 }
 const doublons = issues.map((i) => i.id).filter((id, k, t) => t.indexOf(id) !== k)
@@ -82,7 +82,7 @@ for (const i of issues) {
   if (i.etat !== "terminé") continue
   for (const d of i.dependances) {
     const dep = issues.find((x) => x.id === d)
-    if (dep && dep.etat !== "terminé") erreurs.push(`${i.id} est terminée mais dépend de ${d}, à faire`)
+    if (dep && dep.etat !== "terminé") erreurs.push(`${i.id} est terminée mais dépend de ${d}, ${dep.etat}`)
   }
 }
 

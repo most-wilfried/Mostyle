@@ -3,9 +3,11 @@ import Link from "next/link"
 import { CameraIcon, ShieldCheckIcon, SparklesIcon, TrashIcon } from "lucide-react"
 
 import { Portrait } from "@/components/illustrations/portrait"
+import { FONDS_SERVICES, ICONES_SERVICES } from "@/components/services/icone-service"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ESSAI_SERVICE, estService } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
@@ -17,7 +19,8 @@ const ICONES = [ShieldCheckIcon, SparklesIcon, TrashIcon]
 
 export default async function PageEssai() {
   const langue = await getLangue()
-  const p = (await getDictionnaire()).pages.essai
+  const t = await getDictionnaire()
+  const p = t.pages.essai
   return (
     <>
       <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro}>
@@ -25,6 +28,32 @@ export default async function PageEssai() {
           {p.bientot}
         </Badge>
       </EnTetePage>
+      <section aria-labelledby="titre-types" className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6">
+        <h2 id="titre-types" className="titre-section">
+          {p.typesTitre}
+        </h2>
+        <ul className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          {p.types.map(({ service, texte }) => {
+            if (!estService(service)) return null
+            const Icone = ICONES_SERVICES[service]
+            const demo = ESSAI_SERVICE[service] === "demonstration"
+            return (
+              <li key={service} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
+                <span className="flex items-start justify-between gap-2">
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${FONDS_SERVICES[service]}`}>
+                    <Icone aria-hidden="true" className="size-5" />
+                  </span>
+                  <Badge variant={demo ? "simulation" : "bientot"}>{demo ? p.demonstration : p.aVenir}</Badge>
+                </span>
+                <span>
+                  <span className="block font-bold">{t.services.noms[service]}</span>
+                  <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{texte}</span>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 md:grid-cols-2">
         <div>
           <h2 className="titre-section">{p.comment}</h2>

@@ -66,7 +66,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
       const photo = r.vues.find((v) => v.vue === "face") ?? r.vues.find((v) => v.vue === "main") ?? r.vues[0]
       if (!photo) return null
       const service: Service = estService(r.service) ? r.service : "coiffure"
-      return { image: photo.fichier, alt: r.titre, code: t.services.noms[service], title: r.titre, detail: r.prix !== null ? fcfa(r.prix, langue) : undefined }
+      return { image: photo.fichier, href: `#realisation-${r.id}`, alt: r.titre, code: t.services.noms[service], title: r.titre, detail: r.prix !== null ? fcfa(r.prix, langue) : undefined }
     })
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .slice(0, 4)
@@ -223,7 +223,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                   return x ? { vue: v, src: x.fichier, largeur: x.largeur, hauteur: x.hauteur } : { vue: v }
                 })
                 return (
-                  <li key={r.id} className="space-y-3">
+                  <li key={r.id} id={`realisation-${r.id}`} className="scroll-mt-28 space-y-3 rounded-2xl transition-shadow duration-500 target:ring-4 target:ring-ring/40 target:ring-offset-4 target:ring-offset-background">
                     <VisionneuseVues vues={vues} alt={r.titre} />
                     <div>
                       <p className="font-bold">{r.titre}</p>

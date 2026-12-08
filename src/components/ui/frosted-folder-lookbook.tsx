@@ -13,6 +13,8 @@ import * as React from "react"
 export type FolderSheet = {
   /** Photo en portrait, environ 3:4. */
   image: string
+  /** Lien vers la publication de ce tirage (actif quand le dossier est ouvert). */
+  href?: string
   alt?: string
   /** Petit libellé en capitales, par exemple « Coiffure ». */
   code?: string
@@ -225,6 +227,8 @@ const CSS =
   ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#e2ebef,#d3dfe5);box-shadow:0 0 0 1px rgba(10,40,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}" +
   ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(30,70,84,.11) 3.2% 3.5%)}" +
   ".ffl-sheet{position:absolute;left:0;top:0;z-index:2}" +
+  ".ffl-in{color:inherit;text-decoration:none;-webkit-user-drag:none}.ffl-open a.ffl-in[href]{cursor:pointer}" +
+  ".ffl-in:focus-visible{outline:3px solid var(--ffl-ink);outline-offset:3px}" +
   ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(10,40,50,.16),0 10px 24px -10px rgba(0,0,0,.45);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
   ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:color-mix(in srgb,var(--ffl-tint) 30%,var(--ffl-paper))}" +
   ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
@@ -512,7 +516,16 @@ export function FrostedFolderLookbook({
                 if (m.current.open) e.stopPropagation()
               }}
             >
-              <div className="ffl-in">
+              <a
+                className="ffl-in"
+                href={sh.href}
+                tabIndex={open && sh.href ? 0 : -1}
+                draggable={false}
+                onClick={(e) => {
+                  // Dossier fermé : le clic ouvre le dossier, il ne suit pas le lien.
+                  if (!m.current.open || !sh.href) e.preventDefault()
+                }}
+              >
                 <div className="ffl-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element -- position calculée image par image, pas de next/image ici */}
                   <img src={sh.image} alt={sh.alt || sh.title} width={502} height={759} loading="lazy" decoding="async" draggable={false} style={{ maxWidth: "none" }} />
@@ -522,7 +535,7 @@ export function FrostedFolderLookbook({
                   {sh.code ? <span className="ffl-code">{sh.code}</span> : <span />}
                   {sh.detail ? <span className="ffl-det">{sh.detail}</span> : null}
                 </div>
-              </div>
+              </a>
             </div>
           ))}
           <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>

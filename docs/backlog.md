@@ -698,6 +698,23 @@ Tâche technique (prompt `docs/prompts/02-verifier-postgresql.md`).
 **Critères d'acceptation**
 - Chaque profil mène à sa page.
 
+### P1-04.3 · Fiche en 5 vues
+- **Parent** : P1-04
+- **Priorité** : moyenne
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : page, contenu
+- **Dépend de** : P1-04.1
+
+**User story** : En tant que visiteur, je veux voir une coiffure de face, de profil, de dos et de dessus, afin de bien l'apprécier.
+
+**Tâches**
+- [ ] Visionneuse multi-vues (faite) ; vues manquantes annoncées « générées par l'IA »
+- [ ] Remplacer les illustrations par des visages réalistes générés par IA, 5 vues par coiffure (voir `docs/vues-et-ia.md`)
+
+**Critères d'acceptation**
+- Mêmes personnes fictives d'un angle à l'autre ; peaux et cheveux variés.
+
 ### P1-05 · Étape 5 : Parcours d'essai simulé
 - **Type** : étape
 - **Priorité** : haute
@@ -1142,6 +1159,25 @@ Tâche de conformité.
 
 **Critères d'acceptation**
 - Le formulaire de demande tient compte des disponibilités.
+
+### P1-11.5 · Catalogue de réalisations en plusieurs vues
+- **Parent** : P1-11
+- **Priorité** : haute
+- **Taille** : M
+- **État** : à faire
+- **Étiquettes** : page, fonctionnalité, contenu
+- **Dépend de** : P1-02B.2
+
+**User story** : En tant que professionnel, je veux publier mes réalisations sous plusieurs angles, afin que les clients jugent bien mon travail.
+
+**Tâches**
+- [ ] Photos par vue : 5 vues pour la coiffure (face, profils, dos, dessus), la main pour les ongles, le visage pour le maquillage
+- [ ] Photos réduites dans le navigateur, réencodées sans métadonnées, stockées hors du dossier public
+- [ ] Accord écrit de la personne photographiée, confirmé à l'envoi
+- [ ] « Présenter sur une cliente » : annonce de l'essai par IA (S-05, P2-05)
+
+**Critères d'acceptation**
+- Les réalisations apparaissent sur la page publique du professionnel (`/pro/[id]`).
 
 ### P1-12 · Étape 12 : Espace administrateur
 - **Type** : étape

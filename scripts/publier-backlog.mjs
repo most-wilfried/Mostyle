@@ -184,6 +184,7 @@ const A_VERIFIER = new Set([
   "P1-02B.1",
   "PAR-01", "PAR-01.1", "PAR-01.2", "PAR-01.3",
   "P1-02C", "P1-02C.1", "P1-02C.2", "P1-02C.3", "P1-02C.4", "P1-02C.5",
+  "P1-02B", "P1-02B.2", "P1-02B.3", "P1-11.5",
 ])
 const lireTableau = () =>
   new Map(

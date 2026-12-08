@@ -1,0 +1,33 @@
+# Base PostgreSQL + PostGIS pour le développement local de Mostyle.
+# Lancer avec : npm run db:start (lit les mots de passe dans .env.local).
+# N'affecte aucun autre conteneur (portainer, n8n…).
+name: mostyle
+
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    container_name: mostyle-db
+    restart: unless-stopped
+    environment:
+      # Compte administrateur du conteneur : sert seulement à l'initialisation.
+      POSTGRES_USER: mostyle_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Lancer npm run db:preparer}
+      POSTGRES_DB: postgres
+      # Utilisateur du projet, sans droits d'administrateur.
+      MOSTYLE_DB_USER: mostyle
+      MOSTYLE_DB_PASSWORD: ${MOSTYLE_DB_PASSWORD:?Lancer npm run db:preparer}
+    ports:
+      # Accessible seulement depuis cet ordinateur.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - donnees:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mostyle_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  donnees:
+    name: mostyle-db-donnees

@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Réglages locaux de Claude Code
 .claude/settings.local.json
+
+# Sauvegardes de la base locale
+/sauvegardes/

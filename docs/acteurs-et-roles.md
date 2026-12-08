@@ -33,7 +33,7 @@ Décisions prises avec le porteur du projet le 8 décembre 2026. Ce document ser
 Coiffeur, barbier, manucure, pédicure, prothésiste ongulaire (pose d'ongles, nail art), maquilleuse, spécialiste du microblading et des sourcils, des cils, esthéticienne (soins du visage, épilation), masseuse.
 
 - À l'inscription, il **coche toutes les prestations** qu'il propose : une même personne peut faire la manucure, la pédicure et la coiffure.
-- Il indique **s'il se déplace** : au salon seulement, à domicile seulement, ou les deux. Il donne sa ville et son quartier, pour être trouvé par les clients proches.
+- Il indique **s'il se déplace** : au salon seulement, à domicile seulement, ou les deux. Il donne sa ville (Douala, Yaoundé, ou une autre ville qu'il écrit) et son quartier. Plus tard, il placera l'adresse exacte de son salon, ou de son domicile s'il se déplace, sur une carte.
 
 - Crée sa vitrine : présentation, quartier, horaires, photos de ses réalisations.
 - Fixe ses tarifs par coiffure : main-d'œuvre, prix « Fixe » ou « Discutable », mèches et déplacement affichés à part.
@@ -99,7 +99,7 @@ Aujourd'hui, la recherche par proximité utilise des profils d'exemple et la dem
 
 | Acteur | Quand |
 | --- | --- |
-| Professionnel | **Obligatoire** avant que sa vitrine soit visible. |
+| Professionnel | **Obligatoire.** Il remplit d'abord ses informations de base, puis complète son compte (pièce d'identité, visage). Sans cela, son compte reste **inactif** et sa vitrine invisible. |
 | Client | **Obligatoire** avant une prestation à domicile (version 2). Facultative sinon, pour obtenir un badge « Identité vérifiée ». |
 
 À confirmer : faut-il exiger la vérification de **tous** les clients dès l'inscription ? C'est plus sûr, mais beaucoup de personnes abandonneraient avant d'avoir essayé le site.
@@ -152,3 +152,9 @@ Cette partie est mise en attente : le site l'affiche comme « bientôt disponibl
 - **Pas de couturier** dans Mostyle : on montre seulement ce qui va bien ou moins bien.
 - Le scan du corps suit les mêmes règles que les photos de visage : consentement, conservation courte, traitement séparé.
 - Interface envisagée : une **garde-robe** où les vêtements sont accrochés sur des cintres, le long d'une tringle. Quand on touche un vêtement, il avance au premier plan et les autres glissent sur les côtés. En faisant glisser, on passe d'un vêtement à l'autre. Le composant 21st.dev correspondant reste à ajouter dans `docs/composants-21st/`, après vérification de sa licence.
+
+## Sécurité des comptes
+
+- **Mot de passe** saisi deux fois. Les règles s'affichent après la première saisie : 8 à 128 caractères, une majuscule, une minuscule, un chiffre, un caractère spécial parmi `. , ; : ! ? @ # $ % & * - _ + = ( ) [ ] { } /`. Refusés : guillemets, apostrophe, accent grave, antislash, `<`, `>` et espaces. Les mêmes règles (`src/lib/mot-de-passe.ts`) seront vérifiées côté serveur.
+- Ce ne sont pas ces interdictions qui empêchent les injections SQL : la protection vient des requêtes paramétrées (Prisma) et du hachage des mots de passe (Better Auth). Le mot de passe n'est jamais stocké en clair.
+- **Adresse e-mail** : au début, adresses fictives pour les tests. Ensuite, code de confirmation par e-mail, contrôle des adresses par une API, mot de passe oublié, puis clés d'accès (passkeys).

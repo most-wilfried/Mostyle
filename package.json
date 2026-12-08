@@ -8,13 +8,20 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "logo": "node scripts/generer-logo.mjs"
+    "logo": "node scripts/generer-logo.mjs",
+    "db:preparer": "node scripts/preparer-base.mjs",
+    "db:start": "docker compose --env-file .env.local up -d --wait",
+    "db:stop": "docker compose --env-file .env.local stop",
+    "db:check": "node scripts/verifier-base.mjs",
+    "db:logs": "docker compose --env-file .env.local logs --tail 50 db",
+    "db:sauvegarder": "node scripts/sauvegarder-base.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.88.0",
     "next": "16.5.1",
+    "pg": "^8.23.1",
     "radix-ui": "^1.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -24,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

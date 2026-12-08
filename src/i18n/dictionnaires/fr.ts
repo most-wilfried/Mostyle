@@ -485,6 +485,7 @@ export const fr = {
     essaiBientot: "Bientôt, l'IA posera cette réalisation sur votre photo, et vous la verrez de face, de profil, de dos et de dessus.",
     nonVisible: "Ce professionnel n'est pas encore visible.",
     surMostyle: "Professionnels inscrits",
+    portfolio: { ouvrir: "Ouvrir le portfolio", fermer: "Fermer le portfolio", pied: "Portfolio" },
   },
   vues: {
     face: "Face",

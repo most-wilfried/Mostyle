@@ -7,7 +7,7 @@
  * les règles du site : ces comptes sont écrits directement en base, sans passer par le formulaire.
  */
 import { randomUUID } from "node:crypto"
-import { existsSync, readdirSync, rmSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
 import path from "node:path"
 
 import { hashPassword } from "better-auth/crypto"
@@ -20,12 +20,24 @@ const COMPTES = [
   { email: "client@gmail.com", prenom: "Junior", nom: "Démo", telephone: "+237677000001", genre: "homme", ville: "Douala", role: "utilisateur", connexion: true },
   { email: "professionnel@gmail.com", prenom: "Kévin", nom: "Démo", telephone: "+237677000002", genre: "homme", ville: "Douala", role: "utilisateur", connexion: true,
     pro: { nomSalon: "Kévin Barber (démo)", services: ["barbier", "coiffure"], deplacement: "les-deux", clientele: "hommes", quartier: "Akwa",
-      presentation: "Dégradés, contours, barbe et twists. Au salon à Akwa, ou chez vous à Douala." } },
+      presentation: "Dégradés, contours, barbe et twists. Au salon à Akwa, ou chez vous à Douala.",
+      realisations: [
+        ["Dégradé américain", "barbier", "degrade-americain", 2500],
+        ["Barbe taillée et contours", "barbier", "barbe-taillee", 1500],
+        ["Twists courts", "coiffure", "twists-homme", 5000],
+        ["Waves", "coiffure", "waves", 3000],
+      ] } },
   { email: "admin@gmail.com", prenom: "Admin", nom: "Mostyle", telephone: "+237677000003", genre: null, ville: "Douala", role: "administrateur", connexion: true },
   // Professionnelles fictives sans mot de passe (impossible de s'y connecter), pour les suggestions.
   { email: "awa.demo@exemple.invalid", prenom: "Awa", nom: "Démo", telephone: null, genre: "femme", ville: "Douala", role: "utilisateur", connexion: false,
     pro: { nomSalon: "Awa Tresses (démo)", services: ["coiffure"], deplacement: "domicile", clientele: "tous", quartier: "Bonapriso",
-      presentation: "Tresses, twists et nattes collées, pour elle comme pour lui." } },
+      presentation: "Tresses, twists et nattes collées, pour elle comme pour lui.",
+      realisations: [
+        ["Box braids moyennes", "coiffure", "box-braids", 12000],
+        ["Knotless braids", "coiffure", "knotless-braids", 15000],
+        ["Vanilles", "coiffure", "vanilles", 8000],
+        ["Tresses fulani", "coiffure", "tresses-fulani", 10000],
+      ] } },
   { email: "grace.demo@exemple.invalid", prenom: "Grâce", nom: "Démo", telephone: null, genre: "femme", ville: "Douala", role: "utilisateur", connexion: false,
     pro: { nomSalon: "Grâce Nails (démo)", services: ["manucure", "ongles", "pedicure"], deplacement: "salon", clientele: "femmes", quartier: "Bali",
       presentation: "Pose gel, capsules et nail art." } },
@@ -70,8 +82,26 @@ try {
       await client.query(
         `insert into professionnel (id, "userId", "nomSalon", services, deplacement, clientele, ville, quartier, presentation, statut, "majLe")
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'actif', now())`,
-        [randomUUID(), id, c.pro.nomSalon, c.pro.services, c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation],
+        [(c.proId = randomUUID()), id, c.pro.nomSalon, c.pro.services, c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation],
       )
+    // Réalisations d'exemple : photos Unsplash du catalogue (public/coiffures, créditées dans
+    // src/data/photos-coiffures.json), copiées dans stockage/ comme une vraie réalisation.
+    for (const [i, [titre, service, slug, prix]] of (c.pro?.realisations ?? []).entries()) {
+      const rid = randomUUID().replaceAll("-", "")
+      const source = path.join("public", "coiffures", `${slug}.jpg`)
+      if (!existsSync(source)) continue
+      mkdirSync(path.join("stockage", "realisations", rid), { recursive: true })
+      copyFileSync(source, path.join("stockage", "realisations", rid, "face.jpg"))
+      await client.query(
+        `insert into realisation (id, "professionnelId", titre, service, coiffure, description, prix, "creeLe", "majLe")
+         values ($1, $2, $3, $4, $5, 'Photo d''exemple (Unsplash), pour la démonstration.', $6, now() - ($7 || ' days')::interval, now())`,
+        [rid, c.proId, titre, service, slug, prix, String(i)],
+      )
+      await client.query(
+        `insert into realisation_vue (id, "realisationId", vue, fichier, largeur, hauteur) values ($1, $2, 'face', $3, 900, 1050)`,
+        [randomUUID(), rid, `/medias/realisations/${rid}/face.jpg`],
+      )
+    }
   }
 
   // Conversation d'exemple entre le client et le barbier, avec un rendez-vous proposé.
@@ -100,7 +130,7 @@ try {
   await client.query("commit")
   console.log("✓ Comptes de démonstration prêts (mot de passe : 12345678)")
   for (const c of COMPTES.filter((x) => x.connexion)) console.log(`  ${c.email.padEnd(26)} ${c.role === "administrateur" ? "administrateur" : c.pro ? "professionnel" : "client"}`)
-  console.log("  + 2 professionnelles fictives sans connexion, et une conversation d'exemple.")
+  console.log("  + 2 professionnelles fictives sans connexion, 8 réalisations d'exemple et une conversation.")
 } catch (e) {
   await client.query("rollback")
   throw e

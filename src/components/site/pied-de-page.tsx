@@ -16,11 +16,6 @@ export async function PiedDePage() {
             <Logo />
           </Link>
           <p className="mt-3 text-[0.9375rem] text-muted-foreground">{t.site.phrase}</p>
-          <div className="mt-5 flex gap-1.5" aria-hidden="true">
-            <span className="h-1.5 w-8 rounded-full bg-primary" />
-            <span className="h-1.5 w-5 rounded-full bg-rose" />
-            <span className="h-1.5 w-3 rounded-full bg-mint" />
-          </div>
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
           {piedDePage(t).map((colonne) => (

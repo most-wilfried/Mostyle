@@ -14,8 +14,7 @@ export async function CommentCaMarche() {
   return (
     <section id="comment-ca-marche" aria-labelledby="titre-etapes" className="bg-card py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="surtitre">{t.etapes.surtitre}</p>
-        <h2 id="titre-etapes" className="titre-section mt-2">
+        <h2 id="titre-etapes" className="titre-section">
           {t.etapes.titre}
         </h2>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">

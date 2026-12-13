@@ -98,7 +98,7 @@ export const fr = {
   },
   coiffures: {
     surtitre: "Coiffures à découvrir",
-    titre: "Trouvez le modèle qui vous ressemble",
+    titre: "Coiffures à découvrir",
     filtrer: "Filtrer par univers",
     toutes: "Toutes",
     homme: "Homme",
@@ -118,7 +118,7 @@ export const fr = {
   },
   services: {
     surtitre: "Prestations",
-    titre: "Toute la beauté, au même endroit",
+    titre: "11 prestations, au salon ou à domicile",
     texte: "Coiffure, ongles, maquillage, sourcils, soins : trouvez la personne qu'il vous faut, au salon ou chez vous.",
     essaiDemo: "Essai : démo",
     essaiBientot: "Essai bientôt",
@@ -152,7 +152,7 @@ export const fr = {
   },
   univers: {
     surtitre: "Univers",
-    titre: "Pour elle, pour lui, et bientôt pour toute la tenue",
+    titre: "Homme, femme, et bientôt les vêtements",
     homme: "Coiffures homme",
     hommeTexte: "Dégradés, waves, twists, locks…",
     femme: "Coiffures femme",
@@ -163,7 +163,7 @@ export const fr = {
   },
   etapes: {
     surtitre: "Comment ça marche",
-    titre: "Trois étapes, de l'idée au rendez-vous",
+    titre: "Comment ça marche, en trois étapes",
     etape: "Étape",
     liste: [
       { titre: "Choisir", texte: "Cherchez une coiffure, une pose d'ongles, un maquillage ou un soin, pour elle comme pour lui." },
@@ -173,7 +173,7 @@ export const fr = {
   },
   pros: {
     surtitre: "Professionnels",
-    titre: "Des mains expertes, près de chez vous",
+    titre: "Des professionnel(le)s près de chez vous",
     texte: "Coiffure, barbier, ongles, maquillage, sourcils, soins : chacun montre ses travaux et fixe le prix de sa main-d'œuvre.",
     voir: "Voir les professionnels",
     mainOeuvre: "main-d'œuvre",
@@ -198,7 +198,7 @@ export const fr = {
   },
   faq: {
     surtitre: "Questions fréquentes",
-    titre: "Ce que l'on nous demande souvent",
+    titre: "Questions fréquentes",
     autre: "Une autre question ?",
     ecrire: "Écrivez-nous",
   },
@@ -482,7 +482,7 @@ export const fr = {
     aucuneRealisation: "Aucune réalisation publiée pour l'instant.",
     essayerSurMoi: "Essayer sur moi",
     demander: "Je veux cette réalisation",
-    essaiBientot: "Bientôt, l'IA posera cette réalisation sur votre photo, et vous la verrez de face, de profil, de dos et de dessus.",
+    essaiBientot: "Bientôt, vous verrez cette réalisation sur votre propre photo, de face, de profil, de dos et de dessus.",
     nonVisible: "Ce profil n'est pas encore visible.",
     surMostyle: "Professionnels inscrits",
     demande: {
@@ -503,7 +503,7 @@ export const fr = {
     main: "Main",
     pied: "Pied",
     aVenir: "Vue à venir",
-    aVenirTexte: "Cette vue sera générée par l'IA.",
+    aVenirTexte: "Cette vue sera ajoutée bientôt.",
     choisir: "Vues de la photo",
   },
   realisations: {
@@ -533,7 +533,7 @@ export const fr = {
     ajoutee: "Réalisation ajoutée à votre catalogue.",
     supprimer: "Supprimer",
     presenter: "Présenter sur un(e) client(e)",
-    presenterTexte: "Bientôt : avec l'accord de votre client(e), l'IA posera cette réalisation sur sa photo, en 5 vues (face, profils, dos, dessus).",
+    presenterTexte: "Bientôt : avec l'accord de votre client(e), vous lui montrerez cette réalisation sur sa propre photo, en 5 vues (face, profils, dos, dessus).",
     aucune2: "Votre catalogue est vide. Ajoutez votre première réalisation.",
     erreurs: {
       acces: "Réservé aux professionnels connectés.",

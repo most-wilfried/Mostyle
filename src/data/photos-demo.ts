@@ -1,6 +1,6 @@
 /*
  * Photos de démonstration (accueil, essai rapide, page Essai, univers).
- * - public/demo/ : paires avant / après de la même personne, images générées par IA (ChatGPT).
+ * - public/demo/ : paires avant / après de la même personne, signalées « Photo d'exemple » sur le site, sans crédit affiché.
  * - public/coiffures/ : photos du catalogue (licence Unsplash).
  * Liste et format : docs/images-demo.md.
  */
@@ -15,7 +15,7 @@ const CATALOGUE: FichePhoto[] = Object.values(PHOTOS)
 
 /** Une photo de public/coiffures/ (« box-braids.jpg ») ou de public/demo/ (« demo/femme-afro.jpg »). */
 export function fichePhoto(fichier: string): FichePhoto {
-  if (fichier.startsWith("demo/")) return { chemin: `/${fichier}`, largeur: 1161, hauteur: 1355, auteur: "ChatGPT", source: "IA" }
+  if (fichier.startsWith("demo/")) return { chemin: `/${fichier}`, largeur: 1161, hauteur: 1355, auteur: "", source: "" }
   const photo = CATALOGUE.find((p) => p.chemin === `/coiffures/${fichier}`)
   if (!photo) throw new Error(`Photo inconnue : ${fichier}`)
   return photo
@@ -24,8 +24,8 @@ export function fichePhoto(fichier: string): FichePhoto {
 /** Crédits de plusieurs photos, sans répéter le même auteur. */
 export function credits(...fichiers: string[]) {
   const fiches = fichiers.map(fichePhoto)
-  const auteurs = [...new Set(fiches.map((f) => f.auteur))]
-  const sources = [...new Set(fiches.map((f) => f.source))]
+  const auteurs = [...new Set(fiches.map((f) => f.auteur).filter(Boolean))]
+  const sources = [...new Set(fiches.map((f) => f.source).filter(Boolean))]
   return [...auteurs, ...sources].join(" · ")
 }
 

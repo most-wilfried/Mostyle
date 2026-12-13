@@ -21,7 +21,7 @@ export default async function PageVetements() {
   const p = t.pages.vetements
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro}>
+      <EnTetePage titre={p.titre} intro={p.intro}>
         <Badge variant="bientot" className="mt-4">
           {t.univers.bientot}
         </Badge>

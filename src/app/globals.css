@@ -156,6 +156,14 @@
     letter-spacing: -0.015em;
     font-weight: 700;
   }
+  /* Titre des pages secondaires : 34 px sur mobile, 44 px au maximum. */
+  .titre-page {
+    text-wrap: balance;
+    font-size: clamp(2.125rem, 1.8rem + 1.2vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
   .titre-section {
     text-wrap: balance;
     font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);

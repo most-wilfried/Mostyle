@@ -5,6 +5,9 @@ export function generateStaticParams() {
   return [{ reste: ["introuvable"] }]
 }
 
+/* Cette page affiche toujours la 404 : rien à vérifier pour la navigation instantanée. */
+export const instant = false
+
 export default function AdresseInconnue() {
   notFound()
 }

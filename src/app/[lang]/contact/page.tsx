@@ -12,7 +12,7 @@ export default async function PageContact() {
   const p = (await getDictionnaire()).pages.contact
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
+      <EnTetePage titre={p.titre} intro={p.intro} />
       <div className="mx-auto w-full max-w-lg px-4 py-10 sm:px-6">
         <FormulaireContact />
       </div>

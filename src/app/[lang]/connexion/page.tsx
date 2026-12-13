@@ -13,7 +13,7 @@ export default async function PageConnexion() {
   const p = (await getDictionnaire()).pages.connexion
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
+      <EnTetePage titre={p.titre} intro={p.intro} />
       <div className="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
         <Suspense>
           <FormulaireConnexion />

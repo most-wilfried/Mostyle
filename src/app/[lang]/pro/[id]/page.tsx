@@ -81,7 +81,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
             </span>
             <div className="min-w-0">
             <p className="surtitre">{pro.services.map((s) => t.services.noms[s as Service] ?? s).join(" · ")}</p>
-            <h1 className="titre-hero mt-2">{nom}</h1>
+            <h1 className="titre-page mt-2">{nom}</h1>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <MapPinIcon aria-hidden="true" className="size-4" />

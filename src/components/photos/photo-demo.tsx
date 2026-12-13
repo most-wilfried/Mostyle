@@ -26,7 +26,7 @@ export function PhotoDemo({
   return (
     <span className={cn("relative block overflow-hidden bg-muted", className)}>
       <Image src={photo.chemin} alt={alt} fill sizes={sizes} priority={prioritaire} className="object-cover object-top" />
-      {credit && (
+      {credit && photo.auteur && (
         <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded-full bg-foreground/65 px-2 py-0.5 text-[0.8125rem] text-background">
           {photo.auteur} · {photo.source}
         </span>

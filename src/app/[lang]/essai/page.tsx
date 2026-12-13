@@ -4,7 +4,7 @@ import { CameraIcon, ScanFaceIcon, ShieldCheckIcon, TrashIcon } from "lucide-rea
 
 import { PhotoDemo } from "@/components/photos/photo-demo"
 import { HERO_DEMO } from "@/data/photos-demo"
-import { FONDS_SERVICES, ICONES_SERVICES } from "@/components/services/icone-service"
+import { ICONES_SERVICES } from "@/components/services/icone-service"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,7 +24,7 @@ export default async function PageEssai() {
   const p = t.pages.essai
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro}>
+      <EnTetePage titre={p.titre} intro={p.intro}>
         <Badge variant="bientot" className="mt-4">
           {p.bientot}
         </Badge>
@@ -39,15 +39,15 @@ export default async function PageEssai() {
             const Icone = ICONES_SERVICES[service]
             const demo = ESSAI_SERVICE[service] === "demonstration"
             return (
-              <li key={service} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
-                <span className="flex items-start justify-between gap-2">
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${FONDS_SERVICES[service]}`}>
-                    <Icone aria-hidden="true" className="size-5" />
-                  </span>
-                  <Badge variant={demo ? "simulation" : "bientot"}>{demo ? p.demonstration : p.aVenir}</Badge>
-                </span>
+              <li key={service} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+                <Badge variant={demo ? "simulation" : "bientot"} className="self-start">
+                  {demo ? p.demonstration : p.aVenir}
+                </Badge>
                 <span>
-                  <span className="block font-bold">{t.services.noms[service]}</span>
+                  <span className="flex items-center gap-2 font-bold">
+                    <Icone aria-hidden="true" className="size-4 shrink-0 text-accent-strong" />
+                    {t.services.noms[service]}
+                  </span>
                   <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{texte}</span>
                 </span>
               </li>

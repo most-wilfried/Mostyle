@@ -21,8 +21,7 @@ export async function Univers() {
   return (
     <section id="univers" aria-labelledby="titre-univers" className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="surtitre">{u.surtitre}</p>
-        <h2 id="titre-univers" className="titre-section mt-2 max-w-2xl">
+        <h2 id="titre-univers" className="titre-section max-w-2xl">
           {u.titre}
         </h2>
 

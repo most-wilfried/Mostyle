@@ -48,7 +48,7 @@ async function Contenu({ params }: Props) {
           <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-card text-3xl font-bold shadow-soft">{membre.prenom.slice(0, 1)}</span>
           <div className="min-w-0">
             <p className="surtitre">{t.membre.titre}</p>
-            <h1 className="titre-hero mt-1">
+            <h1 className="titre-page mt-1">
               {membre.prenom} {membre.nom.slice(0, 1)}.
             </h1>
             <p className="mt-1 flex flex-wrap gap-x-4 text-muted-foreground">

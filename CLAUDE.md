@@ -59,7 +59,9 @@ Palette retenue : **bleu pastel, rose et menthe**, la plus légère et la plus f
 - Ne réserve pas le bleu aux hommes ni le rose aux femmes : les couleurs se mélangent partout.
 - Police : Plus Jakarta Sans.
 - Titre principal : 34 px sur mobile, 56 px au maximum sur ordinateur. Texte courant : 16 px. Rien sous 13 px.
-- Arrondis : 20 px pour les boutons, champs et cartes.
+- Arrondis variés selon l'élément : 8 à 10 px pour les boutons et les champs, 12 à 16 px pour les cartes, pilule pour les étiquettes.
+- Un site qui ne « fait pas IA » : pas de taches de couleur floues, pas de dégradés décoratifs, pas d'icône étincelles, pas de pastille au-dessus de chaque titre, ombres légères, sur-titres sans majuscules forcées. Tout n'est pas une carte.
+- Pas de dessins ni de personnages illustrés : de vraies photos (sous licence, ou générées puis signalées comme exemples). Les paires avant / après montrent la même personne (`docs/images-demo.md`).
 - Déclare les couleurs une seule fois, en variables de thème. Aucune couleur en dur dans les pages.
 - Animations discrètes et courtes, désactivées si l'utilisateur a réduit les animations.
 

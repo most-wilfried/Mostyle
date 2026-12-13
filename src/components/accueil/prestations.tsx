@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { FONDS_SERVICES, ICONES_SERVICES } from "@/components/services/icone-service"
+import { ICONES_SERVICES } from "@/components/services/icone-service"
 import { Badge } from "@/components/ui/badge"
 import { ESSAI_SERVICE, SERVICES } from "@/data/services"
 import { lien } from "@/i18n/config"
@@ -14,8 +14,7 @@ export async function Prestations() {
   return (
     <section id="prestations" aria-labelledby="titre-prestations" className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="surtitre">{s.surtitre}</p>
-        <h2 id="titre-prestations" className="titre-section mt-2 max-w-2xl">
+        <h2 id="titre-prestations" className="titre-section max-w-2xl">
           {s.titre}
         </h2>
         <p className="mt-2 max-w-xl text-muted-foreground">{s.texte}</p>
@@ -28,13 +27,13 @@ export async function Prestations() {
                 <Link
                   href={lien(langue, `/professionnels?service=${service}`)}
                   aria-label={`${s.noms[service]} : ${s.voir}`}
-                  className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft sm:p-4 transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
+                  className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4 transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
                 >
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${FONDS_SERVICES[service]}`}>
-                    <Icone aria-hidden="true" className="size-5" />
-                  </span>
                   <span>
-                    <span className="block font-bold leading-snug">{s.noms[service]}</span>
+                    <span className="flex items-center gap-2 font-bold leading-snug">
+                      <Icone aria-hidden="true" className="size-4 shrink-0 text-accent-strong" />
+                      {s.noms[service]}
+                    </span>
                     <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{s.textes[service]}</span>
                   </span>
                   {essai && (

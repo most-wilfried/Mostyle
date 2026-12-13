@@ -28,18 +28,3 @@ export const ICONES_SERVICES: Record<Service, LucideIcon> = {
   epilation: FeatherIcon,
   massage: HandHeartIcon,
 }
-
-/** Fond doux de chaque pastille, en alternant les couleurs de la palette. */
-export const FONDS_SERVICES: Record<Service, string> = {
-  coiffure: "bg-sky",
-  barbier: "bg-rose-soft",
-  manucure: "bg-mint",
-  pedicure: "bg-sky",
-  ongles: "bg-rose-soft",
-  maquillage: "bg-mint",
-  microblading: "bg-sky",
-  cils: "bg-rose-soft",
-  "soins-visage": "bg-mint",
-  epilation: "bg-sky",
-  massage: "bg-rose-soft",
-}

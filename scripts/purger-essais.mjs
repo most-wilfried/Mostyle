@@ -10,7 +10,7 @@ import path from "node:path"
 import pg from "pg"
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local")
-const ID = /^[a-z0-9]+$/i
+const ID = /^[a-z0-9-]+$/i
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
 await client.connect()

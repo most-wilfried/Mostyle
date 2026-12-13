@@ -46,6 +46,8 @@ Comptes de démonstration (mot de passe `12345678`, **à supprimer avant l'ouver
 
 Les photos envoyées par les professionnels sont dans `stockage/realisations/`, ignoré par Git. Pensez à le sauvegarder avec la base.
 
+Les photos d'essai sont dans `stockage/essais/<compte>/`, en WebP sans métadonnées, visibles seulement par leur propriétaire. Sans accord de présentation, un essai est supprimé 30 jours après sa création (ou après le refus). Le site fait ce nettoyage quand la personne ouvre ses essais ; sur le serveur, lancez aussi `npm run essais:purger` une fois par jour. La table `consentement` garde la trace de chaque accord donné ou retiré.
+
 ## Première installation sur un autre ordinateur
 
 ```bash

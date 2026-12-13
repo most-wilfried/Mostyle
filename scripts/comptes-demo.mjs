@@ -62,7 +62,7 @@ try {
   if (existsSync(dossierEssais)) {
     const { rows } = await client.query(`select id from "user"`)
     const comptes = new Set(rows.map((r) => r.id))
-    for (const d of readdirSync(dossierEssais)) if (!comptes.has(d) && /^[a-z0-9]+$/i.test(d)) rmSync(path.join(dossierEssais, d), { recursive: true, force: true })
+    for (const d of readdirSync(dossierEssais)) if (!comptes.has(d) && /^[a-z0-9-]+$/i.test(d)) rmSync(path.join(dossierEssais, d), { recursive: true, force: true })
   }
   if (process.argv.includes("--supprimer")) {
     await client.query("commit")

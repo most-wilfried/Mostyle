@@ -20,7 +20,7 @@ import { utilisateurCourant } from "@/lib/session"
  */
 
 export type ErreurEssai = "acces" | "coiffure" | "photo" | "format" | "accord" | "credits" | "quota"
-export type ResultatEssai = { erreur?: ErreurEssai; id?: string; ok?: boolean }
+export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; ok?: boolean }
 
 const TAILLE_MAX = 8 * 1024 * 1024
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -76,7 +76,7 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     throw e
   }
   revalidatePath("/[lang]/espace-client/essais", "page")
-  return { ok: true, id }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp` }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

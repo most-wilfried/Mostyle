@@ -1,16 +1,19 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CameraIcon, ScanFaceIcon, ShieldCheckIcon, TrashIcon } from "lucide-react"
+import { Suspense } from "react"
+import { ScanFaceIcon, ShieldCheckIcon, TrashIcon } from "lucide-react"
 
-import { PhotoDemo } from "@/components/photos/photo-demo"
-import { HERO_DEMO } from "@/data/photos-demo"
+import { FormulaireEssai, type CoiffureChoix } from "@/components/essai/formulaire-essai"
 import { ICONES_SERVICES } from "@/components/services/icone-service"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { coiffuresEn } from "@/data/coiffures"
 import { ESSAI_SERVICE, estService } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { essaisDe } from "@/lib/essais"
+import { utilisateurCourant } from "@/lib/session"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).pages.essai.titreMeta }
@@ -18,18 +21,44 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const ICONES = [ShieldCheckIcon, ScanFaceIcon, TrashIcon]
 
-export default async function PageEssai() {
-  const langue = await getLangue()
+type Props = { searchParams: Promise<{ coiffure?: string }> }
+
+export default async function PageEssai({ searchParams }: Props) {
   const t = await getDictionnaire()
   const p = t.pages.essai
   return (
     <>
-      <EnTetePage titre={p.titre} intro={p.intro}>
-        <Badge variant="bientot" className="mt-4">
-          {p.bientot}
-        </Badge>
-      </EnTetePage>
-      <section aria-labelledby="titre-types" className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6">
+      <EnTetePage titre={p.titre} intro={p.intro} />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-10 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <section aria-label={t.essaiPhoto.formulaireTitre} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}>
+            <Essai searchParams={searchParams} />
+          </Suspense>
+        </section>
+        <div>
+          <h2 className="titre-section">{p.comment}</h2>
+          <ol className="mt-5 space-y-3">
+            {p.etapes.map((texte, i) => (
+              <li key={texte} className="flex gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+                <span className="pt-1">{texte}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-7 space-y-2.5 border-t border-border pt-6">
+            {p.engagements.map((texte, i) => {
+              const Icone = ICONES[i]
+              return (
+                <li key={texte} className="flex gap-3 text-[0.9375rem]">
+                  <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-mint-strong" />
+                  {texte}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+      <section aria-labelledby="titre-types" className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
         <h2 id="titre-types" className="titre-section">
           {p.typesTitre}
         </h2>
@@ -37,11 +66,11 @@ export default async function PageEssai() {
           {p.types.map(({ service, texte }) => {
             if (!estService(service)) return null
             const Icone = ICONES_SERVICES[service]
-            const demo = ESSAI_SERVICE[service] === "demonstration"
+            const dispo = ESSAI_SERVICE[service] === "demonstration"
             return (
               <li key={service} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-                <Badge variant={demo ? "simulation" : "bientot"} className="self-start">
-                  {demo ? p.demonstration : p.aVenir}
+                <Badge variant={dispo ? "simulation" : "bientot"} className="self-start">
+                  {dispo ? p.demonstration : p.aVenir}
                 </Badge>
                 <span>
                   <span className="flex items-center gap-2 font-bold">
@@ -55,45 +84,35 @@ export default async function PageEssai() {
           })}
         </ul>
       </section>
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 md:grid-cols-2">
-        <div>
-          <h2 className="titre-section">{p.comment}</h2>
-          <ol className="mt-5 space-y-3">
-            {p.etapes.map((texte, i) => (
-              <li key={texte} className="flex gap-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
-                <span className="pt-1">{texte}</span>
-              </li>
-            ))}
-          </ol>
-          <ul className="mt-7 space-y-2.5 rounded-2xl border border-border bg-card p-5">
-            {p.engagements.map((texte, i) => {
-              const Icone = ICONES[i]
-              return (
-                <li key={texte} className="flex gap-3 text-[0.9375rem]">
-                  <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-mint-strong" />
-                  {texte}
-                </li>
-              )
-            })}
-          </ul>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href={lien(langue, "/#essai")}>
-                <CameraIcon aria-hidden="true" />
-                {p.voirDemo}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={lien(langue, "/coiffures")}>{p.parcourir}</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
-          <PhotoDemo fichier={HERO_DEMO.avant} alt="" sizes="14rem" credit={false} className="aspect-[6/7] w-full rounded-xl" />
-          <PhotoDemo fichier={HERO_DEMO.apres} alt="" sizes="14rem" className="mt-8 aspect-[6/7] w-full rounded-xl" />
-        </div>
-      </div>
     </>
   )
+}
+
+/** Formulaire pour une personne connectée, sinon invitation à se connecter. */
+async function Essai({ searchParams }: Props) {
+  const [langue, t, u, { coiffure }] = await Promise.all([getLangue(), getDictionnaire(), utilisateurCourant(), searchParams])
+  const e = t.essaiPhoto
+  if (!u) {
+    const suite = encodeURIComponent(coiffure ? `/essai?coiffure=${coiffure}` : "/essai")
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-bold">{e.connexionTitre}</h2>
+        <p className="text-muted-foreground">{e.connexionTexte}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="lg">
+            <Link href={lien(langue, `/connexion?suite=${suite}`)}>{e.seConnecter}</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href={lien(langue, "/inscription")}>{e.creerCompte}</Link>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+  const { gratuitsRestants } = await essaisDe(u.id)
+  const coiffures: CoiffureChoix[] = coiffuresEn(langue)
+    .map((c) => ({ slug: c.slug, nom: c.nom, photo: c.photo ? { src: `/coiffures/${c.photo.fichier}`, largeur: c.photo.largeur, hauteur: c.photo.hauteur } : null }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, langue))
+  const initiale = coiffure && coiffures.some((c) => c.slug === coiffure) ? coiffure : null
+  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants} />
 }

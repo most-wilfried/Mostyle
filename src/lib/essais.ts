@@ -20,7 +20,7 @@ export const VERSION_ACCORDS = "2026-12-13"
 
 export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 
-const ID = /^[a-z0-9]+$/i
+const ID = /^[a-z0-9-]+$/i
 
 export function dateSuppression(depuis = new Date()) {
   return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)

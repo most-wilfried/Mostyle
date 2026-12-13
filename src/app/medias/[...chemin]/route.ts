@@ -38,7 +38,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ chemin: st
   try {
     const contenu = await readFile(fichier)
     return new Response(contenu, {
-      headers: { "Content-Type": chemin[0] === "essais" ? "image/webp" : "image/jpeg", "Cache-Control": prive ? "private, max-age=3600" : chemin[0] === "profils" ? "public, max-age=300" : "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+      headers: { "Content-Type": chemin[0] === "essais" ? "image/webp" : "image/jpeg", "Cache-Control": chemin[0] === "essais" ? "private, no-store" : prive ? "private, max-age=3600" : chemin[0] === "profils" ? "public, max-age=300" : "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
     })
   } catch {
     return new Response(null, { status: 404 })

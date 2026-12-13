@@ -29,7 +29,7 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["rendez-vous", "rendez vous", "rdv", "reserver", "reservation", "prendre", "demande", "booking", "book", "appointment", "reserve"],
     fr: {
       question: "Comment prendre rendez-vous ?",
-      reponse: "Ouvrez la page d'un professionnel, puis « Écrire et demander un rendez-vous », ou « Je veux cette réalisation » sous un de ses travaux. Dans la conversation, touchez « Proposer un rendez-vous » : prestation, date, heure, lieu. Le professionnel confirme ou refuse, et il est prévenu tout de suite.",
+      reponse: "Ouvrez la page d'un(e) professionnel(le), puis « Écrire et demander un rendez-vous », ou « Je veux cette réalisation » sous un de ses travaux. Dans la conversation, touchez « Proposer un rendez-vous » : prestation, date, heure, lieu. Le ou la professionnel(le) confirme ou refuse, et vous êtes prévenu(e) tout de suite.",
       lien: "/professionnels",
     },
     en: {
@@ -56,7 +56,7 @@ export const SUJETS: SujetAide[] = [
     id: "domicile",
     motsCles: ["domicile", "chez moi", "venir", "deplacer", "deplace", "a la maison", "home", "come to me", "travel"],
     fr: {
-      question: "Un professionnel peut-il venir chez moi ?",
+      question: "Est-ce qu'un(e) professionnel(le) peut venir chez moi ?",
       reponse: "Oui, si son profil indique « Se déplace à domicile ». Sur la page Professionnels, choisissez « À domicile » et utilisez votre position : vous verrez ceux qui se déplacent près de chez vous. Les frais de déplacement sont affichés à part.",
       lien: "/professionnels",
     },
@@ -70,7 +70,7 @@ export const SUJETS: SujetAide[] = [
     id: "proche",
     motsCles: ["proche", "pres de", "autour", "quartier", "position", "localisation", "near", "nearby", "location", "around"],
     fr: {
-      question: "Comment trouver un professionnel près de chez moi ?",
+      question: "Comment trouver un(e) professionnel(le) près de chez moi ?",
       reponse: "Sur la page Professionnels, touchez « Utiliser ma position » ou choisissez votre ville. La liste est triée du plus proche au plus loin. Votre position reste sur votre appareil : elle n'est ni envoyée ni enregistrée.",
       lien: "/professionnels",
     },
@@ -85,7 +85,7 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["prix", "tarif", "combien", "cout", "coute", "cher", "fcfa", "discutable", "meches", "price", "cost", "how much", "negotiable"],
     fr: {
       question: "Comment sont fixés les prix ?",
-      reponse: "Chaque professionnel fixe le prix de sa main-d'œuvre : « Prix fixe » ou « Discutable », avec ce qui le fait varier (longueur, taille des tresses…). Les mèches et le déplacement sont affichés à part. Vous pouvez proposer un prix dans la conversation.",
+      reponse: "Chaque professionnel(le) fixe le prix de sa main-d'œuvre : « Prix fixe » ou « Discutable », avec ce qui le fait varier (longueur, taille des tresses…). Les mèches et le déplacement sont affichés à part. Vous pouvez proposer un prix dans la conversation.",
       lien: "/professionnels",
     },
     en: {
@@ -99,7 +99,7 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["payer", "paiement", "mobile money", "orange money", "momo", "carte", "argent", "pay", "payment", "money"],
     fr: {
       question: "Comment se passe le paiement ?",
-      reponse: "Vous payez la prestation directement au professionnel, en espèces ou par Mobile Money : Mostyle ne prend pas de commission. Plus tard, seuls les essais par IA seront payants, après 2 essais gratuits.",
+      reponse: "Vous payez la prestation directement à votre professionnel(le), en espèces ou par Mobile Money : Mostyle ne prend pas de commission. Plus tard, seuls les essais par IA seront payants, après 2 essais gratuits.",
     },
     en: {
       question: "How does payment work?",
@@ -110,8 +110,8 @@ export const SUJETS: SujetAide[] = [
     id: "devenir-pro",
     motsCles: ["professionnel", "devenir", "coiffeur", "coiffeuse", "barbier", "inscrire mon salon", "salon", "proposer mes services", "become", "hairdresser", "barber", "my salon"],
     fr: {
-      question: "Je suis professionnel : comment m'inscrire ?",
-      reponse: "Inscrivez-vous en choisissant « Professionnel » : vos prestations, salon ou domicile, ville et quartier. Votre profil reste invisible des clients jusqu'à la vérification de votre identité. Complétez ensuite photo, tarifs, horaires et réalisations.",
+      question: "Je suis professionnel(le) : comment m'inscrire ?",
+      reponse: "Inscrivez-vous en choisissant « Professionnel(le) » : vos prestations, salon ou domicile, ville et quartier. Votre profil reste invisible des client(e)s jusqu'à la vérification de votre identité. Complétez ensuite photo, tarifs, horaires et réalisations.",
       lien: "/inscription?role=professionnel",
     },
     en: {
@@ -152,7 +152,7 @@ export const SUJETS: SujetAide[] = [
     id: "notifications",
     motsCles: ["notification", "notifications", "prevenu", "alerte", "whatsapp", "sms", "notified", "alert"],
     fr: {
-      question: "Comment être prévenu d'une demande ou d'un message ?",
+      question: "Comment être prévenu(e) d'une demande ou d'un message ?",
       reponse: "Dans votre espace ou dans « Mon compte », touchez « Activer » dans « Notifications sur cet appareil » : c'est gratuit. La cloche en haut de la page montre aussi les messages non lus. WhatsApp et e-mail viendront ensuite.",
       lien: "/compte",
     },
@@ -195,7 +195,7 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["message", "messages", "messagerie", "discuter", "conversation", "chat", "ecrire", "write", "talk"],
     fr: {
       question: "Comment fonctionne la messagerie ?",
-      reponse: "Chaque échange avec un professionnel a sa conversation, avec les rendez-vous et les rappels. Les messages sont conservés ; l'équipe peut les lire seulement en cas de signalement, de litige ou d'alerte de sécurité.",
+      reponse: "Chaque échange avec un(e) professionnel(le) a sa conversation, avec les rendez-vous et les rappels. Les messages sont conservés ; l'équipe peut les lire seulement en cas de signalement, de litige ou d'alerte de sécurité.",
       lien: "/messages",
     },
     en: {
@@ -209,7 +209,7 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["securite", "confiance", "verifie", "identite", "arnaque", "danger", "sur", "safe", "safety", "trust", "verified", "scam"],
     fr: {
       question: "Les professionnels sont-ils vérifiés ?",
-      reponse: "Un professionnel reste invisible tant que son profil n'est pas validé. La vérification d'identité (pièce et visage) arrive bientôt, et sera obligatoire pour les prestations à domicile. En cas de problème, écrivez à l'équipe.",
+      reponse: "Un(e) professionnel(le) reste invisible tant que son profil n'est pas validé. La vérification d'identité (pièce et visage) arrive bientôt, et sera obligatoire pour les prestations à domicile. En cas de problème, écrivez à l'équipe.",
       lien: "/contact",
     },
     en: {

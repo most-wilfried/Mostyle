@@ -4,7 +4,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { PhotoDemo } from "@/components/photos/photo-demo"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { HERO_DEMO, fichePhoto } from "@/data/photos-demo"
+import { HERO_DEMO, credits } from "@/data/photos-demo"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
@@ -15,8 +15,6 @@ export async function Hero() {
   const langue = await getLangue()
   const t = await getDictionnaire()
   const h = t.hero
-  const avant = fichePhoto(HERO_DEMO.avant)
-  const apres = fichePhoto(HERO_DEMO.apres)
   return (
     <section aria-labelledby="titre-accueil" className="border-b border-border bg-sky/40">
 
@@ -57,7 +55,7 @@ export async function Hero() {
             <p>
               <span className="font-semibold text-foreground">{h.carteNom}</span> · {h.carteDuree}
               <span className="block text-[0.8125rem]">
-                {avant.auteur} · {apres.auteur} · {apres.source}
+                {credits(HERO_DEMO.avant, HERO_DEMO.apres)}
               </span>
             </p>
             <Badge variant="simulation">{h.illustration}</Badge>

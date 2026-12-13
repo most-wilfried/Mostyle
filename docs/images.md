@@ -81,3 +81,7 @@ Les photos viennent de l'**API officielle de Pexels**. Script : `scripts/photos-
 - Images sous licence permettant un usage commercial, ou photos fournies par les professionnels avec l'accord écrit des personnes photographiées.
 - Aucune photo reprise de Google, Instagram ou Pinterest.
 - Pour chaque photo, noter ici : fichier, coiffure montrée, source, auteur, licence et accord.
+
+## Démonstration avant / après (public/demo/)
+
+10 images générées par IA (ChatGPT), fournies par l'équipe le 13 décembre 2026 : une femme (départ + afro, box braids, knotless, chignon) et un homme (départ + dégradé, waves, twists, barbe). Personnes fictives. Affichées comme photos d'exemple et simulations. Liste : `docs/images-demo.md`.

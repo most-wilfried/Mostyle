@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { coiffuresEn } from "@/data/coiffures"
-import { MODELES_DEMO, fichePhoto } from "@/data/photos-demo"
+import { MODELES_DEMO, credits } from "@/data/photos-demo"
 import { cn } from "@/lib/utils"
 
 import { AvantApres } from "./avant-apres"
@@ -117,7 +117,7 @@ export function EssaiRapide() {
             <span>
               {t.essai.note}
               <span className="mt-1 block text-[0.8125rem]">
-                {fichePhoto(modele.avant).auteur} · {fichePhoto(proposition.fichier).auteur} · {fichePhoto(proposition.fichier).source}
+                {credits(modele.avant, proposition.fichier)}
               </span>
             </span>
           </p>

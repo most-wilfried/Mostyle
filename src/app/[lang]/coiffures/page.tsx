@@ -14,7 +14,7 @@ export default async function PageCoiffures() {
   const p = (await getDictionnaire()).pages.coiffures
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
+      <EnTetePage titre={p.titre} intro={p.intro} />
       <Suspense fallback={<CatalogueStatique />}>
         <Catalogue />
       </Suspense>

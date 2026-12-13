@@ -13,7 +13,7 @@ export default async function PageInscription() {
   const p = (await getDictionnaire()).pages.inscription
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
+      <EnTetePage titre={p.titre} intro={p.intro} />
       <div className="mx-auto w-full max-w-lg px-4 py-10 sm:px-6">
         <Suspense fallback={<div className="h-[36rem] animate-pulse rounded-2xl bg-muted" aria-hidden="true" />}>
           <FormulaireInscription />

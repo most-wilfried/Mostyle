@@ -9,7 +9,7 @@ export async function PageLegale({ page }: { page: "confidentialite" | "conditio
   const contenu = l[page]
   return (
     <>
-      <EnTetePage surtitre={l.surtitre} titre={contenu.titre}>
+      <EnTetePage titre={contenu.titre}>
         <p className="mt-4 inline-flex rounded-full bg-rose-soft px-3 py-1.5 text-[0.875rem] font-semibold text-rose-strong">{l.aCompleter}</p>
       </EnTetePage>
       <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-10 sm:px-6">

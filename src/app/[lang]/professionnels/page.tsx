@@ -23,7 +23,7 @@ export default async function PageProfessionnels() {
   const p = t.pages.professionnels
   return (
     <>
-      <EnTetePage surtitre={p.surtitre} titre={p.titre} intro={p.intro} />
+      <EnTetePage titre={p.titre} intro={p.intro} />
       <Suspense>
         <ProsInscrits />
       </Suspense>

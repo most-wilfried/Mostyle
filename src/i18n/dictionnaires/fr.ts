@@ -482,7 +482,7 @@ export const fr = {
     aucuneRealisation: "Aucune réalisation publiée pour l'instant.",
     essayerSurMoi: "Essayer sur moi",
     demander: "Je veux cette réalisation",
-    essaiBientot: "Bientôt, l'IA posera cette réalisation sur votre photo, et vous la verrez de face, de profil, de dos et de dessus.",
+    essaiBientot: "Bientôt, vous verrez cette réalisation sur votre propre photo, de face, de profil, de dos et de dessus.",
     nonVisible: "Ce profil n'est pas encore visible.",
     surMostyle: "Professionnels inscrits",
     demande: {
@@ -503,7 +503,7 @@ export const fr = {
     main: "Main",
     pied: "Pied",
     aVenir: "Vue à venir",
-    aVenirTexte: "Cette vue sera générée par l'IA.",
+    aVenirTexte: "Cette vue sera ajoutée bientôt.",
     choisir: "Vues de la photo",
   },
   realisations: {
@@ -533,7 +533,7 @@ export const fr = {
     ajoutee: "Réalisation ajoutée à votre catalogue.",
     supprimer: "Supprimer",
     presenter: "Présenter sur un(e) client(e)",
-    presenterTexte: "Bientôt : avec l'accord de votre client(e), l'IA posera cette réalisation sur sa photo, en 5 vues (face, profils, dos, dessus).",
+    presenterTexte: "Bientôt : avec l'accord de votre client(e), vous lui montrerez cette réalisation sur sa propre photo, en 5 vues (face, profils, dos, dessus).",
     aucune2: "Votre catalogue est vide. Ajoutez votre première réalisation.",
     erreurs: {
       acces: "Réservé aux professionnels connectés.",

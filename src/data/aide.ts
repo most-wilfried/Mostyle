@@ -99,11 +99,11 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["payer", "paiement", "mobile money", "orange money", "momo", "carte", "argent", "pay", "payment", "money"],
     fr: {
       question: "Comment se passe le paiement ?",
-      reponse: "Vous payez la prestation directement à votre professionnel(le), en espèces ou par Mobile Money : Mostyle ne prend pas de commission. Plus tard, seuls les essais par IA seront payants, après 2 essais gratuits.",
+      reponse: "Vous payez la prestation directement à votre professionnel(le), en espèces ou par Mobile Money : Mostyle ne prend pas de commission. Plus tard, seuls les essais sur votre photo seront payants, après 2 essais gratuits.",
     },
     en: {
       question: "How does payment work?",
-      reponse: "You pay the service directly to the professional, in cash or by Mobile Money: Mostyle takes no commission. Later, only AI try-ons will be paid, after 2 free try-ons.",
+      reponse: "You pay the service directly to the professional, in cash or by Mobile Money: Mostyle takes no commission. Later, only try-ons on your photo will be paid, after 2 free try-ons.",
     },
   },
   {

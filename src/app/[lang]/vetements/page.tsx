@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { Vetement, type TypeVetement } from "@/components/illustrations/vetement"
+import { ShirtIcon } from "lucide-react"
+
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,11 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).pages.vetements.titreMeta }
 }
 
-const EXEMPLES: { type: TypeVetement; fond: string }[] = [
-  { type: "chemise", fond: "bg-sky" },
-  { type: "robe", fond: "bg-rose-soft" },
-  { type: "tshirt", fond: "bg-mint/60" },
-]
+const EXEMPLES = ["chemise", "robe", "tshirt"] as const
 
 export default async function PageVetements() {
   const langue = await getLangue()
@@ -33,11 +30,11 @@ export default async function PageVetements() {
         <h2 className="titre-section">{p.exemples}</h2>
         <ul className="mt-6 grid gap-5 sm:grid-cols-3">
           {EXEMPLES.map((e) => (
-            <li key={e.type} className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
-              <div className={`flex h-56 items-center justify-center p-6 ${e.fond}`}>
-                <Vetement type={e.type} className="h-full" />
+            <li key={e} className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="flex h-40 items-center justify-center bg-muted">
+                <ShirtIcon aria-hidden="true" className="size-10 text-muted-foreground" strokeWidth={1.5} />
               </div>
-              <p className="p-4 font-bold">{p.noms[e.type]}</p>
+              <p className="p-4 font-bold">{p.noms[e]}</p>
             </li>
           ))}
         </ul>

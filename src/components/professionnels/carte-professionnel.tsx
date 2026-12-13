@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 import { HouseIcon, MapPinIcon, NavigationIcon, StoreIcon } from "lucide-react"
 
-import { Portrait } from "@/components/illustrations/portrait"
 import { Badge } from "@/components/ui/badge"
 import type { ProfessionnelExemple } from "@/data/professionnels"
 import { recoitAuSalon, seDeplace } from "@/data/services"
@@ -19,12 +18,24 @@ type Props = {
   action?: ReactNode
 }
 
+/* Initiales du nom, à la place d'une photo de profil. */
+function initiales(nom: string) {
+  return nom
+    .split(/\s+/)
+    .filter((m) => /^\p{L}/u.test(m))
+    .slice(0, 2)
+    .map((m) => m[0].toUpperCase())
+    .join("")
+}
+
 export function CarteProfessionnel({ pro, langue, t, distance, action }: Props) {
   const [principal, ...autres] = pro.services
   return (
     <article id={pro.id} className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-soft">
       <div className="flex items-start gap-4">
-        <Portrait {...pro.avatar} className="size-16 shrink-0 rounded-2xl" />
+        <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-sky text-lg font-bold text-accent-strong">
+          {initiales(pro.nom)}
+        </span>
         <div className="min-w-0">
           <h3 className="truncate text-lg font-bold">{pro.nom}</h3>
           <p className="text-[0.9375rem] font-semibold text-accent-strong">{t.services.noms[principal]}</p>

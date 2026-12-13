@@ -1,9 +1,10 @@
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon, ShirtIcon } from "lucide-react"
 
-import { Portrait } from "@/components/illustrations/portrait"
-import { Vetement } from "@/components/illustrations/vetement"
+import { PhotoDemo } from "@/components/photos/photo-demo"
 import { Badge } from "@/components/ui/badge"
+import { coiffuresEn } from "@/data/coiffures"
+import { UNIVERS_DEMO } from "@/data/photos-demo"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
@@ -15,6 +16,8 @@ export async function Univers() {
   const langue = await getLangue()
   const t = await getDictionnaire()
   const u = t.univers
+  const catalogue = coiffuresEn(langue)
+  const nomDe = (slug: string) => catalogue.find((c) => c.slug === slug)?.nom ?? slug
   return (
     <section id="univers" aria-labelledby="titre-univers" className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -27,12 +30,12 @@ export async function Univers() {
           <li className="apparition">
             <Link
               href={lien(langue, "/coiffures?univers=homme")}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
+              className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
             >
-              <div className="grid h-52 grid-cols-3 gap-1.5 bg-rose-soft p-1.5">
-                <Portrait teinte="brune" coiffure="degrade" fond="sky" barbe className="h-full w-full rounded-xl" />
-                <Portrait teinte="ebene" coiffure="locks-homme" fond="rose" className="h-full w-full rounded-xl" />
-                <Portrait teinte="claire" cheveux="chatain" coiffure="quiff" fond="mint" className="h-full w-full rounded-xl" />
+              <div className="grid h-52 grid-cols-3 gap-px bg-border">
+                {UNIVERS_DEMO.homme.map((p) => (
+                  <PhotoDemo key={p.fichier} fichier={p.fichier} alt={nomDe(p.coiffure)} sizes="(min-width: 768px) 12rem, 33vw" credit={false} className="h-full w-full" />
+                ))}
               </div>
               <div className="flex flex-1 items-center justify-between gap-3 p-5">
                 <div>
@@ -48,12 +51,12 @@ export async function Univers() {
           <li className="apparition">
             <Link
               href={lien(langue, "/coiffures?univers=femme")}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
+              className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
             >
-              <div className="grid h-52 grid-cols-3 gap-1.5 bg-sky p-1.5">
-                <Portrait teinte="caramel" coiffure="box-braids" fond="rose-soft" className="h-full w-full rounded-xl" />
-                <Portrait teinte="claire" cheveux="blond" coiffure="longs-lisses" fond="primary" className="h-full w-full rounded-xl" />
-                <Portrait teinte="ebene" coiffure="vanilles" fond="mint" className="h-full w-full rounded-xl" />
+              <div className="grid h-52 grid-cols-3 gap-px bg-border">
+                {UNIVERS_DEMO.femme.map((p) => (
+                  <PhotoDemo key={p.fichier} fichier={p.fichier} alt={nomDe(p.coiffure)} sizes="(min-width: 768px) 12rem, 33vw" credit={false} className="h-full w-full" />
+                ))}
               </div>
               <div className="flex flex-1 items-center justify-between gap-3 p-5">
                 <div>
@@ -69,12 +72,10 @@ export async function Univers() {
           <li className="apparition">
             <Link
               href={lien(langue, "/vetements")}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
+              className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
             >
-              <div className="relative grid h-52 grid-cols-3 items-center gap-1.5 bg-mint/60 p-4">
-                <Vetement type="chemise" className="h-full w-full" />
-                <Vetement type="robe" className="h-full w-full" />
-                <Vetement type="tshirt" className="h-full w-full" />
+              <div className="relative flex h-52 items-center justify-center bg-muted">
+                <ShirtIcon aria-hidden="true" className="size-12 text-muted-foreground" strokeWidth={1.5} />
                 <Badge variant="bientot" className="absolute top-3 right-3">
                   {u.bientot}
                 </Badge>

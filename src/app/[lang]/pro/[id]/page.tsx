@@ -73,10 +73,10 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <div className="border-b border-border bg-gradient-to-br from-sky via-background to-rose-soft/60">
+      <div className="border-b border-border bg-sky/40">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex items-center gap-4">
-            <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky to-rose-soft text-3xl font-bold shadow-soft sm:size-24">
+            <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky text-accent-strong text-3xl font-bold shadow-soft sm:size-24">
               {pro.photo ? <Image src={pro.photo} alt="" fill unoptimized priority sizes="96px" className="object-cover" /> : nom.slice(0, 1)}
             </span>
             <div className="min-w-0">

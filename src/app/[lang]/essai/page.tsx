@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CameraIcon, ShieldCheckIcon, SparklesIcon, TrashIcon } from "lucide-react"
+import { CameraIcon, ScanFaceIcon, ShieldCheckIcon, TrashIcon } from "lucide-react"
 
-import { Portrait } from "@/components/illustrations/portrait"
+import { PhotoDemo } from "@/components/photos/photo-demo"
+import { HERO_DEMO } from "@/data/photos-demo"
 import { FONDS_SERVICES, ICONES_SERVICES } from "@/components/services/icone-service"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).pages.essai.titreMeta }
 }
 
-const ICONES = [ShieldCheckIcon, SparklesIcon, TrashIcon]
+const ICONES = [ShieldCheckIcon, ScanFaceIcon, TrashIcon]
 
 export default async function PageEssai() {
   const langue = await getLangue()
@@ -89,8 +90,8 @@ export default async function PageEssai() {
           </div>
         </div>
         <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
-          <Portrait teinte="miel" coiffure="naturel-attache" fond="sky" className="aspect-[6/7] w-full rounded-2xl shadow-soft" />
-          <Portrait teinte="miel" coiffure="vanilles" fond="rose-soft" className="mt-8 aspect-[6/7] w-full rounded-2xl shadow-lift" />
+          <PhotoDemo fichier={HERO_DEMO.avant} alt="" sizes="14rem" credit={false} className="aspect-[6/7] w-full rounded-xl" />
+          <PhotoDemo fichier={HERO_DEMO.apres} alt="" sizes="14rem" className="mt-8 aspect-[6/7] w-full rounded-xl" />
         </div>
       </div>
     </>

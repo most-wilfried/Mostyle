@@ -43,7 +43,7 @@ async function Contenu({ params }: Props) {
   const depuis = new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", month: "long", year: "numeric" }).format(membre.createdAt)
   return (
     <>
-      <div className="border-b border-border bg-gradient-to-br from-sky via-background to-rose-soft/60">
+      <div className="border-b border-border bg-sky/40">
         <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-10 sm:px-6">
           <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-card text-3xl font-bold shadow-soft">{membre.prenom.slice(0, 1)}</span>
           <div className="min-w-0">

@@ -36,7 +36,7 @@ export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; 
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center gap-3">
           {!pro.photo && (
-            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky to-rose-soft text-lg font-bold">
+            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sky text-accent-strong text-lg font-bold">
               {pro.nom.slice(0, 1)}
             </span>
           )}

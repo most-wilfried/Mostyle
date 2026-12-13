@@ -96,7 +96,7 @@ function PhotoProfil({ photo, nom }: { photo: string | null; nom: string }) {
   return (
     <Section id="photo" titre={p.photo} aide={p.photoAide}>
       <div className="flex items-center gap-4">
-        <span className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky to-rose-soft text-3xl font-bold">
+        <span className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky text-accent-strong text-3xl font-bold">
           {photo ? <Image src={photo} alt="" fill unoptimized sizes="96px" className="object-cover" /> : nom.slice(0, 1)}
           {enCours && (
             <span className="absolute inset-0 flex items-center justify-center bg-card/70">

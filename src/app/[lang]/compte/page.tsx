@@ -53,7 +53,7 @@ async function Contenu() {
   return (
     <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-5 px-4 py-8 sm:px-6">
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky to-rose-soft text-xl font-bold">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-sky text-accent-strong text-xl font-bold">
           {u.prenom.slice(0, 1)}
           {u.nom.slice(0, 1)}
         </span>

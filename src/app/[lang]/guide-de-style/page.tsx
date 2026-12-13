@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { Portrait, type Cheveux, type Coiffure, type Teinte } from "@/components/illustrations/portrait"
 import { BoutonsExemple } from "@/components/guide/boutons-exemple"
 import { CodeExemple } from "@/components/guide/code-exemple"
 import { Badge } from "@/components/ui/badge"
@@ -13,14 +12,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const COIFFURES: Coiffure[] = [
-  "ras", "degrade", "waves", "afro-court", "twists-homme", "locks-homme", "tresses-plaquees",
-  "box-braids", "afro-volume", "chignon", "vanilles", "tissage-lisse", "coupe-courte", "nattes-collees", "naturel-attache",
-  "raie-cote", "undercut", "quiff", "coupe-texturee", "mi-longs-ondules", "carre", "longs-lisses", "boucles", "queue-de-cheval",
-  "tresse-classique", "pixie", "frange",
-]
-const TEINTES: Teinte[] = ["ebene", "brune", "caramel", "miel", "doree", "claire"]
-const CHEVEUX: Cheveux[] = ["noir", "brun", "chatain", "blond", "roux", "acajou"]
 
 export default function GuideDeStyle() {
   return (
@@ -78,17 +69,6 @@ export default function GuideDeStyle() {
         <CodeExemple />
       </section>
 
-      <section className="space-y-4">
-        <h2 className="titre-section">Illustrations</h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {COIFFURES.map((c, i) => (
-            <figure key={c} className="overflow-hidden rounded-lg border border-border bg-card">
-              <Portrait teinte={TEINTES[i % 6]} cheveux={i >= 15 ? CHEVEUX[i % 6] : "noir"} coiffure={c} fond={(["sky", "rose-soft", "mint", "primary"] as const)[i % 4]} barbe={c === "degrade"} className="aspect-[6/7] w-full" />
-              <figcaption className="px-3 py-2 text-[0.8125rem]">{c}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
     </div>
   )
 }

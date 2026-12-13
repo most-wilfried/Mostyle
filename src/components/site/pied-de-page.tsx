@@ -31,7 +31,7 @@ export async function PiedDePage() {
                   <li key={l.href}>
                     <Link
                       href={lien(langue, l.href)}
-                      className="inline-block py-2.5 text-[0.9375rem] leading-snug text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-block py-3 text-[0.9375rem] leading-snug text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {l.label}
                     </Link>

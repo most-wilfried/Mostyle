@@ -211,7 +211,7 @@ function AssistantChemin({ chemin }: { chemin: string }) {
               <SendIcon aria-hidden="true" className="size-4" />
             </button>
           </form>
-          <p className="px-4 pb-3 text-[0.75rem] text-muted-foreground">{a.note}</p>
+          <p className="px-4 pb-3 text-[0.8125rem] text-muted-foreground">{a.note}</p>
         </section>
       )}
 

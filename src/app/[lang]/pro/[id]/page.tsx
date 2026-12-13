@@ -159,7 +159,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                         {fcfa(tr.prixMin, langue)}
                         {tr.prixMax ? ` – ${fcfa(tr.prixMax, langue)}` : ""}
                       </p>
-                      <span className={cn("inline-block rounded-full px-2 py-0.5 text-[0.75rem] font-semibold", tr.type === "fixe" ? "bg-sky" : "bg-rose-soft")}>
+                      <span className={cn("inline-block rounded-full px-2 py-0.5 text-[0.8125rem] font-semibold", tr.type === "fixe" ? "bg-sky" : "bg-rose-soft")}>
                         {tr.type === "fixe" ? t.pros.prixFixe : t.pros.discutable}
                       </span>
                     </div>

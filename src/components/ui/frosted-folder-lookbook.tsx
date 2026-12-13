@@ -244,11 +244,11 @@ const CSS =
   ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:" + "NOISE_URL" + ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
   ".ffl-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(226,252,255,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%)}" +
   ".ffl-face{position:absolute;inset:0}" +
-  ".ffl-head{position:absolute;left:13.5%;right:8%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.24em;line-height:1.3;color:rgba(223,243,246,.86)}" +
+  ".ffl-head{position:absolute;left:13.5%;right:8%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.12em;line-height:1.3;color:rgba(223,243,246,.86)}" +
   ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:600;letter-spacing:.16em;color:#f1fbfc;overflow-wrap:anywhere}" +
   ".ffl-head p{margin:0}" +
   ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
-  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.24em;line-height:1;color:rgba(223,243,246,.8)}" +
+  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.12em;line-height:1;color:rgba(223,243,246,.8)}" +
   ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(246,252,252,.92),rgba(196,232,236,.62) 30%,rgba(238,249,250,.74) 34%,rgba(160,216,223,.5) 63%,rgba(230,247,249,.6) 67%,rgba(120,196,206,.36));box-shadow:inset 1px 0 0 rgba(250,254,254,.8),-10px 0 26px -12px rgba(190,236,241,.4)}" +
   ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}" +
@@ -455,8 +455,8 @@ export function FrostedFolderLookbook({
     "--ffl-pink": paperInk,
     "--ffl-pmuted": paperMuted,
     "--ffl-ink": ink,
-    "--ffl-t": (L ? Math.max(13, Math.min(20, fw * 0.034)) : 13).toFixed(2) + "px",
-    "--ffl-s": (L ? Math.max(9, Math.min(11, fw * 0.018)) : 9).toFixed(2) + "px",
+    "--ffl-t": (L ? Math.max(17, Math.min(23, fw * 0.042)) : 17).toFixed(2) + "px",
+    "--ffl-s": (L ? Math.max(13, Math.min(14, fw * 0.022)) : 13).toFixed(2) + "px",
     "--ffl-c": (L ? Math.max(13, Math.min(15, pw * 0.06)) : 13).toFixed(2) + "px",
     "--ffl-m": (L ? Math.max(6, Math.round(pw * 0.05)) : 8) + "px",
     "--ffl-lx": "50%",

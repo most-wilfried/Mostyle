@@ -100,7 +100,7 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
                     href={p.lien}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="absolute inset-x-0 bottom-0 truncate bg-foreground/65 px-1.5 py-0.5 text-[0.75rem] text-background hover:underline"
+                    className="absolute inset-x-0 bottom-0 truncate bg-foreground/65 px-1.5 py-1 text-[0.8125rem] text-background hover:underline"
                   >
                     {p.auteur}
                   </a>

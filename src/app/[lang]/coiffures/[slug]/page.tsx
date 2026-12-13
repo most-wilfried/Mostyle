@@ -115,13 +115,13 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
             <Badge variant="exemple">{f.ficheExemple}</Badge>
           </div>
           <div className="mt-3 flex items-start justify-between gap-3">
-            <h1 className="titre-hero">{coiffure.nom}</h1>
+            <h1 className="titre-page">{coiffure.nom}</h1>
             <BoutonJaime slug={coiffure.slug} nom={coiffure.nom} className="mt-1 shrink-0" />
           </div>
           <p className="mt-3 text-lg text-muted-foreground">{coiffure.resume}</p>
 
-          <dl className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-sky p-4">
+          <dl className="mt-6 grid grid-cols-2 border-y border-border">
+            <div className="py-4 pr-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <ClockIcon aria-hidden="true" className="size-4" />
                 {f.duree}
@@ -130,13 +130,13 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
                 {f.environ} {formaterDuree(coiffure.duree)}
               </dd>
             </div>
-            <div className="rounded-2xl bg-rose-soft p-4">
+            <div className="border-l border-border py-4 pl-4">
               <dt className="text-sm text-muted-foreground">{f.prix}</dt>
               <dd className="mt-1 text-lg font-bold">
                 {fourchetteFcfa(coiffure.prixMin, coiffure.prixMax, langue)}
               </dd>
             </div>
-            <div className="col-span-2 rounded-2xl bg-mint/60 p-4">
+            <div className="col-span-2 border-t border-border py-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <DropletsIcon aria-hidden="true" className="size-4" />
                 {f.entretien}

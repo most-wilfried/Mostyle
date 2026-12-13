@@ -1,46 +1,59 @@
 /*
- * Photos de démonstration (accueil, essai rapide, univers).
- * Pour l'instant, ce sont des photos du catalogue (licence Unsplash).
- * Elles seront remplacées par des paires avant / après de la même personne : voir docs/images-demo.md.
+ * Photos de démonstration (accueil, essai rapide, page Essai, univers).
+ * - public/demo/ : paires avant / après de la même personne, images générées par IA (ChatGPT).
+ * - public/coiffures/ : photos du catalogue (licence Unsplash).
+ * Liste et format : docs/images-demo.md.
  */
 
-import type { PhotoCoiffure } from "./coiffures"
 import PHOTOS from "./photos-coiffures.json"
 
-const TOUTES: PhotoCoiffure[] = Object.values(PHOTOS).flatMap((p) => [p, ...("autres" in p ? p.autres : [])])
+export type FichePhoto = { chemin: string; largeur: number; hauteur: number; auteur: string; source: string }
 
-/** Fiche (taille, auteur, source) d'une photo de public/coiffures/. */
-export function fichePhoto(fichier: string): PhotoCoiffure {
-  const photo = TOUTES.find((p) => p.fichier === fichier)
+const CATALOGUE: FichePhoto[] = Object.values(PHOTOS)
+  .flatMap((p) => [p, ...("autres" in p ? p.autres : [])])
+  .map((p) => ({ chemin: `/coiffures/${p.fichier}`, largeur: p.largeur, hauteur: p.hauteur, auteur: p.auteur, source: p.source }))
+
+/** Une photo de public/coiffures/ (« box-braids.jpg ») ou de public/demo/ (« demo/femme-afro.jpg »). */
+export function fichePhoto(fichier: string): FichePhoto {
+  if (fichier.startsWith("demo/")) return { chemin: `/${fichier}`, largeur: 1161, hauteur: 1355, auteur: "ChatGPT", source: "IA" }
+  const photo = CATALOGUE.find((p) => p.chemin === `/coiffures/${fichier}`)
   if (!photo) throw new Error(`Photo inconnue : ${fichier}`)
   return photo
 }
 
+/** Crédits de plusieurs photos, sans répéter le même auteur. */
+export function credits(...fichiers: string[]) {
+  const fiches = fichiers.map(fichePhoto)
+  const auteurs = [...new Set(fiches.map((f) => f.auteur))]
+  const sources = [...new Set(fiches.map((f) => f.source))]
+  return [...auteurs, ...sources].join(" · ")
+}
+
 /** Avant / après de l'accueil. */
-export const HERO_DEMO = { avant: "boucles-naturelles-2.jpg", apres: "afro-volume-2.jpg", coiffure: "afro-volume" }
+export const HERO_DEMO = { avant: "demo/femme-avant.jpg", apres: "demo/femme-afro.jpg", coiffure: "afro-volume" }
 
 /** Essai rapide : une personne de départ, puis quatre coiffures du catalogue. */
 export const MODELES_DEMO = [
   {
     id: "femme",
-    avant: "boucles-naturelles-2.jpg",
-    depart: "boucles-naturelles",
+    avant: "demo/femme-avant.jpg",
+    depart: "chignon-bas",
     propositions: [
-      { coiffure: "afro-volume", fichier: "afro-volume-2.jpg" },
-      { coiffure: "box-braids", fichier: "box-braids.jpg" },
-      { coiffure: "knotless-braids", fichier: "knotless-braids-3.jpg" },
-      { coiffure: "chignon-haut", fichier: "chignon-haut-3.jpg" },
+      { coiffure: "afro-volume", fichier: "demo/femme-afro.jpg" },
+      { coiffure: "box-braids", fichier: "demo/femme-box-braids.jpg" },
+      { coiffure: "knotless-braids", fichier: "demo/femme-knotless.jpg" },
+      { coiffure: "chignon-haut", fichier: "demo/femme-chignon.jpg" },
     ],
   },
   {
     id: "homme",
-    avant: "boucles-courtes-homme.jpg",
+    avant: "demo/homme-avant.jpg",
     depart: "boucles-courtes-homme",
     propositions: [
-      { coiffure: "degrade-americain", fichier: "degrade-americain.jpg" },
-      { coiffure: "waves", fichier: "waves.jpg" },
-      { coiffure: "twists-homme", fichier: "twists-homme.jpg" },
-      { coiffure: "barbe-taillee", fichier: "barbe-taillee.jpg" },
+      { coiffure: "degrade-americain", fichier: "demo/homme-degrade.jpg" },
+      { coiffure: "waves", fichier: "demo/homme-waves.jpg" },
+      { coiffure: "twists-homme", fichier: "demo/homme-twists.jpg" },
+      { coiffure: "barbe-taillee", fichier: "demo/homme-barbe.jpg" },
     ],
   },
 ] as const

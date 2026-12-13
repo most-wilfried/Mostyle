@@ -1,6 +1,6 @@
 # Images de démonstration à fournir
 
-Les dessins ont été retirés du site. En attendant les images définitives, l'accueil, l'essai rapide et la page Essai utilisent des photos du catalogue (licence Unsplash). Ces paires montrent des personnes différentes avant et après : elles sont **temporaires**.
+Les 10 images sont en place depuis le 13 décembre 2026. Elles ont été générées par IA (ChatGPT) et fournies par l'équipe. Elles sont affichées comme « Photo d'exemple · Simulation », avec le crédit « ChatGPT · IA ». Les originaux PNG sont gardés hors du dépôt. Pour remplacer une image, garder le même nom de fichier et le même format.
 
 Chaque paire doit montrer **la même personne** : même visage, même pose, même lumière, même fond, mêmes vêtements. Seule la coiffure change.
 

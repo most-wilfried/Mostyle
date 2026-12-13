@@ -132,7 +132,7 @@ export function CatalogueRealisations({ services, coiffures, realisations }: { s
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi */}
                     {p && <img src={p.apercu} alt="" className="absolute inset-0 h-full w-full animate-in object-cover duration-300 fade-in-0" />}
-                    <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => choisir(vue, e.target.files?.[0])} />
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => choisir(vue, e.target.files?.[0])} />
                     {!p && <CameraIcon aria-hidden="true" className="size-6 text-muted-foreground" />}
                     <span className={cn("relative rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold", p && "bg-card/90 shadow-soft")}>
                       {t.vues[vue]}

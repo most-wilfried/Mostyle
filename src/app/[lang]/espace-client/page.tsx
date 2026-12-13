@@ -45,6 +45,12 @@ async function Contenu() {
         <Bloc titre={e.messages} action={<LienFleche href={lien(langue, "/messages")}>{e.voirMessages}</LienFleche>}>
           <ListeConversations convs={convs.slice(0, 4)} langue={langue} t={t} moiId={u.id} />
         </Bloc>
+        <Bloc titre={t.essaiPhoto.mesEssais} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/essai/mes-essais")}>{t.essaiPhoto.mesEssais}</LienFleche>}>
+          <p className="-mt-2 text-[0.9375rem] text-muted-foreground">{t.essaiPhoto.mesEssaisIntro}</p>
+          <p className="mt-3">
+            <LienFleche href={lien(langue, "/essai")}>{t.essaiPhoto.faireEssai}</LienFleche>
+          </p>
+        </Bloc>
         <Bloc titre={e.suggestions} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/professionnels")}>{e.trouverPro}</LienFleche>}>
           <p className="-mt-2 mb-4 text-[0.9375rem] text-muted-foreground">{e.suggestionsTexte[genre]}</p>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

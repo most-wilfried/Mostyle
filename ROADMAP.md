@@ -65,8 +65,10 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Boutons « Essayer » et « Trouver un professionnel »
 
 ### 5. Parcours d'essai, simulé
-- [ ] Consentement, prise de photo ou import
-- [ ] Attente, puis résultat avant/après avec la mention « simulation »
+- [x] Consentement (18 ans ou plus, usage de la photo), prise de photo ou import, photo convertie en WebP sans métadonnées
+- [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
+- [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
+- [x] Page « Mes essais » : changer d'avis, supprimer ; 2 essais gratuits, puis crédits (à venir)
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
 ### 6. Vitrine des professionnels
@@ -84,7 +86,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Vérification de l'adresse et mot de passe oublié, avec un service d'e-mail
 
 ### 9. Espace client
-- [ ] Essais enregistrés, favoris, demandes, profil
+- [ ] Essais enregistrés (fait : « Mes essais »), favoris, demandes, profil
 
 ### 10. Chat et négociation, simulés
 - [ ] Liste des discussions et conversation
@@ -117,7 +119,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Recherche par proximité dans la base (PostGIS)
 - [ ] Demandes, puis chat en direct
 - [ ] Notifications : WhatsApp Business depuis le numéro de Mostyle, e-mail en secours
-- [ ] Essai par IA, avec quota et plafond de dépense
+- [ ] Essai par IA, avec quota et plafond de dépense (fondations faites : tables, consentements, quotas, suppression automatique)
 - [ ] Acompte par paiement mobile
 
 ## Phase 3 : ouvrir au public

@@ -3,7 +3,6 @@
  * sur le site et seront retirés avant l'ouverture au public.
  */
 
-import type { Coiffure, Fond, Teinte } from "@/components/illustrations/portrait"
 import type { Deplacement, Service } from "@/data/services"
 import type { Clientele } from "@/lib/validation"
 import type { Langue } from "@/i18n/config"
@@ -28,7 +27,6 @@ export type ProfessionnelExemple = {
   prix: "fixe" | "discutable"
   /** Textes en anglais. */
   en: { specialite: string; prestation: string }
-  avatar: { teinte: Teinte; coiffure: Coiffure; fond: Fond; barbe?: boolean }
 }
 
 export const PROFESSIONNELS: ProfessionnelExemple[] = [
@@ -47,7 +45,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 10000,
     prix: "discutable",
     en: { specialite: "Braids, twists and cornrows", prestation: "Box braids, medium size" },
-    avatar: { teinte: "caramel", coiffure: "box-braids", fond: "rose-soft" },
   },
   {
     id: "kevin-barber",
@@ -64,7 +61,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 2000,
     prix: "fixe",
     en: { specialite: "Fades, line-ups and beard", prestation: "Skin fade" },
-    avatar: { teinte: "brune", coiffure: "degrade", fond: "sky", barbe: true },
   },
   {
     id: "nails-by-grace",
@@ -81,7 +77,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 7000,
     prix: "fixe",
     en: { specialite: "Gel, tips and nail art", prestation: "Gel manicure, hands" },
-    avatar: { teinte: "miel", coiffure: "chignon", fond: "mint" },
   },
   {
     id: "maison-nadege",
@@ -98,7 +93,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 3000,
     prix: "discutable",
     en: { specialite: "Natural hair and treatments", prestation: "Natural afro, styling" },
-    avatar: { teinte: "ebene", coiffure: "afro-volume", fond: "primary" },
   },
   {
     id: "salon-ndolo",
@@ -115,7 +109,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 4000,
     prix: "discutable",
     en: { specialite: "Waves, twists and locs", prestation: "Short twists" },
-    avatar: { teinte: "ebene", coiffure: "twists-homme", fond: "rose" },
   },
   {
     id: "eclat-esthetique",
@@ -132,7 +125,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 8000,
     prix: "fixe",
     en: { specialite: "Facials and eyebrows", prestation: "Facial, 45 min" },
-    avatar: { teinte: "brune", coiffure: "naturel-attache", fond: "sky" },
   },
   {
     id: "pieds-de-reine",
@@ -149,7 +141,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 6000,
     prix: "discutable",
     en: { specialite: "Pedicure, foot care and polish, at your home", prestation: "Full pedicure" },
-    avatar: { teinte: "brune", coiffure: "tresse-classique", fond: "mint" },
   },
   {
     id: "sourcils-and-co",
@@ -166,7 +157,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 35000,
     prix: "fixe",
     en: { specialite: "Microblading, lash lift and lash extensions", prestation: "Microblading, first session" },
-    avatar: { teinte: "caramel", coiffure: "carre", fond: "rose-soft" },
   },
   {
     id: "glow-by-mireille",
@@ -183,7 +173,6 @@ export const PROFESSIONNELS: ProfessionnelExemple[] = [
     mainOeuvre: 15000,
     prix: "discutable",
     en: { specialite: "Bridal, evening and photo-shoot make-up", prestation: "Evening make-up" },
-    avatar: { teinte: "ebene", coiffure: "longs-lisses", fond: "primary" },
   },
 ]
 

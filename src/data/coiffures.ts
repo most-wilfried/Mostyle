@@ -3,7 +3,6 @@
  * affichés comme « indicatifs » et signalés comme exemples.
  */
 
-import type { Cheveux, Coiffure, Fond, Teinte } from "@/components/illustrations/portrait"
 import type { Langue } from "@/i18n/config"
 
 import PHOTOS from "./photos-coiffures.json"
@@ -29,9 +28,8 @@ export type CoiffureExemple = {
   motsCles: string[]
   /** Textes en anglais (le français est dans nom, resume et entretien). */
   en: { nom: string; resume: string; entretien: string }
-  illustration: { teinte: Teinte; coiffure: Coiffure; fond: Fond; cheveux?: Cheveux; barbe?: boolean }
   /**
-   * Photo sous licence, quand elle existe (sinon l'illustration est affichée).
+   * Photo sous licence, quand elle existe (sinon un cadre « photo à venir » est affiché).
    * Fichier dans public/coiffures/. Source, auteur et licence aussi notés dans docs/images.md.
    */
   photo?: PhotoCoiffure & { autres?: PhotoCoiffure[] }
@@ -52,7 +50,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Retouche des contours toutes les deux semaines.",
     motsCles: ["fade", "taper", "degrade", "dégradé", "court", "barbier", "fade", "taper", "skin fade"],
     en: { nom: "Skin fade", resume: "Very short sides that blend into a longer top, with sharp edges.", entretien: "Edge-up every two weeks." },
-    illustration: { teinte: "brune", coiffure: "degrade", fond: "sky", barbe: true },
   },
   {
     slug: "waves",
@@ -66,7 +63,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Brossage quotidien et durag la nuit.",
     motsCles: ["waves", "vagues", "360", "brosse", "waves", "360"],
     en: { nom: "Waves", resume: "Short hair brushed into regular waves all over the head.", entretien: "Daily brushing and a durag at night." },
-    illustration: { teinte: "caramel", coiffure: "waves", fond: "mint" },
   },
   {
     slug: "twists-homme",
@@ -80,7 +76,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Hydratation deux fois par semaine, à refaire après trois semaines.",
     motsCles: ["twists", "vanilles", "torsades", "sponge", "twists", "sponge twists"],
     en: { nom: "Short twists", resume: "Small twists on top, shorter sides.", entretien: "Moisturise twice a week, redo after three weeks." },
-    illustration: { teinte: "ebene", coiffure: "twists-homme", fond: "rose-soft" },
   },
   {
     slug: "locks-homme",
@@ -94,7 +89,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Resserrage des racines toutes les quatre à six semaines.",
     motsCles: ["locks", "dreads", "dreadlocks", "locs", "locs", "dreads", "dreadlocks"],
     en: { nom: "Locs", resume: "Knotted strands that form over time, starter or maintenance.", entretien: "Root retwist every four to six weeks." },
-    illustration: { teinte: "brune", coiffure: "locks-homme", fond: "primary" },
   },
   {
     slug: "tresses-plaquees-homme",
@@ -108,7 +102,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Foulard la nuit, tient environ deux semaines.",
     motsCles: ["cornrows", "nattes", "tresses", "plaquées", "collées", "cornrows", "braids"],
     en: { nom: "Cornrows", resume: "Braids close to the scalp, from front to back.", entretien: "Scarf at night, lasts about two weeks." },
-    illustration: { teinte: "miel", coiffure: "tresses-plaquees", fond: "mint" },
   },
   {
     slug: "afro-court",
@@ -122,7 +115,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Taille toutes les trois à quatre semaines.",
     motsCles: ["afro", "naturel", "court", "coupe", "afro", "natural", "short", "haircut"],
     en: { nom: "Short afro", resume: "Natural volume trimmed evenly, with clean edges.", entretien: "Trim every three to four weeks." },
-    illustration: { teinte: "ebene", coiffure: "afro-court", fond: "rose" },
   },
   {
     slug: "box-braids",
@@ -136,7 +128,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient six à huit semaines. Mèches non comprises.",
     motsCles: ["box braids", "tresses", "nattes", "mèches", "braids", "box braids", "braids", "extensions"],
     en: { nom: "Box braids", resume: "Individual braids with extensions, medium size.", entretien: "Lasts six to eight weeks. Extensions not included." },
-    illustration: { teinte: "caramel", coiffure: "box-braids", fond: "rose-soft" },
   },
   {
     slug: "vanilles",
@@ -150,7 +141,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient quatre à six semaines, hydratation des racines.",
     motsCles: ["vanilles", "twists", "torsades", "senegalese", "twists", "senegalese", "two-strand"],
     en: { nom: "Senegalese twists", resume: "Two-strand twisted extensions, soft and light.", entretien: "Lasts four to six weeks, moisturise the roots." },
-    illustration: { teinte: "ebene", coiffure: "vanilles", fond: "mint" },
   },
   {
     slug: "afro-volume",
@@ -164,7 +154,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Hydratation régulière, coiffage à l'eau et au beurre de karité.",
     motsCles: ["afro", "naturel", "volume", "crépus", "afro", "natural", "volume", "kinky"],
     en: { nom: "Natural afro", resume: "Natural hair detangled and shaped for big volume.", entretien: "Regular moisturising, styling with water and shea butter." },
-    illustration: { teinte: "brune", coiffure: "afro-volume", fond: "sky" },
   },
   {
     slug: "chignon-haut",
@@ -178,7 +167,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Idéal pour un événement, se défait le soir même.",
     motsCles: ["chignon", "bun", "attaché", "mariage", "cérémonie", "bun", "updo", "wedding", "ceremony"],
     en: { nom: "High bun", resume: "Hair pulled up and gathered into a bun on top of the head.", entretien: "Ideal for an event, taken down the same evening." },
-    illustration: { teinte: "miel", coiffure: "chignon", fond: "primary" },
   },
   {
     slug: "tissage-lisse",
@@ -192,7 +180,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient quatre à six semaines. Mèches non comprises.",
     motsCles: ["tissage", "lisse", "weave", "mèches", "weave", "straight", "sew-in", "extensions"],
     en: { nom: "Straight weave", resume: "Straight extensions sewn onto braided base, side part.", entretien: "Lasts four to six weeks. Extensions not included." },
-    illustration: { teinte: "caramel", coiffure: "tissage-lisse", fond: "sky" },
   },
   {
     slug: "nattes-collees",
@@ -206,7 +193,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient deux à trois semaines, foulard la nuit.",
     motsCles: ["nattes", "collées", "cornrows", "tresses", "feed-in", "cornrows", "feed-in", "braids"],
     en: { nom: "Feed-in braids", resume: "Cornrows finished with two long braids.", entretien: "Lasts two to three weeks, scarf at night." },
-    illustration: { teinte: "brune", coiffure: "nattes-collees", fond: "rose" },
   },
   {
     slug: "coupe-courte-femme",
@@ -220,7 +206,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Taille toutes les quatre semaines.",
     motsCles: ["court", "coupe", "twa", "naturel", "short", "haircut", "twa", "natural"],
     en: { nom: "Short cut", resume: "Short natural hair, shaped to frame the face.", entretien: "Trim every four weeks." },
-    illustration: { teinte: "ebene", coiffure: "coupe-courte", fond: "mint" },
   },
   {
     slug: "coupe-classique-raie",
@@ -234,7 +219,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Coupe toutes les trois à quatre semaines, un peu de cire le matin.",
     motsCles: ["classique", "raie", "side part", "gentleman"],
     en: { nom: "Classic side part", resume: "Short sides, longer top combed to the side, with a sharp part.", entretien: "Cut every three to four weeks, a little wax in the morning." },
-    illustration: { teinte: "claire", coiffure: "raie-cote", fond: "sky", cheveux: "chatain" },
   },
   {
     slug: "undercut",
@@ -248,7 +232,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Retouche des côtés toutes les deux à trois semaines.",
     motsCles: ["undercut", "coiffé en arrière", "slick back"],
     en: { nom: "Undercut", resume: "Very short sides and back, long top swept back.", entretien: "Touch up the sides every two to three weeks." },
-    illustration: { teinte: "doree", coiffure: "undercut", fond: "mint", cheveux: "brun" },
   },
   {
     slug: "quiff",
@@ -262,7 +245,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Séchage brosse et produit coiffant chaque matin.",
     motsCles: ["quiff", "pompadour", "volume", "banane"],
     en: { nom: "Quiff", resume: "Faded sides, lifted volume at the front.", entretien: "Blow-dry and styling product every morning." },
-    illustration: { teinte: "claire", coiffure: "quiff", fond: "rose-soft", cheveux: "acajou" },
   },
   {
     slug: "coupe-texturee",
@@ -276,7 +258,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Coupe toutes les trois semaines, peu d'entretien.",
     motsCles: ["crop", "french crop", "texturée", "frange"],
     en: { nom: "Textured crop", resume: "Short layered cut with an uneven fringe.", entretien: "Cut every three weeks, low maintenance." },
-    illustration: { teinte: "doree", coiffure: "coupe-texturee", fond: "primary", cheveux: "noir" },
   },
   {
     slug: "mi-longs-ondules-homme",
@@ -290,7 +271,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Soin hydratant, coupe des pointes toutes les six semaines.",
     motsCles: ["mi-longs", "ondulés", "surfeur", "flow"],
     en: { nom: "Medium-length wavy hair", resume: "Chin-length hair, natural waves, middle part.", entretien: "Moisturising care, trim the ends every six weeks." },
-    illustration: { teinte: "miel", coiffure: "mi-longs-ondules", fond: "sky", cheveux: "chatain" },
   },
   {
     slug: "barbe-taillee",
@@ -304,7 +284,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Taille de la barbe chaque semaine.",
     motsCles: ["barbe", "taille de barbe", "contours", "beard"],
     en: { nom: "Short cut and trimmed beard", resume: "Short classic cut with a shaped, trimmed beard.", entretien: "Beard trim every week." },
-    illustration: { teinte: "doree", coiffure: "raie-cote", fond: "rose", cheveux: "brun", barbe: true },
   },
   {
     slug: "coupe-tondeuse",
@@ -318,7 +297,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Repasser la tondeuse toutes les deux semaines.",
     motsCles: ["tondeuse", "buzz cut", "ras", "court"],
     en: { nom: "Buzz cut", resume: "Hair clipped very short and even.", entretien: "Clip again every two weeks." },
-    illustration: { teinte: "claire", coiffure: "ras", fond: "mint", cheveux: "chatain" },
   },
   {
     slug: "chignon-homme",
@@ -332,7 +310,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Cheveux longs à entretenir, pointes coupées tous les deux mois.",
     motsCles: ["man bun", "chignon", "cheveux longs"],
     en: { nom: "Man bun", resume: "Long hair gathered into a bun on top of the head.", entretien: "Long hair to care for, ends trimmed every two months." },
-    illustration: { teinte: "miel", coiffure: "chignon", fond: "primary", cheveux: "brun" },
   },
   {
     slug: "degrade-motif",
@@ -346,7 +323,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Motif à redessiner toutes les deux semaines.",
     motsCles: ["motif", "design", "dessin", "hair tattoo", "fade"],
     en: { nom: "Fade with design", resume: "Sharp fade with a pattern clipped on the side.", entretien: "Redraw the design every two weeks." },
-    illustration: { teinte: "ebene", coiffure: "degrade", fond: "rose-soft" },
   },
   {
     slug: "coupe-brosse",
@@ -360,7 +336,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Coupe toutes les trois semaines, gel ou cire.",
     motsCles: ["brosse", "flat top", "courte"],
     en: { nom: "Brush cut", resume: "Short hair standing up on top, short sides.", entretien: "Cut every three weeks, gel or wax." },
-    illustration: { teinte: "brune", coiffure: "coupe-texturee", fond: "sky", cheveux: "noir" },
   },
   {
     slug: "boucles-courtes-homme",
@@ -374,7 +349,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Crème pour boucles, coupe toutes les quatre semaines.",
     motsCles: ["boucles", "curly", "frisé", "court"],
     en: { nom: "Short curls", resume: "Natural curls kept short and even.", entretien: "Curl cream, cut every four weeks." },
-    illustration: { teinte: "doree", coiffure: "afro-court", fond: "mint", cheveux: "chatain" },
   },
   {
     slug: "carre",
@@ -388,7 +362,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Coupe des pointes toutes les six semaines.",
     motsCles: ["carré", "bob", "coupe courte"],
     en: { nom: "Bob", resume: "Straight cut at chin level, side part.", entretien: "Trim the ends every six weeks." },
-    illustration: { teinte: "claire", coiffure: "carre", fond: "sky", cheveux: "chatain" },
   },
   {
     slug: "longs-lisses",
@@ -402,7 +375,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Soin nourrissant, coupe des pointes tous les deux mois.",
     motsCles: ["longs", "lisses", "straight", "brushing"],
     en: { nom: "Long straight hair", resume: "Sleek, shiny lengths with a middle part.", entretien: "Nourishing care, trim the ends every two months." },
-    illustration: { teinte: "claire", coiffure: "longs-lisses", fond: "rose-soft", cheveux: "blond" },
   },
   {
     slug: "boucles-naturelles",
@@ -416,7 +388,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Méthode sans sulfate, crème coiffante, diffuseur.",
     motsCles: ["boucles", "curly", "frisés", "volume"],
     en: { nom: "Natural curls", resume: "Defined, voluminous curls, cut to keep their shape.", entretien: "Sulfate-free routine, styling cream, diffuser." },
-    illustration: { teinte: "doree", coiffure: "boucles", fond: "mint", cheveux: "roux" },
   },
   {
     slug: "queue-de-cheval",
@@ -430,7 +401,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Se défait le soir, élastique sans métal.",
     motsCles: ["queue de cheval", "ponytail", "attaché"],
     en: { nom: "High ponytail", resume: "Hair pulled into a sleek high ponytail.", entretien: "Taken down in the evening, metal-free hair tie." },
-    illustration: { teinte: "claire", coiffure: "queue-de-cheval", fond: "primary", cheveux: "acajou" },
   },
   {
     slug: "tresse-classique",
@@ -444,7 +414,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient un à deux jours.",
     motsCles: ["tresse", "natte", "braid", "épaule"],
     en: { nom: "Classic braid", resume: "A three-strand braid resting on the shoulder.", entretien: "Lasts one to two days." },
-    illustration: { teinte: "brune", coiffure: "tresse-classique", fond: "rose", cheveux: "noir" },
   },
   {
     slug: "pixie",
@@ -458,7 +427,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Coupe toutes les quatre à cinq semaines.",
     motsCles: ["pixie", "courte", "garçonne"],
     en: { nom: "Pixie cut", resume: "Very short cut with a long side-swept fringe.", entretien: "Cut every four to five weeks." },
-    illustration: { teinte: "doree", coiffure: "pixie", fond: "sky", cheveux: "brun" },
   },
   {
     slug: "frange",
@@ -472,7 +440,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Recouper la frange toutes les trois semaines.",
     motsCles: ["frange", "bangs", "longs"],
     en: { nom: "Long hair with bangs", resume: "Straight lengths and a thick fringe above the eyebrows.", entretien: "Trim the fringe every three weeks." },
-    illustration: { teinte: "miel", coiffure: "frange", fond: "rose-soft", cheveux: "chatain" },
   },
   {
     slug: "knotless-braids",
@@ -486,7 +453,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient six à huit semaines. Mèches non comprises.",
     motsCles: ["knotless", "tresses", "sans noeud", "braids"],
     en: { nom: "Knotless braids", resume: "Braids without a knot at the root, lighter and less tight.", entretien: "Lasts six to eight weeks. Extensions not included." },
-    illustration: { teinte: "ebene", coiffure: "box-braids", fond: "primary", cheveux: "acajou" },
   },
   {
     slug: "tresses-fulani",
@@ -500,7 +466,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient quatre à six semaines. Mèches non comprises.",
     motsCles: ["fulani", "tresses", "nattes", "perles"],
     en: { nom: "Fulani braids", resume: "Cornrows going back with long braids on the sides.", entretien: "Lasts four to six weeks. Extensions not included." },
-    illustration: { teinte: "caramel", coiffure: "nattes-collees", fond: "mint", cheveux: "noir" },
   },
   {
     slug: "locks-femme",
@@ -514,7 +479,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Resserrage des racines toutes les quatre à six semaines.",
     motsCles: ["locks", "locs", "dreads"],
     en: { nom: "Locs", resume: "Long locs, starter or maintenance, worn loose or tied.", entretien: "Root retwist every four to six weeks." },
-    illustration: { teinte: "brune", coiffure: "locks-homme", fond: "rose-soft", cheveux: "brun" },
   },
   {
     slug: "ondulations",
@@ -528,7 +492,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Spray texturisant, coupe toutes les six semaines.",
     motsCles: ["ondulations", "waves", "beach waves", "mi-longs"],
     en: { nom: "Medium-length waves", resume: "Wavy medium-length hair, light and natural.", entretien: "Texturising spray, cut every six weeks." },
-    illustration: { teinte: "doree", coiffure: "mi-longs-ondules", fond: "primary", cheveux: "blond" },
   },
   {
     slug: "brushing",
@@ -542,7 +505,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient jusqu'au prochain lavage.",
     motsCles: ["brushing", "lissage", "blow out", "silk press"],
     en: { nom: "Blow-out", resume: "Hair straightened with a dryer and brush, glossy finish.", entretien: "Lasts until the next wash." },
-    illustration: { teinte: "brune", coiffure: "longs-lisses", fond: "mint", cheveux: "noir" },
   },
   {
     slug: "chignon-bas",
@@ -556,7 +518,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Idéal pour un mariage ou un entretien.",
     motsCles: ["chignon bas", "mariage", "élégant", "low bun"],
     en: { nom: "Low bun", resume: "An elegant bun resting at the nape.", entretien: "Ideal for a wedding or a job interview." },
-    illustration: { teinte: "claire", coiffure: "chignon", fond: "rose", cheveux: "chatain" },
   },
   {
     slug: "queue-cheveux-crepus",
@@ -570,7 +531,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Gel et foulard pour garder les bords nets.",
     motsCles: ["queue de cheval", "puff", "naturel", "ponytail"],
     en: { nom: "Ponytail on kinky hair", resume: "Natural hair smoothed back into a ponytail.", entretien: "Gel and a scarf to keep edges neat." },
-    illustration: { teinte: "ebene", coiffure: "queue-de-cheval", fond: "sky", cheveux: "noir" },
   },
   {
     slug: "twist-out",
@@ -584,7 +544,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Refaire les vanilles le soir pour garder la définition.",
     motsCles: ["twist out", "boucles", "naturel", "définition"],
     en: { nom: "Twist-out", resume: "Unravelled twists for defined curls and volume.", entretien: "Retwist at night to keep the definition." },
-    illustration: { teinte: "caramel", coiffure: "afro-volume", fond: "rose-soft", cheveux: "brun" },
   },
   {
     slug: "couronne-tresses",
@@ -598,7 +557,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient deux à trois jours, idéal pour une cérémonie.",
     motsCles: ["couronne", "tresses", "cérémonie", "crown braid"],
     en: { nom: "Crown braid", resume: "Braids pinned up around the head like a crown.", entretien: "Lasts two to three days, ideal for a ceremony." },
-    illustration: { teinte: "miel", coiffure: "chignon", fond: "mint", cheveux: "roux" },
   },
   {
     slug: "bantu-knots",
@@ -612,7 +570,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient une à deux semaines ; une fois défaits, ils donnent de belles boucles.",
     motsCles: ["bantu knots", "chignons", "nœuds", "zulu knots"],
     en: { nom: "Bantu knots", resume: "Small coiled knots all over the head, with sharp parts.", entretien: "Lasts one to two weeks; once undone, they leave defined curls." },
-    illustration: { teinte: "caramel", coiffure: "naturel-attache", fond: "mint" },
   },
   {
     slug: "tresses-perles",
@@ -626,7 +583,6 @@ const LISTE: CoiffureExemple[] = [
     entretien: "Tient quatre à six semaines. Perles et mèches non comprises.",
     motsCles: ["perles", "cauris", "tresses", "beads", "bob braids"],
     en: { nom: "Short braids with beads", resume: "Medium-short braids decorated with beads and cowrie shells.", entretien: "Lasts four to six weeks. Beads and extensions not included." },
-    illustration: { teinte: "brune", coiffure: "box-braids", fond: "rose-soft", cheveux: "blond" },
   },
 ]
 

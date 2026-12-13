@@ -27,6 +27,8 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 - [x] Ouverture avec le logo
 - [ ] Galerie 3D sur grand écran : reportée, cartes à la place (licence non vérifiée et poids, voir `docs/licences.md`)
 - [x] Mode clair et mode sombre, choix de la langue (français, anglais)
+- [x] Style qui ne « fait pas IA » : vraies photos, avant / après avec la même personne, plus de dessins ni de dégradés, titres sobres
+- [x] Écriture inclusive : client(e), professionnel(le), coiffeur(euse)
 - [ ] Validation de la page d'accueil
 
 ### 2 ter. Toutes les prestations de beauté
@@ -54,12 +56,13 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Photos et liens cliquables dans la messagerie (photos visibles des seuls participants)
 
 ### 3. Catalogue des coiffures
-- [ ] Grille, recherche et filtres
-- [ ] État « aucun résultat », avec un lien vers les suggestions
+- [x] Grille, recherche et filtres
+- [x] État « aucun résultat », avec un lien vers les suggestions
+- [ ] Photos des 21 coiffures qui n'en ont pas encore
 
 ### 4. Fiche d'une coiffure
-- [ ] Photos, durée, entretien, fourchette de prix
-- [ ] Boutons « Essayer » et « Trouver un professionnel »
+- [x] Photos, durée, entretien, fourchette de prix
+- [x] Boutons « Essayer » et « Trouver un professionnel »
 
 ### 5. Parcours d'essai, simulé
 - [ ] Consentement, prise de photo ou import
@@ -69,7 +72,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 ### 6. Vitrine des professionnels
 - [x] Liste avec filtres : prestation, salon ou domicile, distance (données d'exemple)
 - [ ] Filtres par quartier et par prix
-- [ ] Profil : travaux, tarifs de main-d'œuvre, critères, avis
+- [x] Profil : travaux, tarifs de main-d'œuvre, critères, avis
 
 ### 7. Demande de prestation
 - [ ] Formulaire : prestation, date, budget, chez le professionnel ou à domicile
@@ -96,7 +99,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Vérification des professionnels, signalements, catalogue
 
 ### 13. Finitions
-- [ ] Pages légales, contact et erreur 404
+- [x] Pages légales, contact et erreur 404 (informations légales à fournir)
 - [ ] Installation sur le téléphone (PWA)
 - [ ] Contrôle complet : mobile, accessibilité, vitesse
 

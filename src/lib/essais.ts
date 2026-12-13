@@ -16,7 +16,7 @@ export const ESSAIS_GRATUITS = 2
 export const MAX_ESSAIS_PAR_JOUR = 5
 export const CONSERVATION_JOURS = 30
 /** Version des textes d'accord : à changer quand leur contenu change. */
-export const VERSION_ACCORDS = "2026-12-13"
+export const VERSION_ACCORDS = "2026-12-13b"
 
 export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 
@@ -26,10 +26,11 @@ export function dateSuppression(depuis = new Date()) {
   return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)
 }
 
-/** Efface la photo d'un essai sur le disque (le nom ne peut pas sortir du dossier). */
+/** Efface la photo d'un essai et son rendu sur le disque (le nom ne peut pas sortir du dossier). */
 export async function effacerFichierEssai(userId: string, essaiId: string) {
   if (!ID.test(userId) || !ID.test(essaiId)) return
   await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}.webp`), { force: true })
+  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-resultat.webp`), { force: true })
 }
 
 /** Supprime les essais dont la date de conservation est passée (fichiers compris). */

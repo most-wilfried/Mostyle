@@ -22,6 +22,7 @@
     "essais:purger": "node scripts/purger-essais.mjs"
   },
   "dependencies": {
+    "@fal-ai/client": "^1.11.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "better-auth": "^1.7.30",

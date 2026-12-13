@@ -7,7 +7,7 @@ import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { Badge } from "@/components/ui/badge"
 import { useLangue } from "@/i18n/client"
 
-export type EssaiAffiche = { id: string; photo: string; coiffure: string; fait: string; accord: boolean | null; suppressionLe: string | null }
+export type EssaiAffiche = { id: string; photo: string; resultat: string | null; coiffure: string; fait: string; accord: boolean | null; suppressionLe: string | null }
 
 /* Liste des essais d'une personne : changer d'avis sur la présentation, ou supprimer. */
 export function ListeMesEssais({ essais }: { essais: EssaiAffiche[] }) {
@@ -23,7 +23,7 @@ export function ListeMesEssais({ essais }: { essais: EssaiAffiche[] }) {
         <li key={x.id} className="flex flex-col gap-3">
           <div className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
-            <img src={x.photo} alt={`${e.photo} · ${x.coiffure}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
+            <img src={x.resultat ?? x.photo} alt={`${x.resultat ? e.resultatTitre.replace("{coiffure}", x.coiffure) : e.photo} · ${x.coiffure}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
             <Badge variant="simulation" className="absolute top-2 left-2">
               {e.simulation}
             </Badge>

@@ -385,8 +385,10 @@ model Essai {
   photo             String
   largeur           Int
   hauteur           Int
-  /// "simulation" tant que le vrai rendu n'est pas branché, puis "pret" ou "echec"
+  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé) ou "echec"
   statut            String    @default("simulation")
+  /// Image du rendu (chemin /medias/essais/…-resultat.webp), si le rendu a été calculé
+  resultat          String?
   /// Accord pour montrer l'essai dans les présentations des coiffures : null = pas encore répondu
   accordPresentation Boolean?
   /// Date de suppression automatique ; vide si la personne a accepté la présentation
@@ -414,4 +416,27 @@ model Consentement {
 
   @@index([userId, type, creeLe])
   @@map("consentement")
+}
+
+/// Journal de chaque appel au service de rendu (coût estimé, pour le plafond de dépense).
+model AppelRendu {
+  id          String   @id @default(cuid())
+  userId      String?
+  essaiId     String?
+  /// "fal"
+  fournisseur String
+  /// Modèle appelé, par exemple "fal-ai/flux-2/edit"
+  modele      String
+  /// Identifiant de la requête chez le fournisseur
+  requete     String?
+  /// "ok" ou "echec"
+  statut      String
+  erreur      String?
+  /// Coût estimé en millièmes de dollar (35 = 0,035 $)
+  coutMilliDollars Int
+  dureeMs     Int?
+  creeLe      DateTime @default(now())
+
+  @@index([creeLe])
+  @@map("appel_rendu")
 }

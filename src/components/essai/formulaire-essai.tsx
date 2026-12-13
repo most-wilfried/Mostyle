@@ -5,6 +5,7 @@ import Image from "next/image"
 import { CameraIcon, ImagesIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
+import { AvantApres } from "@/components/accueil/avant-apres"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
@@ -28,7 +29,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; coiffure: CoiffureChoix } | null>(null)
+  const [resultat, setResultat] = useState<{ id: string; apercu: string; rendu: string | null; coiffure: CoiffureChoix } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
   const coiffure = coiffures.find((c) => c.slug === slug) ?? null
@@ -63,7 +64,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
       setErreur(null)
       setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, rendu: res.resultat ?? null, coiffure })
     })
   }
 
@@ -86,6 +87,19 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           </p>
         ) : (
           <>
+            {resultat.rendu ? (
+              <figure>
+                <AvantApres
+                  libelle={e.comparer}
+                  className="mx-auto aspect-[3/4] w-full max-w-md"
+                  // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
+                  avant={<img src={resultat.apercu} alt={e.photo} className="h-full w-full object-cover" />}
+                  // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
+                  apres={<img src={resultat.rendu} alt={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} className="h-full w-full object-cover" />}
+                />
+                <figcaption className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.glisser}</figcaption>
+              </figure>
+            ) : (
             <div className="grid grid-cols-2 gap-3">
               <figure>
                 {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
@@ -99,7 +113,8 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
                 </figcaption>
               </figure>
             </div>
-            <p className="text-[0.875rem] text-muted-foreground">{e.resultatNote}</p>
+            )}
+            <p className="text-[0.875rem] text-muted-foreground">{resultat.rendu ? e.resultatNoteRendu : e.resultatNote}</p>
             <div className="border-t border-border pt-5">
               <ChoixPresentation essaiId={resultat.id} accord={null} onSupprime={() => setSupprime(true)} />
             </div>

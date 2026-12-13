@@ -34,6 +34,7 @@ async function Contenu() {
   const liste: EssaiAffiche[] = essais.map((x) => ({
     id: x.id,
     photo: x.photo,
+    resultat: x.resultat,
     coiffure: trouverCoiffure(x.coiffure, langue)?.nom ?? x.coiffure,
     fait: date.format(x.creeLe),
     accord: x.accordPresentation,

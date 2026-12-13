@@ -1,6 +1,6 @@
 import "server-only"
 
-import { readFile, writeFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import { fal } from "@fal-ai/client"
@@ -25,8 +25,8 @@ import { prisma } from "@/lib/prisma"
  */
 
 export const MODELE_RENDU = "fal-ai/flux-2/edit"
-/** Coût estimé d'un appel, en millièmes de dollar : 2 images d'entrée (1 Mpx) + 1 de sortie (0,8 Mpx), arrondi au-dessus. */
-const COUT_ESTIME = 40
+/** Coût estimé d'un appel, en millièmes de dollar : 1 image d'entrée + 1 de sortie (1 Mpx chacune), arrondi au-dessus. */
+const COUT_ESTIME = 30
 
 type Sortie = { images: { url: string }[] }
 
@@ -58,13 +58,24 @@ export async function renduPossible(email: string) {
   return (await depenseDuMois()) + COUT_ESTIME <= plafondMilliDollars()
 }
 
-function consigne(nom: string, avecModele: boolean) {
-  const modele = avecModele ? `the hairstyle shown in image 2 (${nom})` : `this hairstyle: ${nom}`
+/*
+ * Seule la photo de la personne est envoyée, avec la coiffure décrite en texte.
+ * Envoyer aussi la photo du modèle faisait parfois revenir la personne du modèle
+ * à la place de la cliente ou du client : son visage ne doit jamais être remplacé.
+ */
+function consigne(nom: string, description: string) {
   return (
-    `Edit image 1: replace only the hair of the person with ${modele}. ` +
-    "Keep exactly the same face, identity, skin tone, expression, clothing, background, framing and lighting. " +
-    "Realistic photo, natural hairline, the hairstyle fits this person's head."
+    `Change only the hairstyle of the person in this photo to: ${nom} (${description}). ` +
+    "This must remain the exact same person: same face, identity, facial features, beard, skin tone, expression, clothing, background, framing and lighting. " +
+    "Realistic photo, natural hairline, the new hairstyle fits this person's head."
   )
+}
+
+/** Taille de sortie proche de 1 Mpx, au même format que la photo (le curseur avant/après reste aligné). */
+function tailleSortie(largeur: number, hauteur: number) {
+  const ratio = Math.sqrt((1024 * 1024) / (largeur * hauteur))
+  const arrondi = (n: number) => Math.min(2048, Math.max(512, Math.round((n * ratio) / 16) * 16))
+  return { width: arrondi(largeur), height: arrondi(hauteur) }
 }
 
 async function enDataUri(contenu: Buffer) {
@@ -79,17 +90,16 @@ async function enDataUri(contenu: Buffer) {
 export async function rendreEssai(e: { userId: string; essaiId: string; photo: Buffer; coiffure: string }): Promise<string | null> {
   const coiffure = COIFFURES.find((c) => c.slug === e.coiffure)
   if (!coiffure) return null
-  const images = [await enDataUri(e.photo)]
-  if (coiffure.photo) images.push(await enDataUri(await readFile(path.join(process.cwd(), "public", "coiffures", coiffure.photo.fichier))))
+  const { width = 768, height = 1024 } = await sharp(e.photo).metadata()
 
   let requete: string | null = null
   const debut = Date.now()
   try {
     const r = await fal.subscribe(MODELE_RENDU, {
       input: {
-        prompt: consigne(coiffure.en.nom, images.length > 1),
-        image_urls: images,
-        image_size: "portrait_4_3",
+        prompt: consigne(coiffure.en.nom, coiffure.en.resume),
+        image_urls: [await enDataUri(e.photo)],
+        image_size: tailleSortie(width, height),
         num_images: 1,
         output_format: "jpeg",
         enable_safety_checker: true,

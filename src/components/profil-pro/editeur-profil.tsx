@@ -324,7 +324,7 @@ function Tarifs({ services, tarifs }: { services: Service[]; tarifs: TarifEditio
                 {tr.mechesAPart ? ` · ${p.meches}` : ""}
               </p>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className={tr.type === "fixe" ? "rounded-full bg-sky px-2.5 py-0.5 text-[0.75rem] font-semibold" : "rounded-full bg-rose-soft px-2.5 py-0.5 text-[0.75rem] font-semibold"}>
+                <span className={tr.type === "fixe" ? "rounded-full bg-sky px-2.5 py-0.5 text-[0.8125rem] font-semibold" : "rounded-full bg-rose-soft px-2.5 py-0.5 text-[0.8125rem] font-semibold"}>
                   {tr.type === "fixe" ? t.pros.prixFixe : t.pros.discutable}
                 </span>
               <div className="flex gap-1">

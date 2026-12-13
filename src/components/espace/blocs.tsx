@@ -64,12 +64,12 @@ export function ListeConversations({ convs, langue, t, moiId }: { convs: (Conv &
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className={cn("truncate", c.nonLus ? "font-bold" : "font-semibold")}>{c.nomAutre}</span>
-                {c.dernier && <span className="shrink-0 text-[0.75rem] text-muted-foreground">{heure(c.dernier.creeLe)}</span>}
+                {c.dernier && <span className="shrink-0 text-[0.8125rem] text-muted-foreground">{heure(c.dernier.creeLe)}</span>}
               </span>
               <span className={cn("block truncate text-[0.875rem]", c.nonLus ? "font-semibold text-foreground" : "text-muted-foreground")}>{apercu(c)}</span>
             </span>
             {c.nonLus > 0 && (
-              <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-accent-strong px-1.5 text-[0.75rem] font-bold text-background">
+              <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-accent-strong px-1.5 text-[0.8125rem] font-bold text-background">
                 {c.nonLus}
                 <span className="sr-only"> {c.nonLus > 1 ? t.espace.nonLus : t.espace.nonLu}</span>
               </span>
@@ -112,7 +112,7 @@ export function ListeRendezVous({ rdvs, langue, t, cote }: { rdvs: Rdv[]; langue
                   {t.services.noms[r.prestation as Service] ?? r.prestation} · {t.espace.avec} {avec} · {t.messagerie.lieux[r.lieu as "salon" | "domicile"]}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[0.75rem] font-semibold">
+              <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[0.8125rem] font-semibold">
                 {t.messagerie.statuts[r.statut as keyof typeof t.messagerie.statuts]}
               </span>
             </Link>

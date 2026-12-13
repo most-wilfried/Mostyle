@@ -138,7 +138,7 @@ export function CatalogueRealisations({ services, coiffures, realisations }: { s
                       {t.vues[vue]}
                       {i === 0 && <span className="text-muted-foreground"> · {r.obligatoire}</span>}
                     </span>
-                    {!p && <span className="text-[0.75rem] text-muted-foreground">{r.choisirPhoto}</span>}
+                    {!p && <span className="text-[0.8125rem] text-muted-foreground">{r.choisirPhoto}</span>}
                   </label>
                 )
               })}

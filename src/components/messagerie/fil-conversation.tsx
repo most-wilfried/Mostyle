@@ -140,7 +140,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                     <Image src={msg.fichier} alt={msg.texte || t.messagerieImages.photo} width={msg.largeur ?? 800} height={msg.hauteur ?? 1000} unoptimized className="max-h-96 w-full object-cover" />
                   </a>
                   {msg.texte && <p className="px-3.5 pt-2 text-[0.9375rem] break-words whitespace-pre-wrap"><TexteAvecLiens texte={msg.texte} /></p>}
-                  <p className={cn("px-3.5 pt-1 pb-2 text-right text-[0.75rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>{heure(msg.creeLe)}</p>
+                  <p className={cn("px-3.5 pt-1 pb-2 text-right text-[0.8125rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>{heure(msg.creeLe)}</p>
                 </div>
               </li>
             )
@@ -191,7 +191,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                 <p className="text-[0.9375rem] break-words whitespace-pre-wrap">
                   <TexteAvecLiens texte={msg.texte} />
                 </p>
-                <p className={cn("mt-1 text-right text-[0.75rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>
+                <p className={cn("mt-1 text-right text-[0.8125rem]", moi ? "text-primary-foreground/75" : "text-muted-foreground")}>
                   {heure(msg.creeLe)}
                   {moi && msg.luLe && <CheckIcon aria-label="Lu" className="ml-1 inline size-3.5" />}
                 </p>

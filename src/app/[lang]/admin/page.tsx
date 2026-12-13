@@ -59,7 +59,7 @@ async function Contenu() {
         <p className="truncate text-[0.875rem] text-muted-foreground">
           {p.user.email} · {p.services.map((s) => t.services.noms[s as Service] ?? s).join(", ")} · {p.quartier}, {p.ville}
         </p>
-        <span className="mt-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-[0.75rem] font-semibold">{e.statut[p.statut as keyof typeof e.statut]}</span>
+        <span className="mt-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-[0.8125rem] font-semibold">{e.statut[p.statut as keyof typeof e.statut]}</span>
       </div>
       <StatutPro id={p.id} statut={p.statut} />
     </li>

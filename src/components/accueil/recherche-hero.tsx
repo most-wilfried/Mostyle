@@ -61,7 +61,7 @@ export function RechercheHero() {
               setValeur(s)
               chercher(s)
             }}
-            className="inline-flex min-h-9 items-center rounded-full px-2.5 font-medium text-accent-strong underline-offset-4 hover:bg-secondary hover:underline"
+            className="inline-flex min-h-11 items-center rounded-full px-2.5 font-medium text-accent-strong underline-offset-4 hover:bg-secondary hover:underline"
           >
             {s}
           </button>

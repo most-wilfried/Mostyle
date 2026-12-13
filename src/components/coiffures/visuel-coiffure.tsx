@@ -26,7 +26,7 @@ export function VisuelCoiffure({
   return (
     <span className={cn("relative block overflow-hidden", className)}>
       <Image src={`/coiffures/${photo.fichier}`} alt={alt} width={photo.largeur} height={photo.hauteur} sizes={sizes} priority={prioritaire} className="h-full w-full object-cover" />
-      <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded-full bg-foreground/65 px-2 py-0.5 text-[0.75rem] text-background">
+      <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded-full bg-foreground/65 px-2 py-0.5 text-[0.8125rem] text-background">
         {photo.auteur} · {photo.source}
       </span>
     </span>

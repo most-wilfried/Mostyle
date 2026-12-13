@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import { Logo } from "@/components/marque/logo"
 import { useLangue } from "@/i18n/client"
 
-import { ScriptEnLigne } from "./script-en-ligne"
+import { ScriptEnLigne } from "@/components/site/script-en-ligne"
 
 /*
  * Ouverture avec le logo : fond clair animé, apparition du logo, puis fondu vers la page.

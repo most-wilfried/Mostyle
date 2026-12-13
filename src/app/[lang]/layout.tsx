@@ -3,12 +3,14 @@ import { Plus_Jakarta_Sans } from "next/font/google"
 
 import { EnTete } from "@/components/site/en-tete"
 import { PiedDePage } from "@/components/site/pied-de-page"
-import { SCRIPT_THEME } from "@/components/theme/script-theme"
 import { Assistant } from "@/components/assistant/assistant"
 import { FournisseurJaimes } from "@/components/coiffures/jaimes"
 import { FournisseurLangue } from "@/i18n/client"
 import { LANGUES } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { ScriptEnLigne } from "@/components/site/script-en-ligne"
+import { GardienTheme } from "@/components/theme/gardien-theme"
+import { SCRIPT_THEME } from "@/components/theme/script-theme"
 
 import "../globals.css"
 
@@ -53,9 +55,10 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
   return (
     <html lang={langue} className={`${jakarta.variable} h-full`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
+        <ScriptEnLigne html={SCRIPT_THEME} />
       </head>
       <body className="flex min-h-full flex-col">
+        <GardienTheme />
         <FournisseurLangue langue={langue} t={t}>
           <FournisseurJaimes>
           <EnTete />

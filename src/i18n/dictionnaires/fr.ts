@@ -502,6 +502,8 @@ export const fr = {
     photo: "Votre photo",
     photoAide: "De face, bien éclairée, cheveux visibles. JPEG, PNG ou WebP, 8 Mo au plus.",
     choisirPhoto: "Prendre ou choisir une photo",
+    prendrePhoto: "Prendre une photo",
+    importerPhoto: "Choisir dans mes photos",
     changerPhoto: "Changer de photo",
     majeur: "J'ai 18 ans ou plus.",
     accordPhoto: "J'accepte que ma photo serve à cet essai. Elle est enregistrée sans ses informations cachées (lieu, appareil) et seul mon compte peut la voir.",

@@ -500,6 +500,8 @@ export const en: Dictionnaire = {
     photo: "Your photo",
     photoAide: "Front-facing, well lit, hair visible. JPEG, PNG or WebP, 8 MB max.",
     choisirPhoto: "Take or choose a photo",
+    prendrePhoto: "Take a photo",
+    importerPhoto: "Choose from my photos",
     changerPhoto: "Change photo",
     majeur: "I am 18 or older.",
     accordPhoto: "I agree that my photo is used for this try-on. It is saved without its hidden information (location, device) and only my account can see it.",

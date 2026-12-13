@@ -1,17 +1,19 @@
 "use client"
 
-import { useEffect, useState, useTransition, type FormEvent } from "react"
+import { useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react"
 import Image from "next/image"
-import { CameraIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
+import { CameraIcon, ImagesIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { reduirePhoto } from "@/lib/image-navigateur"
 import { cn } from "@/lib/utils"
+
+const TYPES_PHOTO = "image/jpeg,image/png,image/webp"
 
 export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; largeur: number; hauteur: number } | null }
 
@@ -38,6 +40,12 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
     if (!f) return
     const reduit = await reduirePhoto(f, 1280)
     setPhoto({ fichier: reduit, apercu: URL.createObjectURL(reduit) })
+  }
+
+  // Vide le champ après lecture : la même photo peut être choisie à nouveau.
+  function choisirDepuis(ev: ChangeEvent<HTMLInputElement>) {
+    void choisir(ev.target.files?.[0])
+    ev.target.value = ""
   }
 
   function envoyer(ev: FormEvent<HTMLFormElement>) {
@@ -149,13 +157,26 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi */}
             {photo && <img src={photo.apercu} alt="" className="absolute inset-0 h-full w-full animate-in object-cover duration-300 fade-in-0" />}
-            <input type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="sr-only" onChange={(ev) => choisir(ev.target.files?.[0])} />
+            {/* Sans « capture » : le téléphone propose l'appareil photo ou la galerie. */}
+            <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
             {!photo && <CameraIcon aria-hidden="true" className="size-6 text-muted-foreground" />}
             <span className={cn("relative rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold", photo && "bg-card/90 whitespace-nowrap shadow-soft")}>
               {photo ? e.changerPhoto : e.choisirPhoto}
             </span>
           </label>
         </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
+          <input type="file" accept={TYPES_PHOTO} capture="user" className="sr-only" onChange={choisirDepuis} />
+          <CameraIcon aria-hidden="true" />
+          {e.prendrePhoto}
+        </label>
+        <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
+          <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
+          <ImagesIcon aria-hidden="true" />
+          {e.importerPhoto}
+        </label>
       </div>
       <p className="text-[0.8125rem] text-muted-foreground">{e.photoAide}</p>
 

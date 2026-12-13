@@ -24,7 +24,18 @@ export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; l
  * Essai sur photo : coiffure, photo de face, deux accords, puis le résultat (simulation)
  * et la question sur la présentation des coiffures.
  */
-export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coiffures: CoiffureChoix[]; initiale: string | null; gratuitsRestants: number }) {
+export function FormulaireEssai({
+  coiffures,
+  initiale,
+  gratuitsRestants,
+  illimite = false,
+}: {
+  coiffures: CoiffureChoix[]
+  initiale: string | null
+  gratuitsRestants: number
+  /** Compte de test : pas de limite d'essais. */
+  illimite?: boolean
+}) {
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const [slug, setSlug] = useState(initiale ?? "")
@@ -65,7 +76,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
       }
       setErreur(null)
       // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
-      if (!res.rendu || res.rendu.resultat) setRestants((n) => Math.max(0, n - 1))
+      if (!illimite && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
       setResultat({ id: res.id, apercu: res.photo, rendu: res.rendu ?? null, coiffure })
     })
@@ -229,7 +240,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
           {enCours ? e.enCours : e.lancer}
         </Button>
-        <p className="text-[0.875rem] text-muted-foreground">{restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
+        <p className="text-[0.875rem] text-muted-foreground">{illimite ? e.illimite : restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
       </div>
     </form>
   )

@@ -109,10 +109,10 @@ async function Essai({ searchParams }: Props) {
       </div>
     )
   }
-  const { gratuitsRestants } = await essaisDe(u.id)
+  const { gratuitsRestants, illimite } = await essaisDe(u.id, u.email)
   const coiffures: CoiffureChoix[] = coiffuresEn(langue)
     .map((c) => ({ slug: c.slug, nom: c.nom, photo: c.photo ? { src: `/coiffures/${c.photo.fichier}`, largeur: c.photo.largeur, hauteur: c.photo.hauteur } : null }))
     .sort((a, b) => a.nom.localeCompare(b.nom, langue))
   const initiale = coiffure && coiffures.some((c) => c.slug === coiffure) ? coiffure : null
-  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants} />
+  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants} illimite={illimite} />
 }

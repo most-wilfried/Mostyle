@@ -22,6 +22,21 @@ export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 
 const ID = /^[a-z0-9-]+$/i
 
+/**
+ * Comptes de test (RENDU_COMPTES_TEST dans .env.local) : essais sans limite,
+ * ni compteur d'essais gratuits ni quota du jour. Seul le plafond de dépense du mois s'applique.
+ */
+export function comptesTest() {
+  return (process.env.RENDU_COMPTES_TEST ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+export function estCompteTest(email: string) {
+  return comptesTest().includes(email.toLowerCase())
+}
+
 export function dateSuppression(depuis = new Date()) {
   return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)
 }
@@ -45,11 +60,12 @@ export async function purgerEssaisExpires(userId?: string) {
 }
 
 /** Essais d'une personne, les plus récents d'abord, après nettoyage des essais expirés. */
-export async function essaisDe(userId: string) {
+export async function essaisDe(userId: string, email: string) {
   await purgerEssaisExpires(userId)
   const [essais, compte] = await Promise.all([
     prisma.essai.findMany({ where: { userId }, orderBy: { creeLe: "desc" } }),
     prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true } }),
   ])
-  return { essais, gratuitsRestants: Math.max(0, ESSAIS_GRATUITS - (compte?.essaisGratuitsUtilises ?? ESSAIS_GRATUITS)) }
+  const illimite = estCompteTest(email)
+  return { essais, illimite, gratuitsRestants: illimite ? ESSAIS_GRATUITS : Math.max(0, ESSAIS_GRATUITS - (compte?.essaisGratuitsUtilises ?? ESSAIS_GRATUITS)) }
 }

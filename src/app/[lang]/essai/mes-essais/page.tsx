@@ -29,7 +29,7 @@ async function Contenu() {
   const t = await getDictionnaire()
   const e = t.essaiPhoto
   const u = await exigerUtilisateur(langue, "/essai/mes-essais")
-  const { essais, gratuitsRestants } = await essaisDe(u.id)
+  const { essais, gratuitsRestants, illimite } = await essaisDe(u.id, u.email)
   const date = new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long", timeZone: "Africa/Douala" })
   const liste: EssaiAffiche[] = essais.map((x) => ({
     id: x.id,
@@ -53,7 +53,7 @@ async function Contenu() {
           <Button asChild>
             <Link href={lien(langue, "/essai")}>{e.faireEssai}</Link>
           </Button>
-          <p className="text-[0.875rem] text-muted-foreground">{gratuitsRestants > 0 ? e.restants.replace("{n}", String(gratuitsRestants)) : e.plusDeGratuits}</p>
+          <p className="text-[0.875rem] text-muted-foreground">{illimite ? e.illimite : gratuitsRestants > 0 ? e.restants.replace("{n}", String(gratuitsRestants)) : e.plusDeGratuits}</p>
         </div>
       </EnTetePage>
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">

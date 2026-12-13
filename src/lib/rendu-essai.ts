@@ -7,7 +7,7 @@ import { fal } from "@fal-ai/client"
 import sharp from "sharp"
 
 import { COIFFURES, type CoiffureExemple } from "@/data/coiffures"
-import { DOSSIER_ESSAIS } from "@/lib/essais"
+import { DOSSIER_ESSAIS, estCompteTest } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
 
 /*
@@ -51,13 +51,6 @@ export type Rendu = {
 
 type Contexte = { userId: string; essaiId: string }
 
-function comptesTest() {
-  return (process.env.RENDU_COMPTES_TEST ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-}
-
 function plafondMilliDollars() {
   const n = Number(process.env.RENDU_PLAFOND_DOLLARS ?? "1")
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 1000) : 1000
@@ -75,7 +68,7 @@ export async function depenseDuMois() {
 /** Vrai si cet essai peut recevoir un vrai rendu (clé présente, compte de test, plafond non atteint). */
 export async function renduPossible(email: string) {
   if (!process.env.FAL_KEY) return false
-  if (!comptesTest().includes(email.toLowerCase())) return false
+  if (!estCompteTest(email)) return false
   return (await depenseDuMois()) + COUT_MAX_ESSAI <= plafondMilliDollars()
 }
 

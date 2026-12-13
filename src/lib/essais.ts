@@ -1,0 +1,54 @@
+import "server-only"
+
+import { rm } from "node:fs/promises"
+import path from "node:path"
+
+import { prisma } from "@/lib/prisma"
+
+/*
+ * Règles des essais sur photo.
+ * - 2 essais gratuits par compte, puis des crédits (pas encore en vente).
+ * - Accord obligatoire avant l'envoi : 18 ans ou plus, photo utilisée pour l'essai.
+ * - Après l'essai, la personne choisit si on peut le montrer dans les présentations des coiffures.
+ *   Sans cet accord, l'essai et sa photo sont supprimés au bout de 30 jours.
+ */
+export const ESSAIS_GRATUITS = 2
+export const MAX_ESSAIS_PAR_JOUR = 5
+export const CONSERVATION_JOURS = 30
+/** Version des textes d'accord : à changer quand leur contenu change. */
+export const VERSION_ACCORDS = "2026-12-13"
+
+export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
+
+const ID = /^[a-z0-9]+$/i
+
+export function dateSuppression(depuis = new Date()) {
+  return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)
+}
+
+/** Efface la photo d'un essai sur le disque (le nom ne peut pas sortir du dossier). */
+export async function effacerFichierEssai(userId: string, essaiId: string) {
+  if (!ID.test(userId) || !ID.test(essaiId)) return
+  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}.webp`), { force: true })
+}
+
+/** Supprime les essais dont la date de conservation est passée (fichiers compris). */
+export async function purgerEssaisExpires(userId?: string) {
+  const expires = await prisma.essai.findMany({
+    where: { supprimerLe: { lte: new Date() }, ...(userId ? { userId } : {}) },
+    select: { id: true, userId: true },
+  })
+  for (const e of expires) await effacerFichierEssai(e.userId, e.id)
+  if (expires.length) await prisma.essai.deleteMany({ where: { id: { in: expires.map((e) => e.id) } } })
+  return expires.length
+}
+
+/** Essais d'une personne, les plus récents d'abord, après nettoyage des essais expirés. */
+export async function essaisDe(userId: string) {
+  await purgerEssaisExpires(userId)
+  const [essais, compte] = await Promise.all([
+    prisma.essai.findMany({ where: { userId }, orderBy: { creeLe: "desc" } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true } }),
+  ])
+  return { essais, gratuitsRestants: Math.max(0, ESSAIS_GRATUITS - (compte?.essaisGratuitsUtilises ?? ESSAIS_GRATUITS)) }
+}

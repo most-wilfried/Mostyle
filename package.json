@@ -18,7 +18,8 @@
     "demo:creer": "node scripts/comptes-demo.mjs",
     "demo:supprimer": "node scripts/comptes-demo.mjs --supprimer",
     "db:migrer": "prisma migrate deploy && prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "essais:purger": "node scripts/purger-essais.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

@@ -8,16 +8,16 @@ import {
   HandIcon,
   PencilLineIcon,
   ScissorsIcon,
+  ScissorsLineDashedIcon,
   SmileIcon,
-  SparklesIcon,
   type LucideIcon,
 } from "lucide-react"
 
 import type { Service } from "@/data/services"
 
 export const ICONES_SERVICES: Record<Service, LucideIcon> = {
-  coiffure: SparklesIcon,
-  barbier: ScissorsIcon,
+  coiffure: ScissorsIcon,
+  barbier: ScissorsLineDashedIcon,
   manucure: HandIcon,
   pedicure: FootprintsIcon,
   ongles: GemIcon,

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeftIcon, ClockIcon, ScanFaceIcon, SparklesIcon, UsersIcon } from "lucide-react"
+import { ArrowLeftIcon, ClockIcon, DropletsIcon, ScanFaceIcon, UsersIcon } from "lucide-react"
 
 import { BoutonJaime } from "@/components/coiffures/jaimes"
 import { VisuelCoiffure } from "@/components/coiffures/visuel-coiffure"
@@ -138,7 +138,7 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
             </div>
             <div className="col-span-2 rounded-2xl bg-mint/60 p-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <SparklesIcon aria-hidden="true" className="size-4" />
+                <DropletsIcon aria-hidden="true" className="size-4" />
                 {f.entretien}
               </dt>
               <dd className="mt-1">{coiffure.entretien}</dd>

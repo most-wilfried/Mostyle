@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { SparklesIcon } from "lucide-react"
+import { ScanFaceIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useLangue } from "@/i18n/client"
@@ -13,7 +13,7 @@ export function EssayerSurMoi() {
   return (
     <div className="space-y-2">
       <Button size="sm" variant="outline" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert}>
-        <SparklesIcon aria-hidden="true" />
+        <ScanFaceIcon aria-hidden="true" />
         {t.pagePro.essayerSurMoi}
       </Button>
       {ouvert && (

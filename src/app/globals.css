@@ -36,7 +36,7 @@
   --mint: #d9efe5;
   --mint-strong: #2f6b54;
   --rose-strong: #8a2e45;
-  --radius: 1.25rem;
+  --radius: 0.625rem;
   color-scheme: light;
 }
 
@@ -110,8 +110,8 @@
   --radius-3xl: calc(var(--radius) * 2);
   --radius-4xl: calc(var(--radius) * 2.4);
 
-  --shadow-soft: 0 1px 2px rgb(47 66 88 / 0.04), 0 8px 24px -12px rgb(47 66 88 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(47 66 88 / 0.05), 0 18px 40px -18px rgb(47 66 88 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(47 66 88 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(47 66 88 / 0.06), 0 6px 16px -8px rgb(47 66 88 / 0.18);
 
   --ease-douce: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -152,22 +152,20 @@
   /* Titre principal : 34 px sur mobile, 56 px au maximum. */
   .titre-hero {
     font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    font-weight: 700;
   }
   .titre-section {
     text-wrap: balance;
     font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 700;
   }
   .surtitre {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
+    font-weight: 600;
     color: var(--accent-strong);
   }
   /* Rangée défilante sur mobile : la carte suivante dépasse un peu. */

@@ -139,7 +139,7 @@ function AssistantChemin({ chemin }: { chemin: string }) {
           aria-labelledby="titre-assistant"
           className="flex max-h-[min(36rem,calc(100dvh-8rem))] w-[calc(100vw-2rem)] max-w-sm origin-bottom-right animate-in flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-lift duration-300 fade-in-0 zoom-in-95 slide-in-from-bottom-2"
         >
-          <header className="flex items-center gap-3 border-b border-border bg-gradient-to-r from-sky to-rose-soft/70 px-4 py-3">
+          <header className="flex items-center gap-3 border-b border-border bg-sky px-4 py-3">
             <Image src={embleme} alt="" className="size-9 rounded-full bg-card object-contain p-1" />
             <div className="min-w-0 flex-1">
               <h2 id="titre-assistant" className="font-bold">

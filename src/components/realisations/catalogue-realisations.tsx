@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
-import { CameraIcon, CheckCircle2Icon, LoaderCircleIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { CameraIcon, CheckCircle2Icon, LoaderCircleIcon, EyeIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
 import { ajouterRealisation, supprimerRealisation } from "@/app/actions/realisations"
 import { Champ } from "@/components/formulaires/champ"
@@ -197,7 +197,7 @@ export function CatalogueRealisations({ services, coiffures, realisations }: { s
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => setPresentation(presentation === re.id ? null : re.id)}>
-                    <SparklesIcon aria-hidden="true" />
+                    <EyeIcon aria-hidden="true" />
                     {r.presenter}
                   </Button>
                   <Button

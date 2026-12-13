@@ -71,6 +71,7 @@ Palette retenue : **bleu pastel, rose et menthe**, la plus légère et la plus f
 - Aucun défilement horizontal de la page. Zones tactiles d'au moins 44 px.
 - Contraste du texte d'au moins 4,5:1. Navigation possible au clavier. Textes alternatifs sur les images.
 - Pages légères : images optimisées et chargées à la demande. Beaucoup d'utilisateurs auront une connexion mobile limitée.
+- Écriture inclusive en français pour les personnes : client(e), professionnel(le), coiffeur(euse), inscrit(e), prévenu(e). Un coiffeur peut coiffer une femme, une coiffeuse un homme. Quand la forme devient lourde, reformuler (« la personne », « votre professionnel(le) »).
 - Interface en français et en anglais. Aucun texte d'interface écrit en dur dans un composant : chaque texte va dans `src/i18n/dictionnaires/fr.ts`, puis dans `en.ts` (TypeScript signale une clé manquante).
 - Adresses : le français sans préfixe (`/coiffures`), l'anglais sous `/en` (`/en/coiffures`). Les pages vivent dans `src/app/[lang]/`. Le choix de langue est géré par `src/proxy.ts`.
 - Liens internes : `lien(langue, "/chemin")` côté serveur, `<LienLocal>` côté navigateur, pour garder la langue.

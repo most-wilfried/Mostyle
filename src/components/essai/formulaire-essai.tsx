@@ -5,8 +5,10 @@ import Image from "next/image"
 import { CameraIcon, ImagesIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
+import type { Rendu } from "@/lib/rendu-essai"
 import { AvantApres } from "@/components/accueil/avant-apres"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
+import { ExplicationRendu } from "@/components/essai/explication-rendu"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -23,13 +25,13 @@ export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; l
  * et la question sur la présentation des coiffures.
  */
 export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coiffures: CoiffureChoix[]; initiale: string | null; gratuitsRestants: number }) {
-  const { t } = useLangue()
+  const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const [slug, setSlug] = useState(initiale ?? "")
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; rendu: string | null; coiffure: CoiffureChoix } | null>(null)
+  const [resultat, setResultat] = useState<{ id: string; apercu: string; rendu: Rendu | null; coiffure: CoiffureChoix } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
   const coiffure = coiffures.find((c) => c.slug === slug) ?? null
@@ -62,9 +64,10 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
         return
       }
       setErreur(null)
-      setRestants((n) => Math.max(0, n - 1))
+      // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
+      if (!res.rendu || res.rendu.resultat) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, rendu: res.resultat ?? null, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, rendu: res.rendu ?? null, coiffure })
     })
   }
 
@@ -73,6 +76,9 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
     setSupprime(false)
     setPhoto(null)
   }
+
+  const image = resultat?.rendu?.resultat ?? null
+  const suggestions = (resultat?.rendu?.suggestions ?? []).flatMap((s) => coiffures.filter((c) => c.slug === s))
 
   if (resultat)
     return (
@@ -87,7 +93,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           </p>
         ) : (
           <>
-            {resultat.rendu ? (
+            {image ? (
               <figure>
                 <AvantApres
                   libelle={e.comparer}
@@ -95,7 +101,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
                   // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
                   avant={<img src={resultat.apercu} alt={e.photo} className="h-full w-full object-cover" />}
                   // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-                  apres={<img src={resultat.rendu} alt={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} className="h-full w-full object-cover" />}
+                  apres={<img src={image} alt={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} className="h-full w-full object-cover" />}
                 />
                 <figcaption className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.glisser}</figcaption>
               </figure>
@@ -114,9 +120,16 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
               </figure>
             </div>
             )}
-            <p className="text-[0.875rem] text-muted-foreground">{resultat.rendu ? e.resultatNoteRendu : e.resultatNote}</p>
+            {resultat.rendu && (
+              <ExplicationRendu
+                statut={resultat.rendu.statut}
+                message={langue === "fr" ? resultat.rendu.messageFr : resultat.rendu.messageEn}
+                suggestions={suggestions}
+              />
+            )}
+            <p className="text-[0.875rem] text-muted-foreground">{image ? e.resultatNoteRendu : e.resultatNote}</p>
             <div className="border-t border-border pt-5">
-              <ChoixPresentation essaiId={resultat.id} accord={null} onSupprime={() => setSupprime(true)} />
+              <ChoixPresentation essaiId={resultat.id} accord={null} compact={!image && !!resultat.rendu} onSupprime={() => setSupprime(true)} />
             </div>
           </>
         )}

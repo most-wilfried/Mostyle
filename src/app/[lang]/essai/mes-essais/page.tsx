@@ -35,6 +35,12 @@ async function Contenu() {
     id: x.id,
     photo: x.photo,
     resultat: x.resultat,
+    statut: x.statut,
+    message: langue === "fr" ? x.messageFr : x.messageEn,
+    suggestions: x.suggestions.flatMap((s) => {
+      const c = trouverCoiffure(s, langue)
+      return c ? [{ slug: c.slug, nom: c.nom }] : []
+    }),
     coiffure: trouverCoiffure(x.coiffure, langue)?.nom ?? x.coiffure,
     fait: date.format(x.creeLe),
     accord: x.accordPresentation,

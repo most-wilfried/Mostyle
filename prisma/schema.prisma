@@ -385,10 +385,17 @@ model Essai {
   photo             String
   largeur           Int
   hauteur           Int
-  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé) ou "echec"
+  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image) ou "echec"
   statut            String    @default("simulation")
   /// Image du rendu (chemin /medias/essais/…-resultat.webp), si le rendu a été calculé
   resultat          String?
+  /// Ce qui a pu être réalisé : "complet", "adapte" (selon les cheveux ou la barbe de la personne) ou "impossible"
+  faisabilite       String?
+  /// Explication donnée à la personne quand tout n'a pas pu être réalisé
+  messageFr         String?
+  messageEn         String?
+  /// Coiffures du catalogue proposées à la place (slugs)
+  suggestions       String[]  @default([])
   /// Accord pour montrer l'essai dans les présentations des coiffures : null = pas encore répondu
   accordPresentation Boolean?
   /// Date de suppression automatique ; vide si la personne a accepté la présentation

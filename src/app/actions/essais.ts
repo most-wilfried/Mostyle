@@ -10,7 +10,7 @@ import sharp from "sharp"
 import { COIFFURES } from "@/data/coiffures"
 import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
-import { renduPossible, rendreEssai } from "@/lib/rendu-essai"
+import { renduPossible, rendreEssai, type Rendu } from "@/lib/rendu-essai"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
@@ -23,7 +23,7 @@ import { utilisateurCourant } from "@/lib/session"
  */
 
 export type ErreurEssai = "acces" | "coiffure" | "photo" | "format" | "accord" | "credits" | "quota"
-export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; resultat?: string | null; ok?: boolean }
+export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; rendu?: Rendu | null; ok?: boolean }
 
 const TAILLE_MAX = 8 * 1024 * 1024
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -80,12 +80,15 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   }
 
   // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
-  let resultat: string | null = null
+  let rendu: Rendu | null = null
   if (await renduPossible(u.email)) {
-    resultat = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure })
-    await prisma.essai.update({ where: { id }, data: resultat ? { statut: "pret", resultat } : { statut: "echec" } })
+    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure })
+    const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
+    await prisma.essai.update({ where: { id }, data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions } })
+    // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
+    if (!resultat) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
   }
-  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, resultat }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, rendu }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

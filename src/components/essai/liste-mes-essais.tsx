@@ -4,10 +4,11 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
+import { ExplicationRendu } from "@/components/essai/explication-rendu"
 import { Badge } from "@/components/ui/badge"
 import { useLangue } from "@/i18n/client"
 
-export type EssaiAffiche = { id: string; photo: string; resultat: string | null; coiffure: string; fait: string; accord: boolean | null; suppressionLe: string | null }
+export type EssaiAffiche = { id: string; photo: string; resultat: string | null; statut: string; message: string | null; suggestions: { slug: string; nom: string }[]; coiffure: string; fait: string; accord: boolean | null; suppressionLe: string | null }
 
 /* Liste des essais d'une personne : changer d'avis sur la présentation, ou supprimer. */
 export function ListeMesEssais({ essais }: { essais: EssaiAffiche[] }) {
@@ -33,6 +34,7 @@ export function ListeMesEssais({ essais }: { essais: EssaiAffiche[] }) {
             <p className="text-[0.875rem] text-muted-foreground">{e.fait.replace("{date}", x.fait)}</p>
             <p className="mt-1 text-[0.875rem]">{x.suppressionLe ? e.suppressionLe.replace("{date}", x.suppressionLe) : e.garde}</p>
           </div>
+          <ExplicationRendu statut={x.statut} message={x.message} suggestions={x.suggestions} />
           <div>
             <p className="mb-2 text-[0.875rem] font-semibold">{e.changerAvis}</p>
             <ChoixPresentation essaiId={x.id} accord={x.accord} compact onChange={() => router.refresh()} onSupprime={() => setSupprimes((s) => [...s, x.id])} />

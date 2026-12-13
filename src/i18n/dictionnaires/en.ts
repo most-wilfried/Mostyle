@@ -96,7 +96,7 @@ export const en: Dictionnaire = {
   },
   coiffures: {
     surtitre: "Hairstyles to discover",
-    titre: "Find the style that suits you",
+    titre: "Hairstyles to discover",
     filtrer: "Filter by collection",
     toutes: "All",
     homme: "Men",
@@ -116,7 +116,7 @@ export const en: Dictionnaire = {
   },
   services: {
     surtitre: "Services",
-    titre: "All of beauty, in one place",
+    titre: "11 services, at the salon or at home",
     texte: "Hair, nails, make-up, brows, skincare: find the right person, at the salon or at home.",
     essaiDemo: "Try-on: demo",
     essaiBientot: "Try-on soon",
@@ -150,7 +150,7 @@ export const en: Dictionnaire = {
   },
   univers: {
     surtitre: "Collections",
-    titre: "For her, for him, and soon for the whole outfit",
+    titre: "Men, women, and soon clothes",
     homme: "Men's hairstyles",
     hommeTexte: "Fades, waves, twists, locs…",
     femme: "Women's hairstyles",
@@ -161,7 +161,7 @@ export const en: Dictionnaire = {
   },
   etapes: {
     surtitre: "How it works",
-    titre: "Three steps, from idea to appointment",
+    titre: "How it works, in three steps",
     etape: "Step",
     liste: [
       { titre: "Choose", texte: "Look for a hairstyle, a nail set, a make-up look or a treatment, for her and for him." },
@@ -171,7 +171,7 @@ export const en: Dictionnaire = {
   },
   pros: {
     surtitre: "Professionals",
-    titre: "Skilled hands, close to you",
+    titre: "Professionals near you",
     texte: "Hair, barbering, nails, make-up, brows, skincare: each one shows their work and sets the price of their labour.",
     voir: "See professionals",
     mainOeuvre: "labour",
@@ -196,7 +196,7 @@ export const en: Dictionnaire = {
   },
   faq: {
     surtitre: "Frequently asked questions",
-    titre: "What people often ask us",
+    titre: "Frequently asked questions",
     autre: "Another question?",
     ecrire: "Write to us",
   },

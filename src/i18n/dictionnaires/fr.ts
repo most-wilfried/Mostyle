@@ -98,7 +98,7 @@ export const fr = {
   },
   coiffures: {
     surtitre: "Coiffures à découvrir",
-    titre: "Trouvez le modèle qui vous ressemble",
+    titre: "Coiffures à découvrir",
     filtrer: "Filtrer par univers",
     toutes: "Toutes",
     homme: "Homme",
@@ -118,7 +118,7 @@ export const fr = {
   },
   services: {
     surtitre: "Prestations",
-    titre: "Toute la beauté, au même endroit",
+    titre: "11 prestations, au salon ou à domicile",
     texte: "Coiffure, ongles, maquillage, sourcils, soins : trouvez la personne qu'il vous faut, au salon ou chez vous.",
     essaiDemo: "Essai : démo",
     essaiBientot: "Essai bientôt",
@@ -152,7 +152,7 @@ export const fr = {
   },
   univers: {
     surtitre: "Univers",
-    titre: "Pour elle, pour lui, et bientôt pour toute la tenue",
+    titre: "Homme, femme, et bientôt les vêtements",
     homme: "Coiffures homme",
     hommeTexte: "Dégradés, waves, twists, locks…",
     femme: "Coiffures femme",
@@ -163,7 +163,7 @@ export const fr = {
   },
   etapes: {
     surtitre: "Comment ça marche",
-    titre: "Trois étapes, de l'idée au rendez-vous",
+    titre: "Comment ça marche, en trois étapes",
     etape: "Étape",
     liste: [
       { titre: "Choisir", texte: "Cherchez une coiffure, une pose d'ongles, un maquillage ou un soin, pour elle comme pour lui." },
@@ -173,7 +173,7 @@ export const fr = {
   },
   pros: {
     surtitre: "Professionnels",
-    titre: "Des mains expertes, près de chez vous",
+    titre: "Des professionnel(le)s près de chez vous",
     texte: "Coiffure, barbier, ongles, maquillage, sourcils, soins : chacun montre ses travaux et fixe le prix de sa main-d'œuvre.",
     voir: "Voir les professionnels",
     mainOeuvre: "main-d'œuvre",
@@ -198,7 +198,7 @@ export const fr = {
   },
   faq: {
     surtitre: "Questions fréquentes",
-    titre: "Ce que l'on nous demande souvent",
+    titre: "Questions fréquentes",
     autre: "Une autre question ?",
     ecrire: "Écrivez-nous",
   },

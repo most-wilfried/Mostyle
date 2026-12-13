@@ -42,8 +42,7 @@ export function CoiffuresADecouvrir() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="surtitre">{c.surtitre}</p>
-            <h2 id="titre-coiffures" tabIndex={-1} className="titre-section mt-2 outline-none">
+            <h2 id="titre-coiffures" tabIndex={-1} className="titre-section outline-none">
               {c.titre}
             </h2>
           </div>

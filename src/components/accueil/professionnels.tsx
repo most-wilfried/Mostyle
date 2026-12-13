@@ -18,8 +18,7 @@ export async function Professionnels() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="surtitre">{t.pros.surtitre}</p>
-            <h2 id="titre-professionnels" className="titre-section mt-2 max-w-2xl">
+            <h2 id="titre-professionnels" className="titre-section max-w-2xl">
               {t.pros.titre}
             </h2>
             <p className="mt-2 max-w-xl text-muted-foreground">

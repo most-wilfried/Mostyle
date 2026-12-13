@@ -13,8 +13,7 @@ export async function QuestionsFrequentes() {
     <section id="questions" aria-labelledby="titre-questions" className="py-16 sm:py-20">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
-          <p className="surtitre">{t.faq.surtitre}</p>
-          <h2 id="titre-questions" className="titre-section mt-2">
+          <h2 id="titre-questions" className="titre-section">
             {t.faq.titre}
           </h2>
           <p className="mt-3 text-muted-foreground">

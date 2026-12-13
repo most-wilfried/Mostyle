@@ -47,6 +47,10 @@ model User {
   commentairesEcrits  Commentaire[]  @relation("CommentaireAuteur")
   commentairesRecus   Commentaire[]  @relation("CommentaireCible")
   signalements        Signalement[]
+  essais              Essai[]
+  consentements       Consentement[]
+  /// Essais gratuits déjà utilisés (2 au total). Ne diminue pas quand un essai est supprimé.
+  essaisGratuitsUtilises Int @default(0)
 
   @@map("user")
 }
@@ -367,4 +371,47 @@ model Signalement {
   @@unique([commentaireId, auteurId])
   @@index([statut, creeLe])
   @@map("signalement")
+}
+
+/// Un essai de coiffure sur la photo d'une personne. Le résultat est une simulation.
+/// Les fichiers sont dans stockage/essais/<userId>/, visibles seulement par leur propriétaire.
+model Essai {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Coiffure du catalogue (slug de src/data/coiffures.ts)
+  coiffure          String
+  /// Photo envoyée, réencodée en WebP sans métadonnées (chemin /medias/essais/…)
+  photo             String
+  largeur           Int
+  hauteur           Int
+  /// "simulation" tant que le vrai rendu n'est pas branché, puis "pret" ou "echec"
+  statut            String    @default("simulation")
+  /// Accord pour montrer l'essai dans les présentations des coiffures : null = pas encore répondu
+  accordPresentation Boolean?
+  /// Date de suppression automatique ; vide si la personne a accepté la présentation
+  supprimerLe       DateTime?
+  creeLe            DateTime  @default(now())
+
+  @@index([userId, creeLe])
+  @@index([supprimerLe])
+  @@map("essai")
+}
+
+/// Trace de chaque accord donné ou retiré (preuve du consentement).
+model Consentement {
+  id      String   @id @default(cuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "photo_essai" (photo utilisée pour l'essai, 18 ans ou plus) ou "presentation" (essai montré sur le site)
+  type    String
+  accepte Boolean
+  /// Version du texte accepté, pour savoir ce que la personne a lu
+  version String
+  /// Essai concerné, s'il y en a un
+  essaiId String?
+  creeLe  DateTime @default(now())
+
+  @@index([userId, type, creeLe])
+  @@map("consentement")
 }

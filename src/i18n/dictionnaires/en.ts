@@ -506,6 +506,11 @@ export const en: Dictionnaire = {
     majeur: "I am 18 or older.",
     accordPhoto: "I agree that my photo is used for this try-on. It is saved without its hidden information (location, device), only my account can see it, and it may be sent to our technical provider only to create the result.",
     restants: "Free try-ons left: {n} of 2.",
+    attente: {
+      titre: "Preparing your try-on: {coiffure}",
+      etapes: ["Reading your hair", "Placing the hairstyle", "Finishing touches"],
+      duree: "This takes about 30 seconds. Keep this page open.",
+    },
     illimite: "Test account: unlimited try-ons.",
     plusDeGratuits: "Your 2 free try-ons are used. Credits for more try-ons are coming soon.",
     lancer: "Start the try-on",

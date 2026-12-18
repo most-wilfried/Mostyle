@@ -508,6 +508,11 @@ export const fr = {
     majeur: "J'ai 18 ans ou plus.",
     accordPhoto: "J'accepte que ma photo serve à cet essai. Elle est enregistrée sans ses informations cachées (lieu, appareil), seul mon compte peut la voir, et elle peut être transmise à notre prestataire technique uniquement pour créer le résultat.",
     restants: "Essais gratuits restants : {n} sur 2.",
+    attente: {
+      titre: "Préparation de votre essai : {coiffure}",
+      etapes: ["Analyse de vos cheveux", "Pose de la coiffure", "Finitions"],
+      duree: "Cela prend environ 30 secondes. Gardez cette page ouverte.",
+    },
     illimite: "Compte de test : essais sans limite.",
     plusDeGratuits: "Vos 2 essais gratuits sont utilisés. Les crédits pour faire d'autres essais arrivent bientôt.",
     lancer: "Lancer l'essai",

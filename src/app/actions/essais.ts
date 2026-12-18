@@ -8,19 +8,22 @@ import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
 import { COIFFURES } from "@/data/coiffures"
-import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai } from "@/lib/essais"
+import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
+import { renduPossible, rendreEssai, type Rendu } from "@/lib/rendu-essai"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
  * Essai de coiffure sur la photo d'une personne.
  * La photo est réencodée par le serveur en WebP (1280 px au plus) : cela retire toutes
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
- * Pour l'instant le résultat est une simulation : la photo est montrée à côté du modèle.
+ * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
+ * dans la limite du plafond de dépense (src/lib/rendu-essai.ts) ; sinon, la photo est
+ * montrée à côté du modèle.
  */
 
 export type ErreurEssai = "acces" | "coiffure" | "photo" | "format" | "accord" | "credits" | "quota"
-export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; ok?: boolean }
+export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; rendu?: Rendu | null; ok?: boolean }
 
 const TAILLE_MAX = 8 * 1024 * 1024
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -35,8 +38,9 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   if (!(f instanceof File) || f.size === 0 || f.size > TAILLE_MAX) return { erreur: "photo" }
   if (!TYPES.includes(f.type)) return { erreur: "format" }
 
+  const test = estCompteTest(u.email)
   const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000)
-  if ((await prisma.essai.count({ where: { userId: u.id, creeLe: { gte: depuis } } })) >= MAX_ESSAIS_PAR_JOUR) return { erreur: "quota" }
+  if (!test && (await prisma.essai.count({ where: { userId: u.id, creeLe: { gte: depuis } } })) >= MAX_ESSAIS_PAR_JOUR) return { erreur: "quota" }
 
   // Réencodage avant de consommer un essai gratuit : une image illisible ne coûte rien.
   let image: { data: Buffer; largeur: number; hauteur: number }
@@ -52,11 +56,14 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   }
 
   // Un essai gratuit est consommé seulement s'il en reste (sûr même avec deux envois en même temps).
-  const pris = await prisma.user.updateMany({
-    where: { id: u.id, essaisGratuitsUtilises: { lt: ESSAIS_GRATUITS } },
-    data: { essaisGratuitsUtilises: { increment: 1 } },
-  })
-  if (pris.count === 0) return { erreur: "credits" }
+  // Les comptes de test n'en consomment pas.
+  if (!test) {
+    const pris = await prisma.user.updateMany({
+      where: { id: u.id, essaisGratuitsUtilises: { lt: ESSAIS_GRATUITS } },
+      data: { essaisGratuitsUtilises: { increment: 1 } },
+    })
+    if (pris.count === 0) return { erreur: "credits" }
+  }
 
   const id = randomUUID().replaceAll("-", "")
   try {
@@ -72,11 +79,20 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   } catch (e) {
     // L'essai gratuit est rendu si l'enregistrement échoue.
     await effacerFichierEssai(u.id, id)
-    await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
+    if (!test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
     throw e
   }
-  revalidatePath("/[lang]/espace-client/essais", "page")
-  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp` }
+
+  // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
+  let rendu: Rendu | null = null
+  if (await renduPossible(u.email)) {
+    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure })
+    const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
+    await prisma.essai.update({ where: { id }, data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions } })
+    // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
+    if (!resultat && !test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
+  }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, rendu }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */
@@ -93,7 +109,7 @@ export async function repondrePresentation(id: string, accepte: boolean): Promis
     }),
     prisma.consentement.create({ data: { userId: u.id, type: "presentation", accepte, version: VERSION_ACCORDS, essaiId: id } }),
   ])
-  revalidatePath("/[lang]/espace-client/essais", "page")
+  revalidatePath("/[lang]/essai/mes-essais", "page")
   return { ok: true }
 }
 
@@ -105,7 +121,7 @@ export async function supprimerEssai(id: string): Promise<ResultatEssai> {
   if (!essai || essai.userId !== u.id) return { erreur: "acces" }
   await effacerFichierEssai(u.id, id)
   await prisma.essai.delete({ where: { id } })
-  revalidatePath("/[lang]/espace-client/essais", "page")
+  revalidatePath("/[lang]/essai/mes-essais", "page")
   return { ok: true }
 }
 

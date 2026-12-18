@@ -14,11 +14,13 @@ import { prisma } from "@/lib/prisma"
  * Rendu d'un essai (tous les services passent par fal.ai, clé FAL_KEY) :
  * 1. Analyse (Gemini 3.8 Flash, avec réflexion) : la coiffure visée, les cheveux et la barbe de la personne,
  *    et ce qui est réalisable. Rien de réalisable : pas d'image, une explication et des suggestions.
- * 2. Repérage (SAM 3), en même temps que l'analyse : cheveux, visage et, pour une coiffure à barbe, barbe.
- * 3. Zone à repeindre : les cheveux avec une marge (plus large si la coiffure dépasse les cheveux actuels),
- *    jamais le visage ; la barbe actuelle seulement pour une coiffure à barbe (elle peut réduire, pas grandir).
- * 4. Retouche avec masque (FLUX.1 Pro Fill) : le service ne repeint que cette zone, sur la vraie tête.
- * 5. Assemblage : l'image finale reste la photo d'origine, pixel pour pixel, hors de la zone ; bords adoucis.
+ *    En même temps, repérage (SAM 3) des cheveux, du visage et, pour une coiffure à barbe, de la barbe.
+ * 2. Retouche (Nano Banana) : la photo de la personne ET la photo de la coiffure visée, avec la consigne
+ *    limitée au réalisable. Le service voit la vraie coiffure au lieu d'une simple description.
+ * 3. Repérage des cheveux sur la retouche.
+ * 4. Assemblage : l'image finale reste la photo d'origine, pixel pour pixel, sauf dans les cheveux
+ *    (avant ou après, moins le visage d'origine) et, pour une coiffure à barbe, dans la barbe d'origine.
+ *    Visage, vêtements et fond ne bougent jamais.
  *
  * Garde-fous, car chaque appel est payant :
  * - FAL_KEY absente : pas d'appel, l'essai reste une simulation ;
@@ -29,13 +31,26 @@ import { prisma } from "@/lib/prisma"
  */
 
 const MODELE_ANALYSE = "google/gemini-3.8-flash"
-const MODELE_RETOUCHE = "fal-ai/flux-pro/v1/fill"
+const MODELE_RETOUCHE = "fal-ai/nano-banana/edit"
 const MODELE_REPERAGE = "fal-ai/sam-3/image"
 
-/** Coûts estimés en millièmes de dollar (0,05 $ par Mpx pour la retouche, envoyée à 1 Mpx au plus ; 0,005 $ par repérage). */
-const COUT = { analyse: 12, retouche: 50, reperage: 5 }
-/** Pire cas d'un essai : analyse + retouche + 3 repérages (cheveux, visage, barbe). */
-const COUT_MAX_ESSAI = COUT.analyse + COUT.retouche + 3 * COUT.reperage
+/** Coûts estimés en millièmes de dollar (0,0398 $ par image pour la retouche, 0,005 $ par repérage). */
+const COUT = { analyse: 12, retouche: 40, reperage: 5 }
+/** Pire cas d'un essai : analyse + retouche + 4 repérages (cheveux avant et après, visage, barbe). */
+const COUT_MAX_ESSAI = COUT.analyse + COUT.retouche + 4 * COUT.reperage
+
+/**
+ * Photo de référence pour les coiffures du catalogue qui n'ont pas encore la leur :
+ * une photo d'exemple du site montrant la coiffure. À remplacer par une vraie photo du catalogue.
+ */
+const REFERENCES_SUPPLEMENTAIRES: Record<string, string> = { waves: "demo/homme-waves.jpg" }
+
+/** Chemin de la photo qui montre la coiffure visée, ou null si aucune n'existe. */
+function photoReference(coiffure: CoiffureExemple) {
+  if (coiffure.photo) return path.join(process.cwd(), "public", "coiffures", coiffure.photo.fichier)
+  const autre = REFERENCES_SUPPLEMENTAIRES[coiffure.slug]
+  return autre ? path.join(process.cwd(), "public", autre) : null
+}
 
 export type Faisabilite = "complet" | "adapte" | "impossible"
 export type Rendu = {
@@ -132,14 +147,12 @@ Answer with ONLY a JSON object, no other text:
   "feasibility": "full" | "adapted" | "impossible",
   "edit_instruction": "",
   "edit_beard": false,
-  "size_change": "smaller",
   "message_fr": "",
   "message_en": "",
   "suggestions": []
 }
 - feasibility: "full" if the style can be reproduced as shown, "adapted" if only part of it is achievable (for example the haircut but not the beard density), "impossible" if nothing meaningful is achievable.
 - edit_instruction (English, empty if impossible): a precise description of the FINAL hair (and beard, only if edit_beard is true) achievable for this client: length on top and on the sides, texture, shape, parting, hairline, edges, beard shape and length. Describe only the hair and beard.
-- size_change: "bigger" if the achievable final hair extends beyond the outline of the client's current hair (for example braids with extensions, or a taller shape), "same" if it stays about the same size, "smaller" if it is shorter.
 - edit_beard: true only if the achievable result changes the beard (trim, shape, outline, shave).
 - message_fr and message_en: empty when feasibility is "full". Otherwise one or two short, kind sentences addressed to the client ("vous" in French), saying what could not be reproduced and why, and what the image shows instead (or, if impossible, what would be needed). Never write in the first person ("I", "je"): describe the image ("L'image montre…", "The image shows…"). Do not mention any technology, software or artificial intelligence.
 - suggestions: when feasibility is "adapted" or "impossible", up to 3 slugs from the catalogue below that are achievable with the client's current hair. Otherwise [].`
@@ -148,7 +161,6 @@ type Analyse = {
   feasibility: "full" | "adapted" | "impossible"
   edit_instruction: string
   edit_beard: boolean
-  size_change: "smaller" | "same" | "bigger"
   message_fr: string
   message_en: string
   suggestions: string[]
@@ -156,7 +168,8 @@ type Analyse = {
 
 async function analyser(c: Contexte, photo: Buffer, coiffure: CoiffureExemple): Promise<Analyse> {
   const images = [await enDataUri(photo)]
-  if (coiffure.photo) images.push(await enDataUri(await readFile(path.join(process.cwd(), "public", "coiffures", coiffure.photo.fichier))))
+  const reference = photoReference(coiffure)
+  if (reference) images.push(await enDataUri(await readFile(reference)))
   const catalogue = COIFFURES.map((x) => `${x.slug}: ${x.en.nom} (${x.univers === "homme" ? "men" : "women"}) — ${x.en.resume}`).join("\n")
   const d = await appeler<{ output: string; usage?: { cost?: number } }>(
     c,
@@ -183,7 +196,6 @@ async function analyser(c: Contexte, photo: Buffer, coiffure: CoiffureExemple): 
     edit_instruction: (a.edit_instruction ?? "").trim().slice(0, 1200),
     // La barbe ne change que pour une coiffure à barbe du catalogue.
     edit_beard: a.edit_beard === true && coiffure.barbe === true,
-    size_change: a.size_change === "bigger" || a.size_change === "same" ? a.size_change : "smaller",
     message_fr: (a.message_fr ?? "").trim().slice(0, 500),
     message_en: (a.message_en ?? "").trim().slice(0, 500),
     suggestions: (a.suggestions ?? []).filter((s) => s !== coiffure.slug && COIFFURES.some((x) => x.slug === s)).slice(0, 3),
@@ -208,7 +220,7 @@ async function reperer(c: Contexte, image: Buffer, cible: string, largeur: numbe
   return sortie
 }
 
-// ---------------------------------------------------------------- 3. Zone à repeindre
+// ---------------------------------------------------------------- 3. Retouche
 
 const brut = (largeur: number, hauteur: number) => ({ raw: { width: largeur, height: hauteur, channels: 1 as const } })
 
@@ -222,56 +234,60 @@ async function dilater(m: Buffer, rayon: number, largeur: number, hauteur: numbe
 }
 
 /**
- * Zone à repeindre : les cheveux actuels, élargis d'une marge (plus grande si la coiffure visée
- * dépasse les cheveux actuels, comme des tresses avec rajouts), moins le visage ;
- * plus la barbe actuelle pour une coiffure à barbe (elle ne peut que réduire).
+ * Image 1 : la personne. Image 2 (si elle existe) : la coiffure visée sur une autre personne.
+ * La sortie est remise à la taille exacte de la photo pour l'assemblage.
  */
-async function zoneARepeindre(m: { cheveux: Buffer; visage: Buffer; barbe: Buffer | null }, taille: Analyse["size_change"], largeur: number, hauteur: number) {
-  const cote = Math.min(largeur, hauteur)
-  const marge = taille === "bigger" ? cote / 6 : cote / 60
-  const cheveux = await dilater(m.cheveux, marge, largeur, hauteur)
-  const zone = Buffer.alloc(largeur * hauteur)
-  for (let i = 0; i < zone.length; i++) zone[i] = m.visage[i] ? 0 : cheveux[i]
-  if (m.barbe) for (let i = 0; i < zone.length; i++) if (m.barbe[i]) zone[i] = 255
-  return zone
-}
-
-// ---------------------------------------------------------------- 4. Retouche avec masque
-
-/** Taille d'envoi proche de 1 Mpx, au même format que la photo (le prix dépend des pixels). */
-function tailleEnvoi(largeur: number, hauteur: number) {
-  const ratio = Math.min(1, Math.sqrt((1024 * 1024) / (largeur * hauteur)))
-  const arrondi = (n: number) => Math.max(256, Math.round((n * ratio) / 16) * 16)
-  return { width: arrondi(largeur), height: arrondi(hauteur) }
-}
-
-/** Le service ne repeint que la zone blanche du masque : le reste de la photo est conservé. */
-async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, consigne: string, barbe: boolean, largeur: number, hauteur: number) {
-  const t = tailleEnvoi(largeur, hauteur)
-  const image = await sharp(photo).resize(t.width, t.height, { fit: "fill" }).png().toBuffer()
-  const masque = await sharp(zone, brut(largeur, hauteur)).resize(t.width, t.height, { fit: "fill", kernel: "nearest" }).png().toBuffer()
+async function retoucher(c: Contexte, photo: Buffer, reference: Buffer | null, consigne: string, barbe: boolean, largeur: number, hauteur: number) {
+  const prompt =
+    (reference
+      ? "Image 1 is the client. Image 2 shows the target hairstyle on a different person. Give the person in image 1 the hairstyle from image 2, adapted to what is achievable: "
+      : "Give the person in this photo this hairstyle: ") +
+    `${consigne} ` +
+    (barbe ? "Trim and shape the beard as described, never making it longer or denser. " : "Keep the beard and moustache exactly as they are. ") +
+    "Keep everything else exactly identical: same person and identity, face, eyes, skin tone, expression, ears, jewelry, clothing, background, framing, pose and lighting. " +
+    (reference ? "Never copy the face, skin, makeup, jewelry or clothing of image 2. " : "") +
+    "Photorealistic result with natural hair texture, realistic strands and a natural hairline."
+  const images = [await enDataUri(photo)]
+  if (reference) images.push(await enDataUri(reference))
   const d = await appeler<{ images: { url: string }[] }>(
     c,
     MODELE_RETOUCHE,
-    {
-      prompt:
-        `Photo of the same person with this ${barbe ? "hairstyle and beard" : "hairstyle"}: ${consigne} ` +
-        "Photorealistic hair with natural strands, realistic texture and density, a natural hairline and edges, " +
-        "soft shadows and lighting matching the rest of the photo, seamless with the forehead, ears and background.",
-      image_url: await enDataUri(image),
-      mask_url: `data:image/png;base64,${masque.toString("base64")}`,
-      num_images: 1,
-      output_format: "jpeg",
-      safety_tolerance: "2",
-      enhance_prompt: false,
-      sync_mode: true,
-    },
+    { prompt, image_urls: images, num_images: 1, output_format: "jpeg", aspect_ratio: "auto", sync_mode: true },
     COUT.retouche,
   )
   return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
 }
 
-// ---------------------------------------------------------------- 5. Assemblage
+// ---------------------------------------------------------------- 4. Assemblage
+
+/**
+ * Zone reprise de la retouche : les cheveux d'avant et d'après (légèrement élargis pour les mèches fines),
+ * jamais le visage d'origine ; plus la barbe d'origine pour une coiffure à barbe (elle peut réduire, pas grandir).
+ */
+async function zoneReprise(m: { avant: Buffer; apres: Buffer; visage: Buffer; barbe: Buffer | null }, largeur: number, hauteur: number) {
+  const marge = Math.min(largeur, hauteur) / 150
+  const [avant, apres] = await Promise.all([dilater(m.avant, marge, largeur, hauteur), dilater(m.apres, marge, largeur, hauteur)])
+  const zone = Buffer.alloc(largeur * hauteur)
+  for (let i = 0; i < zone.length; i++) zone[i] = m.visage[i] ? 0 : Math.max(avant[i], apres[i])
+  if (m.barbe) for (let i = 0; i < zone.length; i++) if (m.barbe[i]) zone[i] = 255
+  return zone
+}
+
+/**
+ * Écart moyen (0 à 255) entre la photo et la retouche là où rien ne doit changer.
+ * Un écart fort signale une retouche décalée : il est noté pour le suivi de la qualité.
+ */
+async function ecartHorsZone(original: Buffer, retouche: Buffer, zone: Buffer, largeur: number, hauteur: number) {
+  const [o, r] = await Promise.all([sharp(original).greyscale().raw().toBuffer(), sharp(retouche).greyscale().raw().toBuffer()])
+  let somme = 0
+  let n = 0
+  for (let i = 0; i < largeur * hauteur; i++) {
+    if (zone[i]) continue
+    somme += Math.abs(o[i] - r[i])
+    n++
+  }
+  return n ? somme / n : 0
+}
 
 /**
  * Ajuste les couleurs de la retouche sur la photo, mesurées là où rien ne doit changer
@@ -293,7 +309,7 @@ async function accorderCouleurs(original: Buffer, retouche: Buffer, alpha: Buffe
   return sharp(retouche).removeAlpha().linear(gain, [0, 0, 0]).png().toBuffer()
 }
 
-/** Photo d'origine, pixel pour pixel, partout sauf dans la zone repeinte (bords adoucis). */
+/** Photo d'origine, pixel pour pixel, partout sauf dans la zone reprise (bords adoucis). */
 async function assembler(original: Buffer, retouche: Buffer, zone: Buffer, largeur: number, hauteur: number) {
   const rayon = Math.max(1, Math.min(largeur, hauteur) / 500)
   const alpha = await sharp(zone, brut(largeur, hauteur)).blur(rayon).extractChannel(0).raw().toBuffer()
@@ -342,20 +358,26 @@ export async function rendreEssai(e: Contexte & { photo: Buffer; coiffure: strin
     }
     if (a.feasibility === "impossible") return { ...base, statut: "impossible", resultat: null }
 
-    const zone = await zoneARepeindre({ cheveux, visage, barbe: a.edit_beard ? barbeTrouvee : null }, a.size_change, largeur, hauteur)
-    const retouche = await repeindre(e, original, zone, a.edit_instruction, a.edit_beard, largeur, hauteur)
+    const chemin = photoReference(coiffure)
+    const reference = chemin ? await readFile(chemin) : null
+    const retouche = await retoucher(e, original, reference, a.edit_instruction, a.edit_beard, largeur, hauteur)
+    const cheveuxApres = await reperer(e, retouche, "hair", largeur, hauteur)
+    const zone = await zoneReprise({ avant: cheveux, apres: cheveuxApres, visage, barbe: a.edit_beard ? barbeTrouvee : null }, largeur, hauteur)
+    const ecart = await ecartHorsZone(original, retouche, zone, largeur, hauteur)
+    if (ecart > 20) console.warn(`[rendu] essai ${e.essaiId} : retouche peut-être décalée (écart ${ecart.toFixed(1)})`)
     const { final, alpha } = await assembler(original, retouche, zone, largeur, hauteur)
 
     const dims = { largeur, hauteur }
     await Promise.all([
       garderEtape(e.essaiId, "1-original", original),
-      garderEtape(e.essaiId, "2-cheveux", cheveux, dims),
+      garderEtape(e.essaiId, "2-cheveux-avant", cheveux, dims),
       garderEtape(e.essaiId, "2-visage", visage, dims),
       ...(barbeTrouvee ? [garderEtape(e.essaiId, "2-barbe", barbeTrouvee, dims)] : []),
-      garderEtape(e.essaiId, "3-zone", zone, dims),
-      garderEtape(e.essaiId, "4-retouche", retouche),
+      garderEtape(e.essaiId, "3-retouche", retouche),
+      garderEtape(e.essaiId, "3-cheveux-apres", cheveuxApres, dims),
+      garderEtape(e.essaiId, "4-zone", zone, dims),
       garderEtape(e.essaiId, "5-masque-final", alpha, dims),
-      garderEtape(e.essaiId, "6-analyse.json", Buffer.from(JSON.stringify(a, null, 2))),
+      garderEtape(e.essaiId, "6-analyse.json", Buffer.from(JSON.stringify({ ...a, ecart }, null, 2))),
     ])
 
     await writeFile(path.join(DOSSIER_ESSAIS, e.userId, `${e.essaiId}-resultat.webp`), final, { mode: 0o640 })

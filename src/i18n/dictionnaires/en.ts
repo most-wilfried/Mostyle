@@ -24,6 +24,12 @@ export const en: Dictionnaire = {
     mesEssais: "My try-ons",
     monEspace: "My space",
     deconnexion: "Log out",
+    deconnexionConfirmer: {
+      titre: "Log out?",
+      texte: "To get back to your space, you will need to enter your email and password again.",
+      oui: "Log me out",
+      non: "Stay logged in",
+    },
     copyright: "© Mostyle. Site in preparation: sample profiles, prices and images.",
     reglages: "Display",
   },

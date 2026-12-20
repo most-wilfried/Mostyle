@@ -25,6 +25,12 @@ export const fr = {
     mesEssais: "Mes essais",
     monEspace: "Mon espace",
     deconnexion: "Déconnexion",
+    deconnexionConfirmer: {
+      titre: "Vous déconnecter ?",
+      texte: "Pour revenir dans votre espace, il faudra saisir à nouveau votre e-mail et votre mot de passe.",
+      oui: "Me déconnecter",
+      non: "Rester connecté(e)",
+    },
     copyright: "© Mostyle. Site en préparation : profils, prix et images d'exemple.",
     reglages: "Affichage",
   },

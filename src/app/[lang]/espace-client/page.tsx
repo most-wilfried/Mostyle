@@ -47,8 +47,9 @@ async function Contenu() {
         </Bloc>
         <Bloc titre={t.essaiPhoto.mesEssais} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/essai/mes-essais")}>{t.essaiPhoto.mesEssais}</LienFleche>}>
           <p className="-mt-2 text-[0.9375rem] text-muted-foreground">{t.essaiPhoto.mesEssaisIntro}</p>
-          <p className="mt-3">
+          <p className="mt-3 flex flex-wrap gap-x-6">
             <LienFleche href={lien(langue, "/essai")}>{t.essaiPhoto.faireEssai}</LienFleche>
+            <LienFleche href={lien(langue, "/essai/ongles")}>{t.essaiOngles.formulaireTitre}</LienFleche>
           </p>
         </Bloc>
         <Bloc titre={e.suggestions} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/professionnels")}>{e.trouverPro}</LienFleche>}>

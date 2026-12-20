@@ -95,7 +95,7 @@ export function EssaiRapide() {
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg">
-              <LienLocal href="/essai">
+              <LienLocal href={`/essai?coiffure=${proposition.coiffure}`}>
                 <CameraIcon aria-hidden="true" />
                 {t.essai.avecMaPhoto}
               </LienLocal>

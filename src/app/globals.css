@@ -28,6 +28,9 @@
   --accent-strong: #3b6195;
   --destructive: #b42318;
   --border: #dde6ef;
+  /* Graphiques : couleurs validées (daltonisme, contraste) sur la surface des cartes */
+  --serie-1: #257de0;
+  --serie-2: #e24d8b;
   --input: #c9d6e3;
   --ring: #3b6195;
   --sky: #e1f0f9;
@@ -60,6 +63,8 @@
   --accent-strong: #9cc3ec;
   --destructive: #ff8a7a;
   --border: #263749;
+  --serie-1: #338ced;
+  --serie-2: #e24d8b;
   --input: #34485e;
   --ring: #9cc3ec;
   --sky: #17293c;
@@ -93,6 +98,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sky: var(--sky);
@@ -293,4 +300,72 @@ html[data-ouverture="non"] .ouverture {
   40% { transform: translateX(5px); }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
+}
+
+/* Attente d'un essai : anneau lumineux qui tourne et lettres qui s'allument l'une après l'autre.
+   Les ombres suivent le thème (bleu, avec une touche de rose) : rien à changer en mode sombre. */
+.attente-anneau {
+  animation: attente-anneau 5s linear infinite;
+}
+.attente-lettre {
+  opacity: 0.4;
+  animation: attente-lettre 3s infinite;
+}
+@keyframes attente-anneau {
+  0% {
+    transform: rotate(90deg);
+    box-shadow:
+      0 6px 12px 0 var(--primary) inset,
+      0 12px 18px 0 var(--accent-strong) inset,
+      0 36px 36px 0 color-mix(in srgb, var(--accent-strong) 55%, transparent) inset,
+      0 0 3px 1.2px color-mix(in srgb, var(--primary) 45%, transparent),
+      0 0 6px 1.8px color-mix(in srgb, var(--accent-strong) 25%, transparent);
+  }
+  50% {
+    transform: rotate(270deg);
+    box-shadow:
+      0 6px 12px 0 var(--rose) inset,
+      0 12px 6px 0 var(--primary) inset,
+      0 24px 36px 0 var(--accent-strong) inset,
+      0 0 3px 1.2px color-mix(in srgb, var(--rose) 45%, transparent),
+      0 0 6px 1.8px color-mix(in srgb, var(--accent-strong) 25%, transparent);
+  }
+  100% {
+    transform: rotate(450deg);
+    box-shadow:
+      0 6px 12px 0 var(--primary) inset,
+      0 12px 18px 0 var(--accent-strong) inset,
+      0 36px 36px 0 color-mix(in srgb, var(--accent-strong) 55%, transparent) inset,
+      0 0 3px 1.2px color-mix(in srgb, var(--primary) 45%, transparent),
+      0 0 6px 1.8px color-mix(in srgb, var(--accent-strong) 25%, transparent);
+  }
+}
+@keyframes attente-lettre {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  40% {
+    opacity: 0.7;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attente-anneau,
+  .attente-lettre {
+    animation: none;
+  }
+  .attente-anneau {
+    box-shadow:
+      0 6px 12px 0 var(--primary) inset,
+      0 12px 18px 0 var(--accent-strong) inset;
+  }
+  .attente-lettre {
+    opacity: 1;
+  }
 }

@@ -16,6 +16,6 @@ export async function changerStatutPro(professionnelId: string, statut: string) 
   if (u?.role !== "administrateur") return { erreur: "acces" }
   if (!(STATUTS as readonly string[]).includes(statut)) return { erreur: "formulaire" }
   await prisma.professionnel.update({ where: { id: professionnelId }, data: { statut } })
-  revalidatePath("/[lang]/admin", "page")
+  revalidatePath("/[lang]/admin", "layout")
   return { ok: true }
 }

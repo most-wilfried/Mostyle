@@ -31,3 +31,25 @@ Les cartes gardent la même idée : trois cadres, **Homme**, **Femme** et **Vêt
 | Lucide (`lucide-react`) | ISC |
 | class-variance-authority | Apache-2.0 |
 | Plus Jakarta Sans (Google Fonts) | SIL Open Font License 1.1 |
+
+## Photos des modèles d'ongles
+
+Photos téléchargées sur Unsplash, sous la [licence Unsplash](https://unsplash.com/license) (usage gratuit, y compris commercial ; crédit affiché sur chaque photo). Réduites à 900 px, métadonnées retirées, dans `public/ongles/`. Liste dans `src/data/photos-ongles.json`.
+
+| Modèle | Auteur·rice | Lien |
+| --- | --- | --- |
+| `blanc-lait-coeurs` | Ari Kurniawan | https://unsplash.com/photos/qVZNmigGmFE |
+| `bleu-nuit-et-or` | Ari Kurniawan | https://unsplash.com/photos/v9agFscJCIE |
+| `abstrait-multicolore` | Budka Damdinsuren | https://unsplash.com/photos/jRXxNpA6d_k |
+| `champagne-chrome` | Caroline Badran | https://unsplash.com/photos/xIpKfkVR334 |
+| `nude-naturel` | Chelson Tamares | https://unsplash.com/photos/vtQHwU4F13s |
+| `chrome-rose-argent` | De Aura | https://unsplash.com/photos/4aEkXAhkAVQ |
+| `degrade-rouge-lignes` | De Aura | https://unsplash.com/photos/NtDhTLXEonc |
+| `love-rouge` | Designecologist | https://unsplash.com/photos/r-Ej0NQmFlQ |
+| `lilas-graphique` | Elena Russu | https://unsplash.com/photos/mZ1a9sFyFpA |
+| `mauve-feuille-argent` | Julee Juu | https://unsplash.com/photos/jDuY6Zk7EYk |
+| `pastels-glaces` | jung07011 | https://unsplash.com/photos/-4T7M75CLU4 |
+| `french-bleu-chrome` | Margarita Yutsaytis | https://unsplash.com/photos/olHWqqK7OVw |
+| `french-violet-paillettes` | Margarita Yutsaytis | https://unsplash.com/photos/v3-AHQ63Wws |
+| `rouge-classique` | Photo Koala | https://unsplash.com/photos/EXVM7w4b_lo |
+| `hiver-arbres-flocons` | Zain Ali | https://unsplash.com/photos/zZ6Y78ANoEI |

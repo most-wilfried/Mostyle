@@ -1,77 +1,153 @@
 "use client"
 
-import { useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
 import Image from "next/image"
-import { CameraIcon, ImagesIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
+import { LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
+import type { Rendu } from "@/lib/rendu-essai"
+import { AvantApresFixe } from "@/components/essai/avant-apres-fixe"
+import { AttenteEssai } from "@/components/essai/attente-essai"
+import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
+import { ExplicationRendu } from "@/components/essai/explication-rendu"
+import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
+import { PriseDeVues, VUES, VUES_REQUISES, type Photos } from "@/components/essai/prise-de-vues"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
+import { COULEURS_CHEVEUX } from "@/data/couleurs"
 import { LienLocal, useLangue } from "@/i18n/client"
-import { reduirePhoto } from "@/lib/image-navigateur"
+import { PRIX_ESSAI } from "@/lib/prix-essais"
+import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const TYPES_PHOTO = "image/jpeg,image/png,image/webp"
-
-export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; largeur: number; hauteur: number } | null }
+export type CoiffureChoix = {
+  slug: string
+  nom: string
+  photo: { src: string; largeur: number; hauteur: number } | null
+  /** La question sur la barbe est posée (coiffures pour hommes, ou avec un travail de la barbe). */
+  barbe: boolean
+}
 
 /*
- * Essai sur photo : coiffure, photo de face, deux accords, puis le résultat (simulation)
+ * Essai sur photo : coiffure, photos prises en direct (face obligatoire ; profils, dessus et arrière facultatifs), deux accords, puis le résultat (simulation)
  * et la question sur la présentation des coiffures.
  */
-export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coiffures: CoiffureChoix[]; initiale: string | null; gratuitsRestants: number }) {
-  const { t } = useLangue()
+export function FormulaireEssai({
+  coiffures,
+  initiale,
+  gratuitsRestants,
+  test = false,
+  modeleDepart = null,
+}: {
+  coiffures: CoiffureChoix[]
+  initiale: string | null
+  /** Photo d'une réalisation, posée comme modèle importé (coiffure "perso"). */
+  modeleDepart?: string | null
+  gratuitsRestants: number
+  /** Compte de test : la demande de paiement s'affiche, puis passe (paiement simulé). */
+  test?: boolean
+}) {
+  const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const [slug, setSlug] = useState(initiale ?? "")
-  const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
+  const [photos, setPhotos] = useState<Photos>({})
+  const photo = photos.face ?? null
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; coiffure: CoiffureChoix } | null>(null)
+  const [barbe, setBarbe] = useState<"garder" | "modele">("garder")
+  const [contour, setContour] = useState<"garder" | "modele">("garder")
+  const [toutes, setToutes] = useState(false)
+  const [couleur, setCouleur] = useState("")
+  /** Modèle importé par la personne (coiffure "perso"). */
+  const [modelePerso, setModelePerso] = useState<PhotoLocale | null>(null)
+  useModeleDepart(modeleDepart, setModelePerso)
+  /** Étape de paiement ouverte (essai sur plusieurs vues, ou plus d'essai gratuit). */
+  const [paiement, setPaiement] = useState(false)
+  const formulaire = useRef<HTMLFormElement>(null)
+  const blocPaiement = useRef<HTMLDivElement>(null)
+  const [resultat, setResultat] = useState<{
+    id: string
+    apercu: string
+    vues: string[]
+    rendu: Rendu | null
+    plafond: boolean
+    toutes: boolean
+    coiffure: CoiffureChoix
+  } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
-  const coiffure = coiffures.find((c) => c.slug === slug) ?? null
+  const coiffure: CoiffureChoix | null =
+    slug === "perso" ? { slug: "perso", nom: e.importModele.nom, photo: null, barbe: true } : (coiffures.find((c) => c.slug === slug) ?? null)
 
-  // Libère l'aperçu local quand il n'est plus affiché.
-  useEffect(() => () => void (photo && URL.revokeObjectURL(photo.apercu)), [photo])
+  // Libère les aperçus locaux en quittant la page.
+  const dernieres = useRef(photos)
+  useEffect(() => {
+    dernieres.current = photos
+  }, [photos])
+  useEffect(() => () => Object.values(dernieres.current).forEach((p) => p && URL.revokeObjectURL(p.apercu)), [])
 
-  async function choisir(f: File | undefined) {
-    if (!f) return
-    const reduit = await reduirePhoto(f, 1280)
-    setPhoto({ fichier: reduit, apercu: URL.createObjectURL(reduit) })
-  }
+  // Aperçu du modèle importé : libéré quand il est remplacé ou en quittant la page.
+  useEffect(() => () => void (modelePerso && URL.revokeObjectURL(modelePerso.apercu)), [modelePerso])
 
-  // Vide le champ après lecture : la même photo peut être choisie à nouveau.
-  function choisirDepuis(ev: ChangeEvent<HTMLInputElement>) {
-    void choisir(ev.target.files?.[0])
-    ev.target.value = ""
-  }
+  // L'étape de paiement prend le focus : elle est annoncée et lue tout de suite.
+  useEffect(() => {
+    if (paiement) blocPaiement.current?.focus()
+  }, [paiement])
 
   function envoyer(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
-    if (!photo) return setErreur(e.erreurs.photo)
-    const d = new FormData(ev.currentTarget)
-    d.set("photo", photo.fichier)
+    if (VUES_REQUISES.some((v) => !photos[v])) return setErreur(e.erreurs.vues)
+    if (slug === "perso" && !modelePerso) return setErreur(e.erreurs.modele)
+    // Essai payant : l'étape de paiement s'affiche d'abord.
+    if (payant) return setPaiement(true)
+    lancer(false)
+  }
+
+  function lancer(paye: boolean) {
+    if (!formulaire.current) return
+    const d = new FormData(formulaire.current)
+    for (const v of VUES) {
+      const p = photos[v]
+      if (p) d.set(v === "face" ? "photo" : `vue_${v}`, p.fichier)
+    }
+    if (paye) d.set("paiement", "accepte")
+    if (slug === "perso" && modelePerso) d.set("modele_photo", modelePerso.fichier)
+    const gratuit = !payant
+    setPaiement(false)
     demarrer(async () => {
       const res = await creerEssai(d)
+      if (res.erreur === "paiement") {
+        setRestants(0)
+        setPaiement(true)
+        return
+      }
       if (res.erreur || !res.id || !res.photo || !coiffure) {
         setErreur(e.erreurs[res.erreur ?? "photo"])
-        if (res.erreur === "credits") setRestants(0)
         return
       }
       setErreur(null)
-      setRestants((n) => Math.max(0, n - 1))
+      // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
+      if (gratuit && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, toutes: plusieursVues, coiffure })
     })
   }
 
   function recommencer() {
     setResultat(null)
     setSupprime(false)
-    setPhoto(null)
+    setToutes(false)
+    setPaiement(false)
+    Object.values(photos).forEach((p) => p && URL.revokeObjectURL(p.apercu))
+    setPhotos({})
   }
+
+  const image = resultat?.rendu?.resultat ?? null
+  const rendues = resultat?.rendu?.vues ?? []
+  const nonRendues = (resultat?.vues ?? []).filter((src) => !rendues.some((r) => r.vue === nomVue(src)))
+  const suggestions = (resultat?.rendu?.suggestions ?? []).flatMap((s) => coiffures.filter((c) => c.slug === s))
 
   if (resultat)
     return (
@@ -86,6 +162,15 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           </p>
         ) : (
           <>
+            {image ? (
+              <AvantApresFixe
+                avant={resultat.apercu}
+                apres={image}
+                altAvant={e.photo}
+                altApres={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)}
+                className="mx-auto max-w-3xl"
+              />
+            ) : (
             <div className="grid grid-cols-2 gap-3">
               <figure>
                 {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
@@ -93,15 +178,63 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
                 <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">{e.photo}</figcaption>
               </figure>
               <figure>
-                <Modele coiffure={resultat.coiffure} />
+                <Modele coiffure={resultat.coiffure} apercu={modelePerso?.apercu} />
                 <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">
                   {e.modele} : {resultat.coiffure.nom}
                 </figcaption>
               </figure>
             </div>
-            <p className="text-[0.875rem] text-muted-foreground">{e.resultatNote}</p>
+            )}
+            {rendues.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[0.9375rem] font-semibold">{e.vuesRendues}</p>
+                <ul className="grid grid-cols-1 gap-6">
+                  {rendues.map((r) => {
+                    const avant = resultat.vues.find((src) => nomVue(src) === r.vue) ?? r.resultat
+                    return (
+                      <li key={r.vue}>
+                        <AvantApresFixe
+                          avant={avant}
+                          apres={r.resultat}
+                          altAvant={e.vues.noms[r.vue]}
+                          altApres={`${e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} · ${e.vues.noms[r.vue]}`}
+                        />
+                        <p className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.vues.noms[r.vue]}</p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+            {nonRendues.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[0.9375rem] font-semibold">{e.vues.autresVues}</p>
+                {resultat.toutes && image && <p className="text-[0.875rem] text-muted-foreground">{e.vueNonRendue}</p>}
+                <ul className="grid grid-cols-4 gap-2">
+                  {nonRendues.map((src) => (
+                    <li key={src}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
+                      <img src={src} alt={e.vues.noms[nomVue(src)]} className="aspect-[4/5] w-full rounded-lg bg-muted object-cover" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {resultat.plafond && (
+              <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
+                {e.plafondAtteint}
+              </p>
+            )}
+            {resultat.rendu && (
+              <ExplicationRendu
+                statut={resultat.rendu.statut}
+                message={langue === "fr" ? resultat.rendu.messageFr : resultat.rendu.messageEn}
+                suggestions={suggestions}
+              />
+            )}
+            <p className="text-[0.875rem] text-muted-foreground">{image ? e.resultatNoteRendu : e.resultatNote}</p>
             <div className="border-t border-border pt-5">
-              <ChoixPresentation essaiId={resultat.id} accord={null} onSupprime={() => setSupprime(true)} />
+              <ChoixPresentation essaiId={resultat.id} accord={null} compact={!image && !!resultat.rendu} onSupprime={() => setSupprime(true)} />
             </div>
           </>
         )}
@@ -109,11 +242,9 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
           <Button asChild>
             <LienLocal href="/professionnels">{e.trouverPro}</LienLocal>
           </Button>
-          {restants > 0 && (
-            <Button variant="outline" onClick={recommencer}>
-              {e.autreEssai}
-            </Button>
-          )}
+          <Button variant="outline" onClick={recommencer}>
+            {e.autreEssai}
+          </Button>
           <Button asChild variant="ghost">
             <LienLocal href="/essai/mes-essais">{e.mesEssais}</LienLocal>
           </Button>
@@ -121,11 +252,18 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
       </div>
     )
 
+  const autresVues = VUES.filter((v) => v !== "face" && photos[v]).length
+  const plusieursVues = toutes && autresVues > 0
+  const payant = plusieursVues || restants === 0
+  const prix = fcfa(plusieursVues ? PRIX_ESSAI.coiffureVues : PRIX_ESSAI.coiffure, langue)
+  const attente = enCours && photo && coiffure
   return (
-    <form onSubmit={envoyer} className="space-y-5">
-      <h2 className="text-lg font-bold">{e.formulaireTitre}</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
+    <>
+      {attente && <AttenteEssai coiffure={coiffure.nom} plusieursVues={plusieursVues} />}
+      {/* Caché sans être retiré pendant l'attente : la photo et les accords restent si l'essai échoue. */}
+      <form ref={formulaire} onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
+        <h2 className="text-lg font-bold">{e.formulaireTitre}</h2>
+        <div className="grid grid-cols-[1fr_7rem] items-start gap-3 sm:grid-cols-[1fr_9rem]">
           <Champ id="coiffure" label={e.coiffure}>
             <select
               id="coiffure"
@@ -138,6 +276,7 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
               <option value="" disabled>
                 {e.choisirCoiffure}
               </option>
+              <option value="perso">{e.importModele.option}</option>
               {coiffures.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.nom}
@@ -145,69 +284,133 @@ export function FormulaireEssai({ coiffures, initiale, gratuitsRestants }: { coi
               ))}
             </select>
           </Champ>
-          {coiffure && <Modele coiffure={coiffure} />}
+          {coiffure && <Modele coiffure={coiffure} apercu={modelePerso?.apercu} />}
         </div>
-        <div className="space-y-2">
-          <p className="text-[0.9375rem] font-semibold">{e.photo}</p>
-          <label
-            className={cn(
-              "relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed bg-muted p-3 text-center transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20",
-              photo ? "border-accent-strong" : "border-input hover:border-accent-strong",
-            )}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi */}
-            {photo && <img src={photo.apercu} alt="" className="absolute inset-0 h-full w-full animate-in object-cover duration-300 fade-in-0" />}
-            {/* Sans « capture » : le téléphone propose l'appareil photo ou la galerie. */}
-            <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
-            {!photo && <CameraIcon aria-hidden="true" className="size-6 text-muted-foreground" />}
-            <span className={cn("relative rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold", photo && "bg-card/90 whitespace-nowrap shadow-soft")}>
-              {photo ? e.changerPhoto : e.choisirPhoto}
-            </span>
+        {slug === "perso" && <ImportModele photo={modelePerso} onChange={setModelePerso} />}
+        <PriseDeVues photos={photos} onChange={setPhotos} />
+
+        {coiffure?.barbe && (
+          <Choix nom="barbe" titre={e.choix.barbeTitre} valeur={barbe} onChange={setBarbe} options={[["garder", e.choix.barbe.garder], ["modele", e.choix.barbe.modele]]} />
+        )}
+        <Choix nom="contour" titre={e.choix.contourTitre} valeur={contour} onChange={setContour} options={[["garder", e.choix.contour.garder], ["modele", e.choix.contour.modele]]} />
+        <ChoixCouleur nom="couleur" couleurs={COULEURS_CHEVEUX} valeur={couleur} onChange={setCouleur} />
+        {autresVues > 0 && (
+          <Choix
+            nom="rendu"
+            titre={e.choix.renduTitre}
+            valeur={plusieursVues ? "toutes" : "face"}
+            onChange={(v) => setToutes(v === "toutes")}
+            options={[
+              ["face", e.choix.rendu.face],
+              ["toutes", e.choix.rendu.toutes.replace("{n}", String(autresVues + 1)).replace("{prix}", fcfa(PRIX_ESSAI.coiffureVues, langue))],
+            ]}
+            aide={e.choix.renduAide}
+          />
+        )}
+
+        <div className="space-y-1">
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
+            <input type="checkbox" name="majeur" value="oui" required className="mt-1 size-5 shrink-0 accent-accent-strong" />
+            {e.majeur}
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
+            <input type="checkbox" name="accordPhoto" value="oui" required className="mt-1 size-5 shrink-0 accent-accent-strong" />
+            {e.accordPhoto}
           </label>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
-          <input type="file" accept={TYPES_PHOTO} capture="user" className="sr-only" onChange={choisirDepuis} />
-          <CameraIcon aria-hidden="true" />
-          {e.prendrePhoto}
-        </label>
-        <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
-          <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
-          <ImagesIcon aria-hidden="true" />
-          {e.importerPhoto}
-        </label>
-      </div>
-      <p className="text-[0.8125rem] text-muted-foreground">{e.photoAide}</p>
 
-      <div className="space-y-1">
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
-          <input type="checkbox" name="majeur" value="oui" required className="mt-1 size-5 shrink-0 accent-accent-strong" />
-          {e.majeur}
-        </label>
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
-          <input type="checkbox" name="accordPhoto" value="oui" required className="mt-1 size-5 shrink-0 accent-accent-strong" />
-          {e.accordPhoto}
-        </label>
-      </div>
-
-      {erreur && (
-        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive">
-          {erreur}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button type="submit" size="lg" disabled={enCours || restants === 0}>
-          {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
-          {enCours ? e.enCours : e.lancer}
-        </Button>
-        <p className="text-[0.875rem] text-muted-foreground">{restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
-      </div>
-    </form>
+        {erreur && (
+          <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive">
+            {erreur}
+          </p>
+        )}
+        {paiement ? (
+          <div ref={blocPaiement} tabIndex={-1} role="region" aria-labelledby="paiement-titre" className="space-y-3 rounded-xl border border-border bg-secondary/60 px-4 py-4 outline-none">
+            <p id="paiement-titre" className="font-bold">
+              {e.paiement.titre}
+            </p>
+            <p className="text-[0.9375rem]">{(plusieursVues ? e.paiement.vues : e.paiement.plusDeGratuits).replace("{prix}", prix)}</p>
+            <p className="text-[0.875rem] text-muted-foreground">{test ? e.paiement.test : e.paiement.bientot}</p>
+            <div className="flex flex-wrap gap-2">
+              {test && (
+                <Button type="button" size="lg" onClick={() => lancer(true)}>
+                  {e.paiement.payer.replace("{prix}", prix)}
+                </Button>
+              )}
+              {plusieursVues && restants > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setToutes(false)
+                    setPaiement(false)
+                  }}
+                >
+                  {e.paiement.faceSeule}
+                </Button>
+              )}
+              <Button type="button" variant="ghost" onClick={() => setPaiement(false)}>
+                {e.paiement.retour}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button type="submit" size="lg" disabled={enCours || VUES_REQUISES.some((v) => !photos[v])}>
+              {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
+              {enCours ? e.enCours : e.lancer}
+            </Button>
+            <p className="text-[0.875rem] text-muted-foreground">{test ? e.illimite : restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
+          </div>
+        )}
+      </form>
+    </>
   )
 }
 
-function Modele({ coiffure }: { coiffure: CoiffureChoix }) {
+/** Question à choix unique, en pilules (boutons radio). */
+function Choix<T extends string>({
+  nom,
+  titre,
+  valeur,
+  options,
+  onChange,
+  aide,
+}: {
+  nom: string
+  titre: string
+  valeur: T
+  options: Array<[T, string]>
+  onChange: (v: T) => void
+  aide?: string
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[0.9375rem] font-semibold">{titre}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, libelle]) => (
+          <label
+            key={v}
+            className={cn(
+              "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[0.875rem] font-semibold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30",
+              valeur === v ? "border-accent-strong bg-secondary" : "border-border bg-card hover:border-accent-strong/40",
+            )}
+          >
+            <input type="radio" name={nom} value={v} checked={valeur === v} onChange={() => onChange(v)} className="sr-only" />
+            {libelle}
+          </label>
+        ))}
+      </div>
+      {aide && <p className="mt-2 text-[0.875rem] text-muted-foreground">{aide}</p>}
+    </fieldset>
+  )
+}
+
+function Modele({ coiffure, apercu }: { coiffure: CoiffureChoix; apercu?: string }) {
+  const { t } = useLangue()
+  if (coiffure.slug === "perso" && apercu)
+    // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) du modèle importé
+    return <img src={apercu} alt={t.essaiPhoto.importModele.apercu} className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
   if (!coiffure.photo)
     return (
       <span role="img" aria-label={coiffure.nom} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted p-3 text-center text-muted-foreground">
@@ -225,4 +428,10 @@ function Modele({ coiffure }: { coiffure: CoiffureChoix }) {
       className="aspect-[4/5] w-full animate-in rounded-xl object-cover duration-300 fade-in-0"
     />
   )
+}
+
+/** Nom de la vue à partir du chemin de sa photo (…/<id>-<vue>.webp). */
+function nomVue(src: string) {
+  const v = src.slice(src.lastIndexOf("-") + 1, -".webp".length)
+  return (VUES as readonly string[]).includes(v) ? (v as (typeof VUES)[number]) : "face"
 }

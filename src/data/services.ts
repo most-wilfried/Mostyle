@@ -28,8 +28,8 @@ export type Service = (typeof SERVICES)[number]
 export const ESSAI_SERVICE: Partial<Record<Service, "demonstration" | "a-venir">> = {
   coiffure: "demonstration",
   barbier: "demonstration",
-  ongles: "a-venir",
-  manucure: "a-venir",
+  ongles: "demonstration",
+  manucure: "demonstration",
   maquillage: "a-venir",
   microblading: "a-venir",
 }

@@ -107,7 +107,7 @@ export function Catalogue() {
               {t.coiffures.voirToutes}
             </Button>
             <Button asChild>
-              <LienLocal href="/#essai">{t.coiffures.essayerDemo}</LienLocal>
+              <LienLocal href="/essai?coiffure=perso">{t.coiffures.essayerDemo}</LienLocal>
             </Button>
           </div>
         </div>

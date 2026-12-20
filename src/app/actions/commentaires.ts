@@ -19,7 +19,7 @@ export type ResultatCommentaire = { ok?: boolean; erreur?: "acces" | "texte" | "
 function rafraichir() {
   revalidatePath("/[lang]/pro/[id]", "page")
   revalidatePath("/[lang]/membre/[id]", "page")
-  revalidatePath("/[lang]/admin", "page")
+  revalidatePath("/[lang]/admin", "layout")
 }
 
 export async function ajouterCommentaire(cibleId: string, texte: string, note: number | null): Promise<ResultatCommentaire> {

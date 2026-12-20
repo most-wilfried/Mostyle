@@ -33,6 +33,8 @@ export type CoiffureExemple = {
    * Fichier dans public/coiffures/. Source, auteur et licence aussi notés dans docs/images.md.
    */
   photo?: PhotoCoiffure & { autres?: PhotoCoiffure[] }
+  /** La coiffure comprend un travail de la barbe : la question sur la barbe est posée aussi aux coiffures pour femmes. */
+  barbe?: boolean
 }
 
 export type PhotoCoiffure = { fichier: string; largeur: number; hauteur: number; auteur: string; source: string; lien: string; licence: string }
@@ -283,6 +285,7 @@ const LISTE: CoiffureExemple[] = [
     resume: "Coupe classique courte avec une barbe dessinée et taillée.",
     entretien: "Taille de la barbe chaque semaine.",
     motsCles: ["barbe", "taille de barbe", "contours", "beard"],
+    barbe: true,
     en: { nom: "Short cut and trimmed beard", resume: "Short classic cut with a shaped, trimmed beard.", entretien: "Beard trim every week." },
   },
   {

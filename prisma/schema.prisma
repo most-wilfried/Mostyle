@@ -49,8 +49,11 @@ model User {
   signalements        Signalement[]
   essais              Essai[]
   consentements       Consentement[]
-  /// Essais gratuits déjà utilisés (2 au total). Ne diminue pas quand un essai est supprimé.
+  /// Essais gratuits de coiffure déjà utilisés (2 à l'ouverture du compte, jamais rechargés).
+  /// Ne diminue pas quand un essai est supprimé ; rendu seulement si l'essai n'a pas donné d'image.
   essaisGratuitsUtilises Int @default(0)
+  /// Essais gratuits d'ongles déjà utilisés (3 à l'ouverture du compte, comptés à part).
+  essaisOnglesGratuitsUtilises Int @default(0)
 
   @@map("user")
 }
@@ -379,14 +382,39 @@ model Essai {
   id                String    @id @default(cuid())
   userId            String
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Coiffure du catalogue (slug de src/data/coiffures.ts)
+  /// "coiffure" ou "ongles"
+  domaine           String    @default("coiffure")
+  /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles),
+  /// ou "perso" : modèle importé par la personne (fichier <id>-modele.webp, jamais publié)
   coiffure          String
+  /// "gratuit" (un des essais gratuits du compte) ou "test" (paiement simulé d'un compte de test)
+  paiement          String    @default("gratuit")
   /// Photo envoyée, réencodée en WebP sans métadonnées (chemin /medias/essais/…)
   photo             String
   largeur           Int
   hauteur           Int
-  /// "simulation" tant que le vrai rendu n'est pas branché, puis "pret" ou "echec"
+  /// Autres vues prises en direct, en plus de la face : "gauche", "droite", "dessus", "arriere"
+  /// (fichiers <id>-<vue>.webp à côté de la photo de face)
+  vues              String[]  @default([])
+  /// Vues rendues avec la coiffure, en plus de la face (fichiers <id>-<vue>-resultat.webp)
+  vuesRendues       String[]  @default([])
+  /// Choix de la personne : "garder" sa barbe ou la tailler comme le "modele" ; même chose pour le contour
+  barbe             String?
+  contour           String?
+  /// Couleur demandée : slug de src/data/couleurs.ts ou couleur de la palette (#rrggbb) ; vide = couleur du modèle
+  couleur           String?
+  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image),
+  /// "infidele" (coiffure pas assez reconnaissable sur le résultat, pas d'image) ou "echec"
   statut            String    @default("simulation")
+  /// Image du rendu (chemin /medias/essais/…-resultat.webp), si le rendu a été calculé
+  resultat          String?
+  /// Ce qui a pu être réalisé : "complet", "adapte" (selon les cheveux ou la barbe de la personne) ou "impossible"
+  faisabilite       String?
+  /// Explication donnée à la personne quand tout n'a pas pu être réalisé
+  messageFr         String?
+  messageEn         String?
+  /// Coiffures du catalogue proposées à la place (slugs)
+  suggestions       String[]  @default([])
   /// Accord pour montrer l'essai dans les présentations des coiffures : null = pas encore répondu
   accordPresentation Boolean?
   /// Date de suppression automatique ; vide si la personne a accepté la présentation
@@ -414,4 +442,49 @@ model Consentement {
 
   @@index([userId, type, creeLe])
   @@map("consentement")
+}
+
+/// Journal de chaque appel au service de rendu (coût estimé, pour le plafond de dépense).
+model AppelRendu {
+  id          String   @id @default(cuid())
+  userId      String?
+  essaiId     String?
+  /// "fal"
+  fournisseur String
+  /// Modèle appelé, par exemple "fal-ai/flux-2/edit"
+  modele      String
+  /// Identifiant de la requête chez le fournisseur
+  requete     String?
+  /// "ok" ou "echec"
+  statut      String
+  erreur      String?
+  /// Coût estimé en millièmes de dollar (35 = 0,035 $)
+  coutMilliDollars Int
+  dureeMs     Int?
+  creeLe      DateTime @default(now())
+
+  @@index([creeLe])
+  @@map("appel_rendu")
+}
+
+/// Une page vue, pour les statistiques du tableau de bord. Sans cookie et sans adresse IP :
+/// « visiteur » est une empreinte qui change chaque jour (impossible de suivre quelqu'un d'un jour à l'autre).
+model Visite {
+  id        String   @id @default(cuid())
+  /// Chemin sans la langue ni les paramètres : "/coiffures", "/pro/[id]"
+  chemin    String
+  /// Empreinte du jour (16 caractères), pour compter les visiteurs uniques
+  visiteur  String
+  /// "mobile", "tablette" ou "ordinateur"
+  appareil  String
+  /// "fr" ou "en"
+  langue    String
+  /// Domaine du site d'où vient la personne (google.com, facebook.com…), vide si direct ou interne
+  source    String?
+  /// Vrai si la personne était connectée
+  connecte  Boolean  @default(false)
+  creeLe    DateTime @default(now())
+
+  @@index([creeLe])
+  @@map("visite")
 }

@@ -34,7 +34,7 @@ export async function Professionnels() {
         </div>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {professionnelsEn(langue).filter((pro) => A_LA_UNE.includes(pro.id)).map((pro) => (
-            <li key={pro.id} className="apparition">
+            <li key={pro.id} className="apparition max-sm:nth-[n+4]:hidden">
               <CarteProfessionnel pro={pro} langue={langue} t={t} />
             </li>
           ))}

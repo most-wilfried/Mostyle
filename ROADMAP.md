@@ -65,10 +65,25 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Boutons « Essayer » et « Trouver un professionnel »
 
 ### 5. Parcours d'essai, simulé
-- [x] Consentement (18 ans ou plus, usage de la photo), prise de photo ou import, photo convertie en WebP sans métadonnées
+- [x] Consentement (18 ans ou plus, usage des photos), photos converties en WebP sans métadonnées
+- [x] Photos prises en direct dans la page, sans galerie : face obligatoire, puis profils, dessus et arrière si possible ; repère par vue, photo trop sombre refusée, appareil photo du téléphone en secours
+- [x] Consigne de retouche plus franche, vérification du résultat (aucune image montrée si la coiffure ne se reconnaît pas), message quand le budget du mois est atteint
+- [x] Rendu de chaque vue au choix (« Ma photo de face » ou « Toutes mes photos ») : face d'abord, puis les autres à partir d'elle, chaque vue vérifiée
+- [x] Questions avant l'essai : garder sa barbe ou la tailler comme le modèle, garder son contour ou le refaire
+- [x] Retouche avec Nano Banana Pro par défaut ; raccord du front progressif, yeux, nez et bouche toujours d'origine
+- [x] Nouvel écran d'attente (anneau lumineux, lettres, étapes)
+- [ ] Vues des coiffures du catalogue (photos de profil et de dessus des modèles)
 - [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
 - [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
-- [x] Page « Mes essais » : changer d'avis, supprimer ; 2 essais gratuits, puis crédits (à venir)
+- [x] Page « Mes essais » : changer d'avis, supprimer
+- [x] Essais gratuits par domaine (2 pour la coiffure, 3 pour les ongles), une seule fois à l'ouverture du compte ; ensuite payant, et l'essai sur plusieurs vues toujours payant (prix d'exemple : 300, 1 000 et 200 FCFA) ; paiement simulé pour les comptes de test, bloqué pour les autres tant que le paiement en ligne n'existe pas
+- [x] Changer la couleur du modèle (couleurs courantes ou palette), coiffure et ongles
+- [x] Importer son propre modèle (coiffure ou ongles) s'il n'est pas sur la plateforme
+- [x] « Mes essais » visible dans la barre, essais rangés par section (coiffure, ongles, maquillage)
+- [x] Liens vérifiés pour les visiteurs, client(e)s, professionnel(le)s et l'équipe ; « Essayer » mène au vrai essai, « Essayer sur moi » part de la réalisation choisie
+- [x] Cartes vides retirées (vues sans photo, tarifs et horaires vides, carte vêtements)
+- [ ] Galerie publique des essais partagés, avec l'accord de la personne
+- [ ] Paiement en ligne (Mobile Money), essais offerts par un(e) professionnel(le), primes
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
 ### 6. Vitrine des professionnels
@@ -98,7 +113,12 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Gestion des travaux, des tarifs et des disponibilités
 
 ### 12. Espace administrateur
-- [ ] Vérification des professionnels, signalements, catalogue
+- [x] Tableau de bord : chiffres clés comparés à la période d'avant, courbes sur 7, 30, 90 jours ou 12 mois (visites, affluence par heure, inscriptions, essais, coût), pages vues, sources, appareils
+- [x] Mesure d'audience maison, sans cookie ni adresse IP
+- [x] Menu admin : vue d'ensemble, professionnel(le)s, utilisateurs (recherche), avis et signalements, notifications
+- [ ] Protection renforcée : code à 6 chiffres, session courte, journal des actions
+- [ ] Dossier de vérification des professionnel(le)s, messagerie avec l'équipe, attestation PDF
+- [ ] Catalogue
 
 ### 13. Finitions
 - [x] Pages légales, contact et erreur 404 (informations légales à fournir)
@@ -131,7 +151,11 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 ## Ensuite
 
 - [ ] Prestations à domicile, avec vérification d'identité et alertes
-- [ ] Essai d'ongles, de maquillage et de microblading par IA
+- [x] Essai d'ongles : photo de la main en direct, 10 modèles d'exemple, seuls les ongles repeints (FLUX Pro Fill), vérification du résultat
+- [x] Ongles : une main, les deux mains sur une photo, ou deux prises (gauche et droite)
+- [x] Photos sous licence des modèles d'ongles (15 modèles, Unsplash)
+- [x] Page publique « Ongles » et carte Ongles sur l'accueil ; prestations reliées à leurs modèles
+- [ ] Essai de maquillage, puis de microblading
 - [ ] Dressing virtuel (en attente)
 
 ## Rythme proposé

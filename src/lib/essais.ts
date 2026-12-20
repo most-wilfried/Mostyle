@@ -1,6 +1,6 @@
 import "server-only"
 
-import { rm } from "node:fs/promises"
+import { readdir, rm } from "node:fs/promises"
 import path from "node:path"
 
 import { prisma } from "@/lib/prisma"
@@ -52,15 +52,15 @@ export function dateSuppression(depuis = new Date()) {
   return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)
 }
 
-/** Efface la photo d'un essai et son rendu sur le disque (le nom ne peut pas sortir du dossier). */
+/**
+ * Efface tous les fichiers d'un essai sur le disque : photos, vues, modèle importé, résultats
+ * (tous commencent par l'identifiant de l'essai ; le nom ne peut pas sortir du dossier).
+ */
 export async function effacerFichierEssai(userId: string, essaiId: string) {
   if (!ID.test(userId) || !ID.test(essaiId)) return
-  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}.webp`), { force: true })
-  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-resultat.webp`), { force: true })
-  for (const v of VUES_ESSAI) {
-    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}.webp`), { force: true })
-    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}-resultat.webp`), { force: true })
-  }
+  const dossier = path.join(DOSSIER_ESSAIS, userId)
+  const fichiers = await readdir(dossier).catch(() => [] as string[])
+  for (const f of fichiers) if (f === `${essaiId}.webp` || f.startsWith(`${essaiId}-`)) await rm(path.join(dossier, f), { force: true })
 }
 
 /** Supprime les essais dont la date de conservation est passée (fichiers compris). */

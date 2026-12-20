@@ -384,7 +384,8 @@ model Essai {
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// "coiffure" ou "ongles"
   domaine           String    @default("coiffure")
-  /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles)
+  /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles),
+  /// ou "perso" : modèle importé par la personne (fichier <id>-modele.webp, jamais publié)
   coiffure          String
   /// "gratuit" (un des essais gratuits du compte) ou "test" (paiement simulé d'un compte de test)
   paiement          String    @default("gratuit")
@@ -400,6 +401,8 @@ model Essai {
   /// Choix de la personne : "garder" sa barbe ou la tailler comme le "modele" ; même chose pour le contour
   barbe             String?
   contour           String?
+  /// Couleur demandée : slug de src/data/couleurs.ts ou couleur de la palette (#rrggbb) ; vide = couleur du modèle
+  couleur           String?
   /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image),
   /// "infidele" (coiffure pas assez reconnaissable sur le résultat, pas d'image) ou "echec"
   statut            String    @default("simulation")

@@ -10,12 +10,12 @@ import sharp from "sharp"
 import { COIFFURES } from "@/data/coiffures"
 import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest, VUES_ESSAI, VUES_FACULTATIVES, type VueEssai } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
-import { renduPossible, rendreEssai, type Rendu } from "@/lib/rendu-essai"
+import { etatRendu, rendreEssai, type Rendu } from "@/lib/rendu-essai"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
- * Essai de coiffure sur les photos d'une personne, prises en direct : la face (champ "photo"),
- * les deux profils, le dessus de la tête et, si la personne le veut, l'arrière (champs "vue_<nom>").
+ * Essai de coiffure sur les photos d'une personne, prises en direct : la face (champ "photo", obligatoire)
+ * et, si la personne le peut, les deux profils, le dessus et l'arrière de la tête (champs "vue_<nom>").
  * La photo est réencodée par le serveur en WebP (1280 px au plus) : cela retire toutes
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
  * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
@@ -24,7 +24,16 @@ import { utilisateurCourant } from "@/lib/session"
  */
 
 export type ErreurEssai = "acces" | "coiffure" | "photo" | "vues" | "format" | "accord" | "credits" | "quota"
-export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; vues?: string[]; rendu?: Rendu | null; ok?: boolean }
+export type ResultatEssai = {
+  erreur?: ErreurEssai
+  id?: string
+  photo?: string
+  vues?: string[]
+  rendu?: Rendu | null
+  /** Compte de test dont le vrai rendu est coupé : plafond de dépense du mois atteint. */
+  plafond?: boolean
+  ok?: boolean
+}
 
 const TAILLE_MAX = 8 * 1024 * 1024
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -105,14 +114,15 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
 
   // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
   let rendu: Rendu | null = null
-  if (await renduPossible(u.email)) {
+  const etat = await etatRendu(u.email)
+  if (etat === "actif") {
     rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure })
     const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
     await prisma.essai.update({ where: { id }, data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions } })
     // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
     if (!resultat && !test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
   }
-  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu, plafond: etat === "plafond" }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

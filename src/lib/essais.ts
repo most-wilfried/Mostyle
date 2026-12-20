@@ -18,10 +18,11 @@ export const CONSERVATION_JOURS = 30
 /** Version des textes d'accord : à changer quand leur contenu change. */
 export const VERSION_ACCORDS = "2026-12-13b"
 
-/** Vues prises en direct en plus de la face. L'arrière de la tête est facultatif. */
+/** Vues prises en direct en plus de la face. */
 export const VUES_ESSAI = ["gauche", "droite", "dessus", "arriere"] as const
 export type VueEssai = (typeof VUES_ESSAI)[number]
-export const VUES_FACULTATIVES: readonly VueEssai[] = ["arriere"]
+/** Toutes les vues en plus de la face sont facultatives : la personne est souvent seule pour les prendre. */
+export const VUES_FACULTATIVES: readonly VueEssai[] = ["gauche", "droite", "dessus", "arriere"]
 
 export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 

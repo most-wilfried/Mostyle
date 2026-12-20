@@ -273,7 +273,7 @@ export const en: Dictionnaire = {
       comment: "How it works",
       etapes: [
         "You choose a hairstyle from the catalogue.",
-        "You take 4 live photos: front, left profile, right profile, top. The back is optional.",
+        "You take a live photo from the front and, if you can, the profiles and the top of your head.",
         "You compare, then find a professional to do it.",
       ],
       engagements: [
@@ -501,7 +501,7 @@ export const en: Dictionnaire = {
     vues: {
       titre: "Your photos",
       avancement: "{n} of {total}",
-      aide: "Taken live, well lit, hair visible. For the profiles, top and back, ask someone to help if you can.",
+      aide: "Only the front photo is required: well lit, phone at eye level, top of the head visible. The profiles and the top give a fuller preview: ask someone to help if you can.",
       noms: { face: "Front", gauche: "Left profile", droite: "Right profile", dessus: "Top", arriere: "Back" },
       consignes: {
         face: "Look straight ahead, with your face inside the guide.",
@@ -512,6 +512,7 @@ export const en: Dictionnaire = {
       },
       commencer: "Take my photos",
       continuer: "Continue the photos",
+      conseille: "Recommended",
       facultatif: "Optional",
       prendre: "Take the photo",
       reprendre: "Retake",
@@ -552,6 +553,8 @@ export const en: Dictionnaire = {
     impossibleTitre: "This style is not achievable with your current hair",
     suggestionsTitre: "Achievable styles to try",
     echecRendu: "The result could not be created this time. Your free try-on is given back: you can try again.",
+    infideleRendu: "This hairstyle could not be applied faithfully enough to your photo: no image is shown, so as not to give you the wrong idea. Your free try-on is given back. A well-lit front photo, with the phone at eye level, can help.",
+    plafondAtteint: "Test account: this month's try-on budget is used up. The hairstyle is shown next to your photo, not applied to it.",
     glisser: "Drag the slider to compare before and after.",
     questionTitre: "May we use this try-on to showcase hairstyles on Mostyle?",
     questionTexte: "It could serve as an example for other clients. You can change your mind at any time in “My try-ons”.",
@@ -576,7 +579,7 @@ export const en: Dictionnaire = {
       acces: "Your session has expired. Sign in again, then retry.",
       coiffure: "Choose a hairstyle from the list.",
       photo: "A photo is too large (8 MB max). Retake it.",
-      vues: "Take the 4 photos: front, left profile, right profile and top.",
+      vues: "Take at least the front photo.",
       format: "This photo could not be read. Try a JPEG, PNG or WebP photo.",
       accord: "Tick both boxes to continue.",
       credits: "Your 2 free try-ons are used. Credits for more try-ons are coming soon.",

@@ -9,8 +9,8 @@ import { reduirePhoto } from "@/lib/image-navigateur"
 import { cn } from "@/lib/utils"
 
 /*
- * Prise des photos de l'essai, en direct : la face, les deux profils, le dessus de la tête
- * et, si la personne le veut, l'arrière. Pas de choix dans la galerie.
+ * Prise des photos de l'essai, en direct : la face (obligatoire), puis, si la personne le peut,
+ * les deux profils, le dessus et l'arrière de la tête. Pas de choix dans la galerie.
  * La caméra s'ouvre dans la page, avec un repère à suivre pour chaque vue.
  * Si la caméra ne peut pas s'ouvrir dans la page (navigateur ancien, page non sécurisée),
  * l'appareil photo du téléphone s'ouvre à la place (champ « capture »).
@@ -18,7 +18,10 @@ import { cn } from "@/lib/utils"
 
 export const VUES = ["face", "gauche", "droite", "dessus", "arriere"] as const
 export type Vue = (typeof VUES)[number]
-export const VUES_REQUISES: readonly Vue[] = ["face", "gauche", "droite", "dessus"]
+/** Seule la face est obligatoire : la personne est souvent seule pour prendre les autres vues. */
+export const VUES_REQUISES: readonly Vue[] = ["face"]
+/** Vues proposées à la suite de la face ; l'arrière reste à la demande. */
+const VUES_CONSEILLEES: readonly Vue[] = ["face", "gauche", "droite", "dessus"]
 export type Photos = Partial<Record<Vue, { fichier: File; apercu: string }>>
 
 /** Caméra conseillée pour chaque vue : celle de devant pour se voir, celle de dos pour qui aide. */
@@ -31,7 +34,7 @@ export function PriseDeVues({ photos, onChange }: { photos: Photos; onChange: (p
   const v = t.essaiPhoto.vues
   const [ouverte, setOuverte] = useState<Vue | null>(null)
 
-  const suivante = (apres: Vue, p: Photos) => VUES.find((x, i) => i > VUES.indexOf(apres) && !p[x] && VUES_REQUISES.includes(x)) ?? null
+  const suivante = (apres: Vue, p: Photos) => VUES.find((x, i) => i > VUES.indexOf(apres) && !p[x] && VUES_CONSEILLEES.includes(x)) ?? null
 
   function garder(vue: Vue, fichier: File) {
     const ancienne = photos[vue]
@@ -41,13 +44,13 @@ export function PriseDeVues({ photos, onChange }: { photos: Photos; onChange: (p
     setOuverte(suivante(vue, p))
   }
 
-  const faites = VUES_REQUISES.filter((x) => photos[x]).length
+  const faites = VUES_CONSEILLEES.filter((x) => photos[x]).length
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-[0.9375rem] font-semibold">{v.titre}</p>
-        <p className="text-[0.875rem] text-muted-foreground">{v.avancement.replace("{n}", String(faites)).replace("{total}", String(VUES_REQUISES.length))}</p>
+        <p className="text-[0.875rem] text-muted-foreground">{v.avancement.replace("{n}", String(faites)).replace("{total}", String(VUES_CONSEILLEES.length))}</p>
       </div>
       <p className="text-[0.875rem] text-muted-foreground">{v.aide}</p>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -70,15 +73,15 @@ export function PriseDeVues({ photos, onChange }: { photos: Photos; onChange: (p
                   {v.noms[x]}
                   {p && <CheckIcon aria-hidden="true" className="ml-1 inline size-3.5 text-accent-strong" />}
                 </span>
-                {!VUES_REQUISES.includes(x) && !p && <span className="relative text-[0.8125rem] text-muted-foreground">{v.facultatif}</span>}
+                {!VUES_REQUISES.includes(x) && !p && <span className="relative text-[0.8125rem] text-muted-foreground">{VUES_CONSEILLEES.includes(x) ? v.conseille : v.facultatif}</span>}
                 <span className="sr-only">{p ? v.reprendre : v.prendre}</span>
               </button>
             </li>
           )
         })}
       </ul>
-      {!ouverte && faites < VUES_REQUISES.length && (
-        <Button type="button" variant="outline" onClick={() => setOuverte(VUES_REQUISES.find((x) => !photos[x]) ?? "face")}>
+      {!ouverte && faites < VUES_CONSEILLEES.length && (
+        <Button type="button" variant="outline" onClick={() => setOuverte(VUES_CONSEILLEES.find((x) => !photos[x]) ?? "face")}>
           <CameraIcon aria-hidden="true" />
           {faites === 0 ? v.commencer : v.continuer}
         </Button>

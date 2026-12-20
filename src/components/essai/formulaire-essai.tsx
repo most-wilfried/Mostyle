@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils"
 export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; largeur: number; hauteur: number } | null }
 
 /*
- * Essai sur photo : coiffure, photos prises en direct (face, profils, dessus, arrière facultatif), deux accords, puis le résultat (simulation)
+ * Essai sur photo : coiffure, photos prises en direct (face obligatoire ; profils, dessus et arrière facultatifs), deux accords, puis le résultat (simulation)
  * et la question sur la présentation des coiffures.
  */
 export function FormulaireEssai({
@@ -42,7 +42,7 @@ export function FormulaireEssai({
   const photo = photos.face ?? null
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; vues: string[]; rendu: Rendu | null; coiffure: CoiffureChoix } | null>(null)
+  const [resultat, setResultat] = useState<{ id: string; apercu: string; vues: string[]; rendu: Rendu | null; plafond: boolean; coiffure: CoiffureChoix } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
   const coiffure = coiffures.find((c) => c.slug === slug) ?? null
@@ -73,7 +73,7 @@ export function FormulaireEssai({
       // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
       if (!illimite && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, coiffure })
     })
   }
 
@@ -139,6 +139,11 @@ export function FormulaireEssai({
                   ))}
                 </ul>
               </div>
+            )}
+            {resultat.plafond && (
+              <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
+                {e.plafondAtteint}
+              </p>
             )}
             {resultat.rendu && (
               <ExplicationRendu

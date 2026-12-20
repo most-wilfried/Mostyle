@@ -19,7 +19,7 @@ export function ExplicationRendu({
 }) {
   const { t } = useLangue()
   const e = t.essaiPhoto
-  const texte = statut === "echec" ? e.echecRendu : message
+  const texte = statut === "echec" ? e.echecRendu : statut === "infidele" ? e.infideleRendu : message
   if (!texte && suggestions.length === 0) return null
   return (
     <div role="status" className="space-y-3 rounded-xl border border-border bg-secondary/60 px-4 py-3.5">

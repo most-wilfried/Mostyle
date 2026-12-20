@@ -275,7 +275,7 @@ export const fr = {
       comment: "Comment ça marche",
       etapes: [
         "Vous choisissez une coiffure du catalogue.",
-        "Vous prenez en direct 4 photos : face, profil gauche, profil droit, dessus. L'arrière est facultatif.",
+        "Vous prenez en direct une photo de face et, si possible, les profils et le dessus de la tête.",
         "Vous comparez, puis trouvez un(e) professionnel(le) pour la réaliser.",
       ],
       engagements: [
@@ -503,7 +503,7 @@ export const fr = {
     vues: {
       titre: "Vos photos",
       avancement: "{n} sur {total}",
-      aide: "Prises en direct, bien éclairées, cheveux visibles. Pour les profils, le dessus et l'arrière, faites-vous aider si vous le pouvez.",
+      aide: "Seule la photo de face est obligatoire : bien éclairée, téléphone à hauteur des yeux, le haut de la tête visible. Les profils et le dessus donnent un aperçu plus complet : faites-vous aider si vous le pouvez.",
       noms: { face: "Face", gauche: "Profil gauche", droite: "Profil droit", dessus: "Dessus", arriere: "Arrière" },
       consignes: {
         face: "Regardez droit devant, le visage dans le repère.",
@@ -514,6 +514,7 @@ export const fr = {
       },
       commencer: "Prendre mes photos",
       continuer: "Continuer les photos",
+      conseille: "Conseillé",
       facultatif: "Facultatif",
       prendre: "Prendre la photo",
       reprendre: "Reprendre",
@@ -554,6 +555,8 @@ export const fr = {
     impossibleTitre: "Cette coiffure n'est pas réalisable avec vos cheveux actuels",
     suggestionsTitre: "Coiffures réalisables à essayer",
     echecRendu: "Le rendu n'a pas pu être créé cette fois. Votre essai gratuit vous est rendu : vous pouvez réessayer.",
+    infideleRendu: "Cette coiffure n'a pas pu être posée assez fidèlement sur votre photo : aucune image n'est montrée, pour ne pas vous donner une fausse idée. Votre essai gratuit vous est rendu. Une photo de face bien éclairée, téléphone à hauteur des yeux, peut aider.",
+    plafondAtteint: "Compte de test : le budget d'essais du mois est atteint. La coiffure est montrée à côté de votre photo, sans être posée dessus.",
     glisser: "Faites glisser le curseur pour comparer avant et après.",
     questionTitre: "Pouvons-nous utiliser cet essai pour présenter les coiffures sur Mostyle ?",
     questionTexte: "Il pourrait servir d'exemple aux autres client(e)s. Vous pouvez changer d'avis à tout moment dans « Mes essais ».",
@@ -578,7 +581,7 @@ export const fr = {
       acces: "Votre session a expiré. Reconnectez-vous, puis recommencez.",
       coiffure: "Choisissez une coiffure dans la liste.",
       photo: "Une photo est trop lourde (8 Mo au plus). Reprenez-la.",
-      vues: "Prenez les 4 photos : face, profil gauche, profil droit et dessus.",
+      vues: "Prenez au moins la photo de face.",
       format: "Cette photo n'a pas pu être lue. Essayez une photo JPEG, PNG ou WebP.",
       accord: "Cochez les deux cases pour continuer.",
       credits: "Vos 2 essais gratuits sont utilisés. Les crédits pour faire d'autres essais arrivent bientôt.",

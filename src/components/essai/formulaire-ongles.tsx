@@ -123,6 +123,22 @@ export function FormulaireOngles({
     })
   }
 
+  /** Même photo de main, autre modèle : retour au choix du modèle, les photos restent. */
+  const blocModeles = useRef<HTMLFieldSetElement>(null)
+  const versModeles = useRef(false)
+  function autreModele() {
+    versModeles.current = true
+    setResultat(null)
+    setSlug("")
+    setPaiement(false)
+  }
+  useEffect(() => {
+    if (!versModeles.current || resultat) return
+    versModeles.current = false
+    blocModeles.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    blocModeles.current?.querySelector("input")?.focus({ preventScroll: true })
+  }, [resultat])
+
   function recommencer() {
     setResultat(null)
     mains.forEach((p) => p && URL.revokeObjectURL(p.apercu))
@@ -177,11 +193,12 @@ export function FormulaireOngles({
         )}
         <p className="text-[0.875rem] text-muted-foreground">{resultat.rendu?.resultat ? o.resultatNoteRendu : o.resultatNote}</p>
         <div className="flex flex-wrap gap-2 border-t border-border pt-5">
-          <Button asChild>
-            <LienLocal href="/professionnels">{e.trouverPro}</LienLocal>
+          <Button onClick={autreModele}>{o.autreModele}</Button>
+          <Button asChild variant="outline">
+            <LienLocal href="/professionnels?service=ongles">{e.trouverPro}</LienLocal>
           </Button>
           <Button variant="outline" onClick={recommencer}>
-            {e.autreEssai}
+            {o.autreMain}
           </Button>
           <Button asChild variant="ghost">
             <LienLocal href="/essai/mes-essais">{e.mesEssais}</LienLocal>
@@ -200,7 +217,7 @@ export function FormulaireOngles({
       <form ref={formulaire} onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{o.formulaireTitre}</h2>
 
-        <fieldset>
+        <fieldset ref={blocModeles} className="scroll-mt-24">
           <legend className="mb-2 text-[0.9375rem] font-semibold">{o.modeles}</legend>
           {/* Photos des modèles, comme dans un catalogue : on choisit en voyant le modèle. */}
           <div className="grid grid-cols-2 gap-x-3 gap-y-4 min-[520px]:grid-cols-3">

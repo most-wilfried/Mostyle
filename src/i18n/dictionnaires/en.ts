@@ -524,6 +524,8 @@ export const en: Dictionnaire = {
     portfolio: { ouvrir: "Open the portfolio", fermer: "Close the portfolio", pied: "Portfolio" },
   },
   essaiOngles: {
+    autreModele: "Try another design",
+    autreMain: "Start again with another photo",
     titreMeta: "Try a nail design",
     titre: "Try a nail design on your hand",
     intro: "Choose a design, take a live photo of your hand, then compare. Your first 3 nail try-ons are free.",

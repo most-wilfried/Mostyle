@@ -526,6 +526,8 @@ export const fr = {
     portfolio: { ouvrir: "Ouvrir le portfolio", fermer: "Fermer le portfolio", pied: "Portfolio" },
   },
   essaiOngles: {
+    autreModele: "Essayer un autre modèle",
+    autreMain: "Recommencer avec une autre photo",
     titreMeta: "Essayer un modèle d'ongles",
     titre: "Essayez un modèle d'ongles sur votre main",
     intro: "Choisissez un modèle, prenez votre main en photo en direct, puis comparez. Les 3 premiers essais d'ongles sont gratuits.",

@@ -28,20 +28,23 @@ import {
  * 0. Modèle importé par la personne : il est d'abord décrit (Gemini 3.8 Flash), puis posé comme un modèle du catalogue.
  *    Couleur choisie : la couleur principale du modèle est remplacée, les autres restent.
  * 1. Repérage des ongles (SAM 3). Aucun ongle trouvé : la main n'est pas assez visible, pas de retouche.
- * 2. Pose guidée par la photo du modèle (Nano Banana) : la main et la photo du modèle sont envoyées
- *    ensemble, les ongles sont repeints d'après la photo. Si l'image rendue est décalée (recadrage),
- *    retouche avec masque (FLUX Pro Fill) d'après la description seule : la main ne peut pas bouger.
- * 3. Assemblage : la photo d'origine pixel pour pixel, sauf sur les ongles (bords adoucis).
+ * 2. Pose (Nano Banana, ou Pro avec RENDU_MODELE_ONGLES) : la main et la photo du modèle sont envoyées ensemble,
+ *    le modèle est posé tel quel ; un ongle absent du modèle (souvent le pouce) est adapté d'après les autres.
+ *    L'image rendue est recalée sur la photo (léger décalage ou zoom) ; si la main a bougé, rien n'est montré.
+ * 3. Assemblage : la photo d'origine pixel pour pixel, sauf sur les ongles et le bout des doigts (bords adoucis).
  * 4. Vérification (Gemini 3.8 Flash) : le modèle se reconnaît-il, la main est-elle intacte ?
  *    Sinon, aucune image n'est montrée.
  */
 
-const MODELE_RETOUCHE = "fal-ai/flux-pro/v1/fill"
-const MODELE_REFERENCE = "fal-ai/nano-banana/edit"
-/** Coûts estimés en millièmes de dollar (0,05 $ par mégapixel pour la retouche, envoyée à environ 1 Mpx). */
-const COUT = { retouche: 55, reference: 40, reperage: 5, verification: 12 }
-/** Pire cas : description d'un modèle importé, puis pour chaque photo repérage, pose guidée, retouche de secours et vérification. */
-const coutMax = (photos: number) => COUT.verification + photos * (COUT.reference + COUT.retouche + COUT.reperage + COUT.verification)
+/** Pose des ongles : Nano Banana par défaut, Nano Banana Pro avec RENDU_MODELE_ONGLES (plus cher, plus fidèle). */
+const POSES = { "fal-ai/nano-banana/edit": 40, "fal-ai/nano-banana-pro/edit": 150 } as const
+type ModelePose = keyof typeof POSES
+const MODELE_POSE: ModelePose =
+  process.env.RENDU_MODELE_ONGLES && process.env.RENDU_MODELE_ONGLES in POSES ? (process.env.RENDU_MODELE_ONGLES as ModelePose) : "fal-ai/nano-banana/edit"
+/** Coûts estimés en millièmes de dollar. */
+const COUT = { pose: POSES[MODELE_POSE], reperage: 5, verification: 12 }
+/** Pire cas : description d'un modèle importé, puis pour chaque photo repérage, pose et vérification. */
+const coutMax = (photos: number) => COUT.verification + photos * (COUT.pose + COUT.reperage + COUT.verification)
 /** Ressemblance minimale des contours (corrélation, de 0 à 1) hors des ongles, après recalage : en dessous, la main a bougé. Mesuré : 0,93 à 1 pour une image recalée, 0,53 pour une main tournée. */
 const RESSEMBLANCE_MIN = 0.8
 
@@ -72,42 +75,6 @@ async function decrireModele(c: Contexte, reference: Buffer): Promise<Pose> {
   return { nom: "the client's reference design", consigne, allonge: d.extended === true }
 }
 
-/** Taille d'envoi proche de 1 Mpx, au même format que la photo (le prix dépend des pixels). */
-function tailleEnvoi(largeur: number, hauteur: number) {
-  const ratio = Math.min(1, Math.sqrt((1024 * 1024) / (largeur * hauteur)))
-  const arrondi = (n: number) => Math.max(256, Math.round((n * ratio) / 16) * 16)
-  return { width: arrondi(largeur), height: arrondi(hauteur) }
-}
-
-/** Le service ne repeint que la zone blanche du masque : le reste de la photo est conservé. */
-async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, largeur: number, hauteur: number) {
-  const t = tailleEnvoi(largeur, hauteur)
-  const image = await sharp(photo).resize(t.width, t.height, { fit: "fill" }).png().toBuffer()
-  const masque = await sharp(zone, brut(largeur, hauteur)).resize(t.width, t.height, { fit: "fill", kernel: "nearest" }).png().toBuffer()
-  const d = await appeler<{ images: { url: string }[] }>(
-    c,
-    MODELE_RETOUCHE,
-    {
-      prompt:
-        `Close-up photo of the same hand with manicured fingernails: ${m.consigne}. ` +
-        "Every visible fingernail receives the design, including any nail not shown in the reference: it is completed in the same style as the others. " +
-        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the visible part, as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. The result must look natural. " +
-        (m.allonge
-          ? "The design uses nail extensions: each nail starts at the real cuticle and may extend past the fingertip in the design's shape, whatever the length of the natural nail. "
-          : "Each fingernail follows the shape and position of the real nail, with a natural cuticle line. ") +
-        "Photorealistic, lighting and reflections matching the rest of the photo. The fingers and skin stay unchanged.",
-      image_url: await enDataUri(image),
-      mask_url: `data:image/png;base64,${masque.toString("base64")}`,
-      num_images: 1,
-      output_format: "jpeg",
-      safety_tolerance: "2",
-      enhance_prompt: false,
-      sync_mode: true,
-    },
-    COUT.retouche,
-  )
-  return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
-}
 
 const COTE_ALIGNEMENT = 200
 
@@ -194,11 +161,11 @@ export async function aligner(photo: Buffer, rendu: Buffer, zone: Buffer, largeu
 async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zone: Buffer, m: Pose, largeur: number, hauteur: number) {
   const d = await appeler<{ images: { url: string }[] }>(
     c,
-    MODELE_REFERENCE,
+    MODELE_POSE,
     {
       prompt:
         "Image 1 is a photo of a client's hand. Image 2 shows the nail design the client wants. " +
-        "Repaint ONLY the fingernails of image 1 with the nail design of image 2: same colors, finish, nail art, and accent nails on the same fingers. " +
+        "Repaint ONLY the fingernails of image 1 with exactly the nail design of image 2: same colors, finish, nail art, shape and accent nails on the same fingers, as a skilled nail technician would apply it, with realistic gloss, depth and shadows. " +
         "A nail hidden or cut off in image 2 is completed in the same style as the others. " +
         "The thumb is often hidden or blurry in design photos: if so, design the thumbnail yourself so it matches the other nails (same base, colors and style) and looks the most harmonious. " +
         "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the visible part, as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. The result must look natural. " +
@@ -210,8 +177,9 @@ async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zon
       aspect_ratio: "auto",
       output_format: "png",
       sync_mode: true,
+      ...(MODELE_POSE === "fal-ai/nano-banana-pro/edit" ? { resolution: "1K" } : {}),
     },
-    COUT.reference,
+    COUT.pose,
   )
   const rendu = await sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
   const { image, ressemblance } = await aligner(photo, rendu, zone, largeur, hauteur)
@@ -278,14 +246,16 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Bu
     // Moins d'environ 0,05 % de la photo : pas d'ongle assez visible pour un essai fidèle.
     if (surface < n * 0.0005) return { statut: "impossible", resultat: null }
 
-    // Zone repeinte : les ongles, un peu élargis (bord de l'ongle), bien plus pour une pose d'ongles allongés.
-    const zone = await dilater(ongles, m.allonge ? cote / 45 : cote / 220, largeur, hauteur)
-    // Pose guidée par la photo du modèle ; si l'image rendue est décalée, retouche avec masque d'après la description.
-    const guidee = reference ? await poserAvecPhoto(e, original, reference, zone, m, largeur, hauteur) : null
-    if (guidee && !guidee.rendu) console.warn(`[rendu] essai d'ongles ${e.essaiId} : pose guidée décalée (ressemblance ${guidee.ecart.toFixed(3)}), retouche avec masque`)
-    const retouche = guidee?.rendu ?? (await repeindre(e, original, zone, m, largeur, hauteur))
-
-    const alpha = await sharp(zone, brut(largeur, hauteur)).blur(Math.max(0.6, cote / 900)).extractChannel(0).raw().toBuffer()
+    // Zone reprise de l'image rendue : les ongles et le bout des doigts (extensions, ombres), le reste reste la photo.
+    const zone = await dilater(ongles, m.allonge ? cote / 16 : cote / 45, largeur, hauteur)
+    if (!reference) return { statut: "echec", resultat: null }
+    const guidee = await poserAvecPhoto(e, original, reference, zone, m, largeur, hauteur)
+    if (!guidee.rendu) {
+      console.warn(`[rendu] essai d'ongles ${e.essaiId} : image rendue décalée (ressemblance ${guidee.ecart.toFixed(3)}), rien n'est montré`)
+      return { statut: "infidele", resultat: null }
+    }
+    const retouche = guidee.rendu
+    const alpha = await sharp(zone, brut(largeur, hauteur)).blur(Math.max(1, cote / 150)).extractChannel(0).raw().toBuffer()
     const sansAlpha = await sharp(retouche).removeAlpha().png().toBuffer()
     // En deux temps : sharp retire la transparence en fin de chaîne, ce qui effacerait le masque ajouté.
     const dessus = await sharp(sansAlpha).joinChannel(alpha, brut(largeur, hauteur)).png().toBuffer()

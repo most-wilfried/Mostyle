@@ -385,6 +385,9 @@ model Essai {
   photo             String
   largeur           Int
   hauteur           Int
+  /// Autres vues prises en direct, en plus de la face : "gauche", "droite", "dessus", "arriere"
+  /// (fichiers <id>-<vue>.webp à côté de la photo de face)
+  vues              String[]  @default([])
   /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image) ou "echec"
   statut            String    @default("simulation")
   /// Image du rendu (chemin /medias/essais/…-resultat.webp), si le rendu a été calculé

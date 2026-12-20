@@ -8,13 +8,14 @@ import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
 import { COIFFURES } from "@/data/coiffures"
-import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest } from "@/lib/essais"
+import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest, VUES_ESSAI, VUES_FACULTATIVES, type VueEssai } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
 import { renduPossible, rendreEssai, type Rendu } from "@/lib/rendu-essai"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
- * Essai de coiffure sur la photo d'une personne.
+ * Essai de coiffure sur les photos d'une personne, prises en direct : la face (champ "photo"),
+ * les deux profils, le dessus de la tête et, si la personne le veut, l'arrière (champs "vue_<nom>").
  * La photo est réencodée par le serveur en WebP (1280 px au plus) : cela retire toutes
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
  * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
@@ -22,11 +23,21 @@ import { utilisateurCourant } from "@/lib/session"
  * montrée à côté du modèle.
  */
 
-export type ErreurEssai = "acces" | "coiffure" | "photo" | "format" | "accord" | "credits" | "quota"
-export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; rendu?: Rendu | null; ok?: boolean }
+export type ErreurEssai = "acces" | "coiffure" | "photo" | "vues" | "format" | "accord" | "credits" | "quota"
+export type ResultatEssai = { erreur?: ErreurEssai; id?: string; photo?: string; vues?: string[]; rendu?: Rendu | null; ok?: boolean }
 
 const TAILLE_MAX = 8 * 1024 * 1024
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
+
+/** Réencode une photo en WebP (1280 px au plus) : retire les métadonnées, refuse ce qui n'est pas une image. */
+async function reencoder(f: File) {
+  const { data, info } = await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer({ resolveWithObject: true })
+  return { data, largeur: info.width, hauteur: info.height }
+}
 
 export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   const u = await utilisateurCourant()
@@ -37,6 +48,17 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   const f = d.get("photo")
   if (!(f instanceof File) || f.size === 0 || f.size > TAILLE_MAX) return { erreur: "photo" }
   if (!TYPES.includes(f.type)) return { erreur: "format" }
+  const autres: Array<[VueEssai, File]> = []
+  for (const v of VUES_ESSAI) {
+    const x = d.get(`vue_${v}`)
+    if (!(x instanceof File) || x.size === 0) {
+      if (VUES_FACULTATIVES.includes(v)) continue
+      return { erreur: "vues" }
+    }
+    if (x.size > TAILLE_MAX) return { erreur: "photo" }
+    if (!TYPES.includes(x.type)) return { erreur: "format" }
+    autres.push([v, x])
+  }
 
   const test = estCompteTest(u.email)
   const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000)
@@ -44,13 +66,10 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
 
   // Réencodage avant de consommer un essai gratuit : une image illisible ne coûte rien.
   let image: { data: Buffer; largeur: number; hauteur: number }
+  const vues: Array<[VueEssai, Buffer]> = []
   try {
-    const { data, info } = await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 40_000_000 })
-      .rotate()
-      .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toBuffer({ resolveWithObject: true })
-    image = { data, largeur: info.width, hauteur: info.height }
+    image = await reencoder(f)
+    for (const [v, x] of autres) vues.push([v, (await reencoder(x)).data])
   } catch {
     return { erreur: "format" }
   }
@@ -70,9 +89,10 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     const dossier = path.join(DOSSIER_ESSAIS, u.id)
     await mkdir(dossier, { recursive: true })
     await writeFile(path.join(dossier, `${id}.webp`), image.data, { mode: 0o640 })
+    for (const [v, data] of vues) await writeFile(path.join(dossier, `${id}-${v}.webp`), data, { mode: 0o640 })
     await prisma.$transaction([
       prisma.essai.create({
-        data: { id, userId: u.id, coiffure, photo: `/medias/essais/${u.id}/${id}.webp`, largeur: image.largeur, hauteur: image.hauteur, supprimerLe: dateSuppression() },
+        data: { id, userId: u.id, coiffure, photo: `/medias/essais/${u.id}/${id}.webp`, largeur: image.largeur, hauteur: image.hauteur, vues: vues.map(([v]) => v), supprimerLe: dateSuppression() },
       }),
       prisma.consentement.create({ data: { userId: u.id, type: "photo_essai", accepte: true, version: VERSION_ACCORDS, essaiId: id } }),
     ])
@@ -92,7 +112,7 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
     if (!resultat && !test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
   }
-  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, rendu }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

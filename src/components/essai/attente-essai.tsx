@@ -56,6 +56,11 @@ export function AttenteEssai({ photo, coiffure }: { photo: string; coiffure: str
       if (!vivant) return
       const largeur = c.clientWidth
       const hauteur = c.clientHeight
+      // Pas encore affiché (taille nulle) : on attend l'image suivante.
+      if (!largeur || !hauteur || !img.width) {
+        raf = requestAnimationFrame(dessiner)
+        return
+      }
       const d = window.devicePixelRatio || 1
       if (c.width !== Math.round(largeur * d)) {
         c.width = Math.round(largeur * d)

@@ -18,6 +18,11 @@ export const CONSERVATION_JOURS = 30
 /** Version des textes d'accord : à changer quand leur contenu change. */
 export const VERSION_ACCORDS = "2026-12-13b"
 
+/** Vues prises en direct en plus de la face. L'arrière de la tête est facultatif. */
+export const VUES_ESSAI = ["gauche", "droite", "dessus", "arriere"] as const
+export type VueEssai = (typeof VUES_ESSAI)[number]
+export const VUES_FACULTATIVES: readonly VueEssai[] = ["arriere"]
+
 export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 
 const ID = /^[a-z0-9-]+$/i
@@ -46,6 +51,10 @@ export async function effacerFichierEssai(userId: string, essaiId: string) {
   if (!ID.test(userId) || !ID.test(essaiId)) return
   await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}.webp`), { force: true })
   await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-resultat.webp`), { force: true })
+  for (const v of VUES_ESSAI) {
+    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}.webp`), { force: true })
+    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}-resultat.webp`), { force: true })
+  }
 }
 
 /** Supprime les essais dont la date de conservation est passée (fichiers compris). */

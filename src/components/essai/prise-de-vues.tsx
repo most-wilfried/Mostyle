@@ -23,9 +23,11 @@ export const VUES_REQUISES: readonly Vue[] = ["face"]
 /** Vues proposées à la suite de la face ; l'arrière reste à la demande. */
 const VUES_CONSEILLEES: readonly Vue[] = ["face", "gauche", "droite", "dessus"]
 export type Photos = Partial<Record<Vue, { fichier: File; apercu: string }>>
+/** Ce que la caméra photographie : une vue de la tête, ou la main pour l'essai d'ongles. */
+export type Prise = Vue | "main"
 
 /** Caméra conseillée pour chaque vue : celle de devant pour se voir, celle de dos pour qui aide. */
-const CAMERA: Record<Vue, "user" | "environment"> = { face: "user", gauche: "user", droite: "user", dessus: "environment", arriere: "environment" }
+const CAMERA: Record<Prise, "user" | "environment"> = { face: "user", gauche: "user", droite: "user", dessus: "environment", arriere: "environment", main: "environment" }
 /** En dessous de cette luminosité moyenne (0 à 255), la photo est trop sombre pour l'essai. */
 const SEUIL_SOMBRE = 45
 
@@ -93,7 +95,7 @@ export function PriseDeVues({ photos, onChange }: { photos: Photos; onChange: (p
 
 type Etat = "demarrage" | "direct" | "apercu" | "refusee" | "indisponible"
 
-function Camera({ vue, onPhoto, onFermer }: { vue: Vue; onPhoto: (f: File) => void; onFermer: () => void }) {
+export function Camera({ vue, onPhoto, onFermer }: { vue: Prise; onPhoto: (f: File) => void; onFermer: () => void }) {
   const { t } = useLangue()
   const v = t.essaiPhoto.vues
   const video = useRef<HTMLVideoElement>(null)
@@ -268,7 +270,7 @@ function Camera({ vue, onPhoto, onFermer }: { vue: Vue; onPhoto: (f: File) => vo
 }
 
 /** Repère à suivre, posé sur l'image de la caméra. Couleurs du thème, aucun texte. */
-function Repere({ vue }: { vue: Vue }) {
+function Repere({ vue }: { vue: Prise }) {
   const trace = "fill-none stroke-card stroke-[0.8] [stroke-dasharray:2.5_2] drop-shadow"
   return (
     <svg viewBox="0 0 100 133" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
@@ -276,6 +278,15 @@ function Repere({ vue }: { vue: Vue }) {
       {vue === "gauche" && <path d="M58 22 C34 20 26 40 28 58 C29 66 24 70 26 74 C29 78 32 78 32 84 C32 92 40 96 50 95 C56 94 60 100 60 110" className={trace} />}
       {vue === "droite" && <path d="M42 22 C66 20 74 40 72 58 C71 66 76 70 74 74 C71 78 68 78 68 84 C68 92 60 96 50 95 C44 94 40 100 40 110" className={trace} />}
       {vue === "dessus" && <ellipse cx="50" cy="62" rx="32" ry="38" className={trace} />}
+      {vue === "main" && (
+        <>
+          {[33, 44, 55, 66].map((x, i) => (
+            <ellipse key={x} cx={x} cy={i === 0 || i === 3 ? 50 : 44} rx="5" ry="17" className={trace} />
+          ))}
+          <ellipse cx="24" cy="80" rx="5" ry="13" transform="rotate(-40 24 80)" className={trace} />
+          <rect x="28" y="64" width="44" height="46" rx="12" className={trace} />
+        </>
+      )}
       {vue === "arriere" && (
         <>
           <ellipse cx="50" cy="56" rx="28" ry="34" className={trace} />

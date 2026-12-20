@@ -8,9 +8,23 @@ import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
 import { COIFFURES } from "@/data/coiffures"
-import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest, VUES_ESSAI, VUES_FACULTATIVES, type VueEssai } from "@/lib/essais"
+import { modeleOngles } from "@/data/ongles"
+import {
+  DOSSIER_ESSAIS,
+  MAX_ESSAIS_PAR_JOUR,
+  VERSION_ACCORDS,
+  dateSuppression,
+  effacerFichierEssai,
+  estCompteTest,
+  prendreEssaiGratuit,
+  rendreEssaiGratuit,
+  VUES_ESSAI,
+  VUES_FACULTATIVES,
+  type VueEssai,
+} from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
 import { etatRendu, rendreEssai, type OptionsEssai, type Rendu } from "@/lib/rendu-essai"
+import { etatRenduOngles, rendreOngles, type RenduOngles } from "@/lib/rendu-ongles"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
@@ -19,13 +33,15 @@ import { utilisateurCourant } from "@/lib/session"
  * La photo est réencodée par le serveur en WebP (1280 px au plus) : cela retire toutes
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
  * Choix envoyés avec les photos : "barbe" et "contour" ("garder" ou "modele"), et "rendu" :
- * "face" (la face seulement) ou "toutes" (la même coiffure sur chaque vue prise, plus long et plus cher).
+ * "face" (la face seulement) ou "toutes" (la même coiffure sur chaque vue prise, toujours payant).
+ * Essai payant (plusieurs vues, ou plus d'essai gratuit) : il faut "paiement" = "accepte".
+ * Le paiement en ligne n'existe pas encore : seul un compte de test passe (paiement simulé).
  * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
  * dans la limite du plafond de dépense (src/lib/rendu-essai.ts) ; sinon, la photo est
  * montrée à côté du modèle.
  */
 
-export type ErreurEssai = "acces" | "coiffure" | "photo" | "vues" | "format" | "accord" | "credits" | "quota"
+export type ErreurEssai = "acces" | "coiffure" | "photo" | "vues" | "format" | "accord" | "paiement" | "paiementIndisponible" | "quota"
 export type ResultatEssai = {
   erreur?: ErreurEssai
   id?: string
@@ -90,14 +106,12 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     return { erreur: "format" }
   }
 
-  // Un essai gratuit est consommé seulement s'il en reste (sûr même avec deux envois en même temps).
-  // Les comptes de test n'en consomment pas.
-  if (!test) {
-    const pris = await prisma.user.updateMany({
-      where: { id: u.id, essaisGratuitsUtilises: { lt: ESSAIS_GRATUITS } },
-      data: { essaisGratuitsUtilises: { increment: 1 } },
-    })
-    if (pris.count === 0) return { erreur: "credits" }
+  // L'essai sur plusieurs vues est toujours payant ; sinon, un essai gratuit est pris s'il en reste.
+  const plusieursVues = toutesLesVues && vues.length > 0
+  const gratuit = !plusieursVues && (await prendreEssaiGratuit(u.id, "coiffure"))
+  if (!gratuit) {
+    if (d.get("paiement") !== "accepte") return { erreur: "paiement" }
+    if (!test) return { erreur: "paiementIndisponible" }
   }
 
   const id = randomUUID().replaceAll("-", "")
@@ -116,6 +130,7 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
           largeur: image.largeur,
           hauteur: image.hauteur,
           vues: vues.map(([v]) => v),
+          paiement: gratuit ? "gratuit" : "test",
           barbe: options.barbe,
           contour: options.contour,
           supprimerLe: dateSuppression(),
@@ -126,13 +141,13 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   } catch (e) {
     // L'essai gratuit est rendu si l'enregistrement échoue.
     await effacerFichierEssai(u.id, id)
-    if (!test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
+    if (gratuit) await rendreEssaiGratuit(u.id, "coiffure")
     throw e
   }
 
   // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
   let rendu: Rendu | null = null
-  const aRendre = toutesLesVues ? vues : []
+  const aRendre = plusieursVues ? vues : []
   const etat = await etatRendu(u.email, aRendre.length)
   if (etat === "actif") {
     rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure, options, vues: aRendre })
@@ -142,9 +157,80 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
       data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions, vuesRendues: rendu.vues.map((v) => v.vue) },
     })
     // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
-    if (!resultat && !test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
+    if (!resultat && gratuit) await rendreEssaiGratuit(u.id, "coiffure")
   }
   return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu, plafond: etat === "plafond" }
+}
+
+export type ResultatEssaiOngles = { erreur?: ErreurEssai; id?: string; photo?: string; rendu?: RenduOngles | null; plafond?: boolean; ok?: boolean }
+
+/**
+ * Essai d'ongles : une photo de la main, prise en direct, et un modèle (src/data/ongles.ts).
+ * Mêmes accords, quota et règles de paiement que la coiffure, avec 2 essais gratuits comptés à part.
+ */
+export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles> {
+  const u = await utilisateurCourant()
+  if (!u) return { erreur: "acces" }
+  const modele = String(d.get("modele") ?? "")
+  if (!modeleOngles(modele)) return { erreur: "coiffure" }
+  if (d.get("majeur") !== "oui" || d.get("accordPhoto") !== "oui") return { erreur: "accord" }
+  const f = d.get("photo")
+  if (!(f instanceof File) || f.size === 0 || f.size > TAILLE_MAX) return { erreur: "photo" }
+  if (!TYPES.includes(f.type)) return { erreur: "format" }
+
+  const test = estCompteTest(u.email)
+  const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000)
+  if (!test && (await prisma.essai.count({ where: { userId: u.id, creeLe: { gte: depuis } } })) >= MAX_ESSAIS_PAR_JOUR) return { erreur: "quota" }
+
+  let image: { data: Buffer; largeur: number; hauteur: number }
+  try {
+    image = await reencoder(f)
+  } catch {
+    return { erreur: "format" }
+  }
+
+  const gratuit = await prendreEssaiGratuit(u.id, "ongles")
+  if (!gratuit) {
+    if (d.get("paiement") !== "accepte") return { erreur: "paiement" }
+    if (!test) return { erreur: "paiementIndisponible" }
+  }
+
+  const id = randomUUID().replaceAll("-", "")
+  try {
+    const dossier = path.join(DOSSIER_ESSAIS, u.id)
+    await mkdir(dossier, { recursive: true })
+    await writeFile(path.join(dossier, `${id}.webp`), image.data, { mode: 0o640 })
+    await prisma.$transaction([
+      prisma.essai.create({
+        data: {
+          id,
+          userId: u.id,
+          domaine: "ongles",
+          coiffure: modele,
+          paiement: gratuit ? "gratuit" : "test",
+          photo: `/medias/essais/${u.id}/${id}.webp`,
+          largeur: image.largeur,
+          hauteur: image.hauteur,
+          supprimerLe: dateSuppression(),
+        },
+      }),
+      prisma.consentement.create({ data: { userId: u.id, type: "photo_essai", accepte: true, version: VERSION_ACCORDS, essaiId: id } }),
+    ])
+  } catch (e) {
+    await effacerFichierEssai(u.id, id)
+    if (gratuit) await rendreEssaiGratuit(u.id, "ongles")
+    throw e
+  }
+
+  let rendu: RenduOngles | null = null
+  const etat = await etatRenduOngles(u.email)
+  if (etat === "actif") {
+    rendu = await rendreOngles({ userId: u.id, essaiId: id, photo: image.data, modele })
+    await prisma.essai.update({ where: { id }, data: { statut: rendu.statut, resultat: rendu.resultat } })
+    // Pas d'image (main pas assez visible, résultat écarté ou échec) : l'essai gratuit est rendu.
+    if (!rendu.resultat && gratuit) await rendreEssaiGratuit(u.id, "ongles")
+  }
+  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, rendu, plafond: etat === "plafond" }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

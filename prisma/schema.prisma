@@ -49,8 +49,11 @@ model User {
   signalements        Signalement[]
   essais              Essai[]
   consentements       Consentement[]
-  /// Essais gratuits déjà utilisés (2 au total). Ne diminue pas quand un essai est supprimé.
+  /// Essais gratuits de coiffure déjà utilisés (2 à l'ouverture du compte, jamais rechargés).
+  /// Ne diminue pas quand un essai est supprimé ; rendu seulement si l'essai n'a pas donné d'image.
   essaisGratuitsUtilises Int @default(0)
+  /// Essais gratuits d'ongles déjà utilisés (2 à l'ouverture du compte, comptés à part).
+  essaisOnglesGratuitsUtilises Int @default(0)
 
   @@map("user")
 }
@@ -379,8 +382,12 @@ model Essai {
   id                String    @id @default(cuid())
   userId            String
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Coiffure du catalogue (slug de src/data/coiffures.ts)
+  /// "coiffure" ou "ongles"
+  domaine           String    @default("coiffure")
+  /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles)
   coiffure          String
+  /// "gratuit" (un des essais gratuits du compte) ou "test" (paiement simulé d'un compte de test)
+  paiement          String    @default("gratuit")
   /// Photo envoyée, réencodée en WebP sans métadonnées (chemin /medias/essais/…)
   photo             String
   largeur           Int

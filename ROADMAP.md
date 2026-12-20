@@ -68,7 +68,11 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Consentement (18 ans ou plus, usage des photos), photos converties en WebP sans métadonnées
 - [x] Photos prises en direct dans la page, sans galerie : face obligatoire, puis profils, dessus et arrière si possible ; repère par vue, photo trop sombre refusée, appareil photo du téléphone en secours
 - [x] Consigne de retouche plus franche, vérification du résultat (aucune image montrée si la coiffure ne se reconnaît pas), message quand le budget du mois est atteint
-- [ ] Rendu de chaque vue (face d'abord, puis les autres à partir d'elle) et vues des coiffures du catalogue
+- [x] Rendu de chaque vue au choix (« Ma photo de face » ou « Toutes mes photos ») : face d'abord, puis les autres à partir d'elle, chaque vue vérifiée
+- [x] Questions avant l'essai : garder sa barbe ou la tailler comme le modèle, garder son contour ou le refaire
+- [x] Retouche avec Nano Banana Pro par défaut ; raccord du front progressif, yeux, nez et bouche toujours d'origine
+- [x] Nouvel écran d'attente (anneau lumineux, lettres, étapes)
+- [ ] Vues des coiffures du catalogue (photos de profil et de dessus des modèles)
 - [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
 - [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
 - [x] Page « Mes essais » : changer d'avis, supprimer ; 2 essais gratuits, puis crédits (à venir)

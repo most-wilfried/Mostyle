@@ -65,7 +65,7 @@ async function Essai({ searchParams }: Props) {
   // « Essayer sur moi » depuis une réalisation : sa photo (main) sert de modèle importé.
   const depuis = await modeleDeRealisation(realisation, "ongles")
   const modeleDepart = depuis?.photo ?? null
-  const initiale = modeleDepart ? "perso" : modele && modeles.some((m) => m.slug === modele) ? modele : null
+  const initiale = modeleDepart ? "perso" : modele === "perso" || (modele && modeles.some((m) => m.slug === modele)) ? modele : null
   return (
     <FormulaireOngles
       key={(initiale ?? "") + (modeleDepart ?? "")}

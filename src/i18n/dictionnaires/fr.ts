@@ -31,6 +31,7 @@ export const fr = {
   navigation: {
     accueil: "Accueil",
     coiffures: "Coiffures",
+    ongles: "Ongles",
     prestations: "Prestations",
     professionnels: "Professionnels",
     commentCaMarche: "Comment ça marche",
@@ -124,6 +125,7 @@ export const fr = {
     essaiDemo: "Essai sur photo",
     essaiBientot: "Essai bientôt",
     voir: "Voir les professionnels",
+    voirModeles: "Voir les modèles",
     noms: {
       coiffure: "Coiffure",
       barbier: "Barbier",
@@ -158,6 +160,8 @@ export const fr = {
     hommeTexte: "Dégradés, waves, twists, locks…",
     femme: "Coiffures femme",
     femmeTexte: "Tresses, vanilles, afro, tissages…",
+    ongles: "Ongles",
+    onglesTexte: "Nude, chrome, french, nail art…",
     vetements: "Vêtements",
     vetementsTexte: "Chemises, robes, t-shirts : le dressing arrive plus tard.",
     bientot: "Bientôt",
@@ -205,6 +209,19 @@ export const fr = {
     ecrire: "Écrivez-nous",
   },
   pages: {
+    ongles: {
+      titreMeta: "Modèles d'ongles",
+      descriptionMeta: "Des modèles d'ongles en photo : choisissez-en un et essayez-le sur votre main.",
+      titre: "Modèles d'ongles",
+      intro: "Choisissez un modèle, puis essayez-le sur une photo de votre main. Les 3 premiers essais d'ongles sont gratuits.",
+      modeles: "{n} modèles · photos d'exemple",
+      essayer: "Essayer ce modèle",
+      essayerAria: "Essayer le modèle {nom} sur ma main",
+      trouver: "Trouver un(e) professionnel(le) des ongles",
+      persoTitre: "Votre modèle n'est pas là ?",
+      persoTexte: "Importez sa photo pendant l'essai : il sera posé sur vos ongles.",
+      persoLien: "Essayer mon propre modèle",
+    },
     coiffures: {
       titreMeta: "Coiffures",
       descriptionMeta: "Coiffures homme et femme : tresses, vanilles, dégradés, locks, afro… avec durée et prix indicatif de main-d'œuvre.",

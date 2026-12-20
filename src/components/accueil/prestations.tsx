@@ -2,11 +2,19 @@ import Link from "next/link"
 
 import { ICONES_SERVICES } from "@/components/services/icone-service"
 import { Badge } from "@/components/ui/badge"
-import { ESSAI_SERVICE, SERVICES } from "@/data/services"
+import { ESSAI_SERVICE, SERVICES, type Service } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 
 /* Toutes les prestations : chaque carte mène aux professionnels qui la proposent. */
+/** Prestations qui ont des modèles en photo : la carte mène aux modèles, les autres aux professionnel(le)s. */
+const MODELES_SERVICE: Partial<Record<Service, string>> = {
+  coiffure: "/coiffures",
+  barbier: "/coiffures?univers=homme",
+  ongles: "/ongles",
+  manucure: "/ongles",
+}
+
 export async function Prestations() {
   const langue = await getLangue()
   const t = await getDictionnaire()
@@ -25,8 +33,8 @@ export async function Prestations() {
             return (
               <li key={service} className="apparition">
                 <Link
-                  href={lien(langue, `/professionnels?service=${service}`)}
-                  aria-label={`${s.noms[service]} : ${s.voir}`}
+                  href={lien(langue, MODELES_SERVICE[service] ?? `/professionnels?service=${service}`)}
+                  aria-label={`${s.noms[service]} : ${MODELES_SERVICE[service] ? s.voirModeles : s.voir}`}
                   className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4 transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
                 >
                   <span>

@@ -30,6 +30,7 @@ export const en: Dictionnaire = {
   navigation: {
     accueil: "Home",
     coiffures: "Hairstyles",
+    ongles: "Nails",
     prestations: "Services",
     professionnels: "Professionals",
     commentCaMarche: "How it works",
@@ -122,6 +123,7 @@ export const en: Dictionnaire = {
     essaiDemo: "Photo try-on",
     essaiBientot: "Try-on soon",
     voir: "See professionals",
+    voirModeles: "See the designs",
     noms: {
       coiffure: "Hairdressing",
       barbier: "Barbering",
@@ -156,6 +158,8 @@ export const en: Dictionnaire = {
     hommeTexte: "Fades, waves, twists, locs…",
     femme: "Women's hairstyles",
     femmeTexte: "Braids, twists, afro, weaves…",
+    ongles: "Nails",
+    onglesTexte: "Nude, chrome, French, nail art…",
     vetements: "Clothing",
     vetementsTexte: "Shirts, dresses, T-shirts: the wardrobe is coming later.",
     bientot: "Coming soon",
@@ -203,6 +207,19 @@ export const en: Dictionnaire = {
     ecrire: "Write to us",
   },
   pages: {
+    ongles: {
+      titreMeta: "Nail designs",
+      descriptionMeta: "Nail designs in photos: pick one and try it on your hand.",
+      titre: "Nail designs",
+      intro: "Pick a design, then try it on a photo of your hand. Your first 3 nail try-ons are free.",
+      modeles: "{n} designs · sample photos",
+      essayer: "Try this design",
+      essayerAria: "Try the {nom} design on my hand",
+      trouver: "Find a nail professional",
+      persoTitre: "Can't find your design?",
+      persoTexte: "Upload its photo during the try-on: it will be applied to your nails.",
+      persoLien: "Try my own design",
+    },
     coiffures: {
       titreMeta: "Hairstyles",
       descriptionMeta: "Men's and women's hairstyles: braids, twists, fades, locs, afro… with duration and indicative labour price.",

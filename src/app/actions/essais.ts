@@ -10,7 +10,7 @@ import sharp from "sharp"
 import { COIFFURES } from "@/data/coiffures"
 import { DOSSIER_ESSAIS, ESSAIS_GRATUITS, MAX_ESSAIS_PAR_JOUR, VERSION_ACCORDS, dateSuppression, effacerFichierEssai, estCompteTest, VUES_ESSAI, VUES_FACULTATIVES, type VueEssai } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
-import { etatRendu, rendreEssai, type Rendu } from "@/lib/rendu-essai"
+import { etatRendu, rendreEssai, type OptionsEssai, type Rendu } from "@/lib/rendu-essai"
 import { utilisateurCourant } from "@/lib/session"
 
 /*
@@ -18,6 +18,8 @@ import { utilisateurCourant } from "@/lib/session"
  * et, si la personne le peut, les deux profils, le dessus et l'arrière de la tête (champs "vue_<nom>").
  * La photo est réencodée par le serveur en WebP (1280 px au plus) : cela retire toutes
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
+ * Choix envoyés avec les photos : "barbe" et "contour" ("garder" ou "modele"), et "rendu" :
+ * "face" (la face seulement) ou "toutes" (la même coiffure sur chaque vue prise, plus long et plus cher).
  * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
  * dans la limite du plafond de dépense (src/lib/rendu-essai.ts) ; sinon, la photo est
  * montrée à côté du modèle.
@@ -54,6 +56,11 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   const coiffure = String(d.get("coiffure") ?? "")
   if (!COIFFURES.some((c) => c.slug === coiffure)) return { erreur: "coiffure" }
   if (d.get("majeur") !== "oui" || d.get("accordPhoto") !== "oui") return { erreur: "accord" }
+  const options: OptionsEssai = {
+    barbe: d.get("barbe") === "modele" ? "modele" : "garder",
+    contour: d.get("contour") === "modele" ? "modele" : "garder",
+  }
+  const toutesLesVues = d.get("rendu") === "toutes"
   const f = d.get("photo")
   if (!(f instanceof File) || f.size === 0 || f.size > TAILLE_MAX) return { erreur: "photo" }
   if (!TYPES.includes(f.type)) return { erreur: "format" }
@@ -101,7 +108,18 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     for (const [v, data] of vues) await writeFile(path.join(dossier, `${id}-${v}.webp`), data, { mode: 0o640 })
     await prisma.$transaction([
       prisma.essai.create({
-        data: { id, userId: u.id, coiffure, photo: `/medias/essais/${u.id}/${id}.webp`, largeur: image.largeur, hauteur: image.hauteur, vues: vues.map(([v]) => v), supprimerLe: dateSuppression() },
+        data: {
+          id,
+          userId: u.id,
+          coiffure,
+          photo: `/medias/essais/${u.id}/${id}.webp`,
+          largeur: image.largeur,
+          hauteur: image.hauteur,
+          vues: vues.map(([v]) => v),
+          barbe: options.barbe,
+          contour: options.contour,
+          supprimerLe: dateSuppression(),
+        },
       }),
       prisma.consentement.create({ data: { userId: u.id, type: "photo_essai", accepte: true, version: VERSION_ACCORDS, essaiId: id } }),
     ])
@@ -114,11 +132,15 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
 
   // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
   let rendu: Rendu | null = null
-  const etat = await etatRendu(u.email)
+  const aRendre = toutesLesVues ? vues : []
+  const etat = await etatRendu(u.email, aRendre.length)
   if (etat === "actif") {
-    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure })
+    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure, options, vues: aRendre })
     const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
-    await prisma.essai.update({ where: { id }, data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions } })
+    await prisma.essai.update({
+      where: { id },
+      data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions, vuesRendues: rendu.vues.map((v) => v.vue) },
+    })
     // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
     if (!resultat && !test) await prisma.user.update({ where: { id: u.id }, data: { essaisGratuitsUtilises: { decrement: 1 } } })
   }

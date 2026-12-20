@@ -33,7 +33,7 @@ export type CoiffureExemple = {
    * Fichier dans public/coiffures/. Source, auteur et licence aussi notés dans docs/images.md.
    */
   photo?: PhotoCoiffure & { autres?: PhotoCoiffure[] }
-  /** La coiffure comprend un travail de la barbe : seul cas où l'essai peut la modifier (jamais l'agrandir). */
+  /** La coiffure comprend un travail de la barbe : la question sur la barbe est posée aussi aux coiffures pour femmes. */
   barbe?: boolean
 }
 

@@ -388,7 +388,13 @@ model Essai {
   /// Autres vues prises en direct, en plus de la face : "gauche", "droite", "dessus", "arriere"
   /// (fichiers <id>-<vue>.webp à côté de la photo de face)
   vues              String[]  @default([])
-  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image) ou "echec"
+  /// Vues rendues avec la coiffure, en plus de la face (fichiers <id>-<vue>-resultat.webp)
+  vuesRendues       String[]  @default([])
+  /// Choix de la personne : "garder" sa barbe ou la tailler comme le "modele" ; même chose pour le contour
+  barbe             String?
+  contour           String?
+  /// "simulation" (photo à côté du modèle), "pret" (rendu calculé), "impossible" (coiffure irréalisable, pas d'image),
+  /// "infidele" (coiffure pas assez reconnaissable sur le résultat, pas d'image) ou "echec"
   statut            String    @default("simulation")
   /// Image du rendu (chemin /medias/essais/…-resultat.webp), si le rendu a été calculé
   resultat          String?

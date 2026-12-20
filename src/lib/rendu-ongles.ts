@@ -6,6 +6,7 @@ import path from "node:path"
 import sharp from "sharp"
 
 import { modeleOngles } from "@/data/ongles"
+import { prisma } from "@/lib/prisma"
 import { DOSSIER_ESSAIS, estCompteTest } from "@/lib/essais"
 import {
   appeler,
@@ -86,7 +87,9 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
       prompt:
         `Close-up photo of the same hand with manicured fingernails: ${m.consigne}. ` +
         "Every visible fingernail receives the design, including any nail not shown in the reference: it is completed in the same style as the others. " +
-        "Each fingernail follows the exact shape and position of the real nail, with a natural cuticle line. " +
+        (m.allonge
+          ? "The design uses nail extensions: each nail starts at the real cuticle and may extend past the fingertip in the design's shape, whatever the length of the natural nail. "
+          : "Each fingernail follows the shape and position of the real nail, with a natural cuticle line. ") +
         "Photorealistic, lighting and reflections matching the rest of the photo. The fingers and skin stay unchanged.",
       image_url: await enDataUri(image),
       mask_url: `data:image/png;base64,${masque.toString("base64")}`,
@@ -103,9 +106,10 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
 
 const CONSIGNES_VERIFICATION = `You are an experienced nail technician checking a virtual manicure try-on before it is shown to the client.
 Image 1 is the client's original photo of their hand. Image 2 is the try-on result.
+Important: nail length and nail shape do NOT matter. Clients wear extensions (press-on or gel tips) that are glued and filed, so short natural nails can receive long or pointed designs, and long designs can appear shorter. Never reject a result because of nail length, shape, or a nail tip going past the fingertip.
 Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "hand_intact": true | false, "reason": "one short sentence"}
-- style_visible: true only if the nails in image 2 clearly show the requested design, neatly applied on every visible nail.
-- hand_intact: true if the hand, fingers, skin, jewelry and background in image 2 are the same as in image 1, with no extra, missing or deformed finger.`
+- style_visible: true if the nails in image 2 show the requested design (its colors and main details) on the visible nails. Small differences in the details are fine; answer false only if the design is clearly missing or is a different design.
+- hand_intact: true if the hand stays the same person's hand: same skin, same fingers in the same position, no extra, missing or badly deformed finger. Changes right around the nails and fingertips (where extensions are added) are fine.`
 
 type EssaiOngles = Contexte & {
   /** Une ou deux photos (main gauche et main droite, ou les deux mains sur une photo). */
@@ -181,7 +185,12 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, fichier: stri
       garderEtape(e.essaiId, `${etape("5-verification")}.json`, Buffer.from(JSON.stringify({ pose: m, ...v }, null, 2))),
     ])
     if (!ok) {
-      console.warn(`[rendu] essai d'ongles ${e.essaiId} (photo ${rang + 1}) : résultat écarté (${String(v.reason ?? "").slice(0, 200)})`)
+      const raison = String(v.reason ?? "").slice(0, 300)
+      console.warn(`[rendu] essai d'ongles ${e.essaiId} (photo ${rang + 1}) : résultat écarté (${raison})`)
+      // Raison gardée en base (sans coût) pour comprendre un refus sans accès à la console du serveur.
+      await prisma.appelRendu.create({
+        data: { userId: e.userId, essaiId: e.essaiId, fournisseur: "mostyle", modele: "verification-ongles", statut: "refuse", erreur: `style ${v.style_visible} · main ${v.hand_intact} · ${raison}`, coutMilliDollars: 0 },
+      })
       return { statut: "infidele", resultat: null }
     }
     await writeFile(path.join(DOSSIER_ESSAIS, e.userId, fichier), final, { mode: 0o640 })

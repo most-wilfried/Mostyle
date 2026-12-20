@@ -526,6 +526,8 @@ export const fr = {
     portfolio: { ouvrir: "Ouvrir le portfolio", fermer: "Fermer le portfolio", pied: "Portfolio" },
   },
   essaiOngles: {
+    erreurModele: "Choisissez un modèle d'ongles dans la liste.",
+    plafondAtteint: "Compte de test : le budget d'essais du mois est atteint. Le modèle est montré à côté de votre photo, sans être posé sur vos ongles.",
     autreModele: "Essayer un autre modèle",
     autreMain: "Recommencer avec une autre photo",
     titreMeta: "Essayer un modèle d'ongles",

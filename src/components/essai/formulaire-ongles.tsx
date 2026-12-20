@@ -113,7 +113,7 @@ export function FormulaireOngles({
         return
       }
       if (res.erreur || !res.id || !res.photos) {
-        setErreur(e.erreurs[res.erreur ?? "photo"])
+        setErreur(res.erreur === "coiffure" ? o.erreurModele : e.erreurs[res.erreur ?? "photo"])
         return
       }
       setErreur(null)
@@ -175,7 +175,7 @@ export function FormulaireOngles({
         </ul>
         {resultat.plafond && (
           <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
-            {e.plafondAtteint}
+            {o.plafondAtteint}
           </p>
         )}
         {explication && (

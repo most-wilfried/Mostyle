@@ -78,7 +78,7 @@ function Grille({ essais, onSupprime }: { essais: EssaiAffiche[]; onSupprime: (i
             <p className="text-[0.875rem] text-muted-foreground">{e.fait.replace("{date}", x.fait)}</p>
             <p className="mt-1 text-[0.875rem]">{x.suppressionLe ? e.suppressionLe.replace("{date}", x.suppressionLe) : e.garde}</p>
           </div>
-          <ExplicationRendu statut={x.statut} message={x.message} suggestions={x.suggestions} />
+          <ExplicationRendu domaine={x.domaine} statut={x.statut} message={x.message} suggestions={x.suggestions} />
           <div>
             <p className="mb-2 text-[0.875rem] font-semibold">{e.changerAvis}</p>
             <ChoixPresentation essaiId={x.id} accord={x.accord} compact onChange={() => router.refresh()} onSupprime={() => onSupprime(x.id)} />

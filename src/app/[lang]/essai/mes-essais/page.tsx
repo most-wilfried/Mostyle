@@ -35,6 +35,7 @@ async function Contenu() {
     id: x.id,
     photo: x.photo,
     resultat: x.resultat,
+    vues: x.vuesRendues.flatMap((v) => (v in e.vues.noms ? [{ nom: e.vues.noms[v as keyof typeof e.vues.noms], src: `/medias/essais/${u.id}/${x.id}-${v}-resultat.webp` }] : [])),
     statut: x.statut,
     message: langue === "fr" ? x.messageFr : x.messageEn,
     suggestions: x.suggestions.flatMap((s) => {

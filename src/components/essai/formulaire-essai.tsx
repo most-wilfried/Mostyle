@@ -17,7 +17,13 @@ import { Button } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
 
-export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; largeur: number; hauteur: number } | null }
+export type CoiffureChoix = {
+  slug: string
+  nom: string
+  photo: { src: string; largeur: number; hauteur: number } | null
+  /** La question sur la barbe est posée (coiffures pour hommes, ou avec un travail de la barbe). */
+  barbe: boolean
+}
 
 /*
  * Essai sur photo : coiffure, photos prises en direct (face obligatoire ; profils, dessus et arrière facultatifs), deux accords, puis le résultat (simulation)
@@ -42,7 +48,18 @@ export function FormulaireEssai({
   const photo = photos.face ?? null
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; vues: string[]; rendu: Rendu | null; plafond: boolean; coiffure: CoiffureChoix } | null>(null)
+  const [barbe, setBarbe] = useState<"garder" | "modele">("garder")
+  const [contour, setContour] = useState<"garder" | "modele">("garder")
+  const [toutes, setToutes] = useState(false)
+  const [resultat, setResultat] = useState<{
+    id: string
+    apercu: string
+    vues: string[]
+    rendu: Rendu | null
+    plafond: boolean
+    toutes: boolean
+    coiffure: CoiffureChoix
+  } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
   const coiffure = coiffures.find((c) => c.slug === slug) ?? null
@@ -73,18 +90,21 @@ export function FormulaireEssai({
       // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
       if (!illimite && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, toutes: plusieursVues, coiffure })
     })
   }
 
   function recommencer() {
     setResultat(null)
     setSupprime(false)
+    setToutes(false)
     Object.values(photos).forEach((p) => p && URL.revokeObjectURL(p.apercu))
     setPhotos({})
   }
 
   const image = resultat?.rendu?.resultat ?? null
+  const rendues = resultat?.rendu?.vues ?? []
+  const nonRendues = (resultat?.vues ?? []).filter((src) => !rendues.some((r) => r.vue === nomVue(src)))
   const suggestions = (resultat?.rendu?.suggestions ?? []).flatMap((s) => coiffures.filter((c) => c.slug === s))
 
   if (resultat)
@@ -127,11 +147,35 @@ export function FormulaireEssai({
               </figure>
             </div>
             )}
-            {resultat.vues.length > 0 && (
+            {rendues.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[0.9375rem] font-semibold">{e.vuesRendues}</p>
+                <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+                  {rendues.map((r) => {
+                    const avant = resultat.vues.find((src) => nomVue(src) === r.vue) ?? r.resultat
+                    return (
+                      <li key={r.vue}>
+                        <AvantApres
+                          libelle={`${e.comparer} · ${e.vues.noms[r.vue]}`}
+                          className="aspect-[3/4] w-full"
+                          // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
+                          avant={<img src={avant} alt={e.vues.noms[r.vue]} className="h-full w-full object-cover" />}
+                          // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
+                          apres={<img src={r.resultat} alt={`${e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} · ${e.vues.noms[r.vue]}`} className="h-full w-full object-cover" />}
+                        />
+                        <p className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.vues.noms[r.vue]}</p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+            {nonRendues.length > 0 && (
               <div className="space-y-2">
                 <p className="text-[0.9375rem] font-semibold">{e.vues.autresVues}</p>
+                {resultat.toutes && image && <p className="text-[0.875rem] text-muted-foreground">{e.vueNonRendue}</p>}
                 <ul className="grid grid-cols-4 gap-2">
-                  {resultat.vues.map((src) => (
+                  {nonRendues.map((src) => (
                     <li key={src}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
                       <img src={src} alt={e.vues.noms[nomVue(src)]} className="aspect-[4/5] w-full rounded-lg bg-muted object-cover" />
@@ -174,10 +218,12 @@ export function FormulaireEssai({
       </div>
     )
 
+  const autresVues = VUES.filter((v) => v !== "face" && photos[v]).length
+  const plusieursVues = toutes && autresVues > 0
   const attente = enCours && photo && coiffure
   return (
     <>
-      {attente && <AttenteEssai photo={photo.apercu} coiffure={coiffure.nom} />}
+      {attente && <AttenteEssai coiffure={coiffure.nom} plusieursVues={plusieursVues} />}
       {/* Caché sans être retiré pendant l'attente : la photo et les accords restent si l'essai échoue. */}
       <form onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{e.formulaireTitre}</h2>
@@ -205,6 +251,21 @@ export function FormulaireEssai({
         </div>
         <PriseDeVues photos={photos} onChange={setPhotos} />
 
+        {coiffure?.barbe && (
+          <Choix nom="barbe" titre={e.choix.barbeTitre} valeur={barbe} onChange={setBarbe} options={[["garder", e.choix.barbe.garder], ["modele", e.choix.barbe.modele]]} />
+        )}
+        <Choix nom="contour" titre={e.choix.contourTitre} valeur={contour} onChange={setContour} options={[["garder", e.choix.contour.garder], ["modele", e.choix.contour.modele]]} />
+        {autresVues > 0 && (
+          <Choix
+            nom="rendu"
+            titre={e.choix.renduTitre}
+            valeur={plusieursVues ? "toutes" : "face"}
+            onChange={(v) => setToutes(v === "toutes")}
+            options={[["face", e.choix.rendu.face], ["toutes", e.choix.rendu.toutes.replace("{n}", String(autresVues + 1))]]}
+            aide={e.choix.renduAide}
+          />
+        )}
+
         <div className="space-y-1">
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
             <input type="checkbox" name="majeur" value="oui" required className="mt-1 size-5 shrink-0 accent-accent-strong" />
@@ -230,6 +291,44 @@ export function FormulaireEssai({
         </div>
       </form>
     </>
+  )
+}
+
+/** Question à choix unique, en pilules (boutons radio). */
+function Choix<T extends string>({
+  nom,
+  titre,
+  valeur,
+  options,
+  onChange,
+  aide,
+}: {
+  nom: string
+  titre: string
+  valeur: T
+  options: Array<[T, string]>
+  onChange: (v: T) => void
+  aide?: string
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[0.9375rem] font-semibold">{titre}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, libelle]) => (
+          <label
+            key={v}
+            className={cn(
+              "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[0.875rem] font-semibold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30",
+              valeur === v ? "border-accent-strong bg-secondary" : "border-border bg-card hover:border-accent-strong/40",
+            )}
+          >
+            <input type="radio" name={nom} value={v} checked={valeur === v} onChange={() => onChange(v)} className="sr-only" />
+            {libelle}
+          </label>
+        ))}
+      </div>
+      {aide && <p className="mt-2 text-[0.875rem] text-muted-foreground">{aide}</p>}
+    </fieldset>
   )
 }
 

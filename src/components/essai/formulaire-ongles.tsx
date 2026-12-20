@@ -136,7 +136,7 @@ export function FormulaireOngles({
         <ul className={cn("grid gap-4", resultat.photos.length > 1 && "min-[520px]:grid-cols-2")}>
           {resultat.photos.map((src, i) => {
             const image = resultat.rendu?.photos[i]?.resultat ?? null
-            const libelle = i === 0 ? o.main1 : o.main2
+            const libelle = i === 0 ? e.vues.noms.main : e.vues.noms.main2
             return (
               <li key={src}>
                 {image ? (

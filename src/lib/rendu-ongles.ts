@@ -54,13 +54,15 @@ export async function etatRenduOngles(email: string, photos = 1): Promise<"actif
 type Pose = { nom: string; consigne: string; allonge: boolean }
 
 const CONSIGNES_DESCRIPTION = `You are an experienced nail technician. The image shows a manicure design the client wants to copy.
-Describe ONLY the nails, precisely enough for another technician to reproduce it: colors, pattern or nail art, finish (glossy, matte, chrome, glitter), shape and length.
-Answer with ONLY a JSON object, no other text: {"design": "one or two sentences in English", "extended": true | false}
+Describe ONLY the nails, precisely enough for another technician to reproduce it on all ten fingers: colors, pattern or nail art, finish (glossy, matte, chrome, glitter), shape and length.
+Some nails may be hidden, cut off or blurry in the photo: do not leave them out. Infer them from the visible ones, as a technician completing the set would (same base, same style; an accent nail stays on the same finger, usually the ring finger).
+Say which fingers carry an accent design if the nails are not all alike.
+Answer with ONLY a JSON object, no other text: {"design": "two to four sentences in English", "extended": true | false}
 - extended: true if the nails are clearly long extensions going well past the fingertips.`
 
 async function decrireModele(c: Contexte, reference: Buffer): Promise<Pose> {
   const d = await demanderVision<{ design: string; extended: boolean }>(c, CONSIGNES_DESCRIPTION, "Describe this nail design.", [await enDataUri(reference)])
-  const consigne = String(d.design ?? "").trim().slice(0, 600)
+  const consigne = String(d.design ?? "").trim().slice(0, 900)
   if (!consigne) throw new Error("Modèle importé illisible")
   return { nom: "the client's reference design", consigne, allonge: d.extended === true }
 }
@@ -83,6 +85,7 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
     {
       prompt:
         `Close-up photo of the same hand with manicured fingernails: ${m.consigne}. ` +
+        "Every visible fingernail receives the design, including any nail not shown in the reference: it is completed in the same style as the others. " +
         "Each fingernail follows the exact shape and position of the real nail, with a natural cuticle line. " +
         "Photorealistic, lighting and reflections matching the rest of the photo. The fingers and skin stay unchanged.",
       image_url: await enDataUri(image),

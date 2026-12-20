@@ -65,7 +65,10 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Boutons « Essayer » et « Trouver un professionnel »
 
 ### 5. Parcours d'essai, simulé
-- [x] Consentement (18 ans ou plus, usage de la photo), prise de photo ou import, photo convertie en WebP sans métadonnées
+- [x] Consentement (18 ans ou plus, usage des photos), photos converties en WebP sans métadonnées
+- [x] Photos prises en direct dans la page, sans galerie : face obligatoire, puis profils, dessus et arrière si possible ; repère par vue, photo trop sombre refusée, appareil photo du téléphone en secours
+- [x] Consigne de retouche plus franche, vérification du résultat (aucune image montrée si la coiffure ne se reconnaît pas), message quand le budget du mois est atteint
+- [ ] Rendu de chaque vue (face d'abord, puis les autres à partir d'elle) et vues des coiffures du catalogue
 - [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
 - [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
 - [x] Page « Mes essais » : changer d'avis, supprimer ; 2 essais gratuits, puis crédits (à venir)

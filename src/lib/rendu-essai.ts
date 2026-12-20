@@ -15,12 +15,14 @@ import { prisma } from "@/lib/prisma"
  * 1. Analyse (Gemini 3.8 Flash, avec réflexion) : la coiffure visée, les cheveux et la barbe de la personne,
  *    et ce qui est réalisable. Rien de réalisable : pas d'image, une explication et des suggestions.
  *    En même temps, repérage (SAM 3) des cheveux, du visage et, pour une coiffure à barbe, de la barbe.
- * 2. Retouche (Nano Banana) : la photo de la personne ET la photo de la coiffure visée, avec la consigne
+ * 2. Retouche (Nano Banana, ou Nano Banana Pro avec RENDU_MODELE_RETOUCHE) : la photo de la personne ET la photo de la coiffure visée, avec la consigne
  *    limitée au réalisable. Le service voit la vraie coiffure au lieu d'une simple description.
  * 3. Repérage des cheveux sur la retouche.
  * 4. Assemblage : l'image finale reste la photo d'origine, pixel pour pixel, sauf dans les cheveux
  *    (avant ou après, moins le visage d'origine) et, pour une coiffure à barbe, dans la barbe d'origine.
  *    Visage, vêtements et fond ne bougent jamais.
+ * 5. Vérification (Gemini 3.8 Flash) : la coiffure visée se reconnaît-elle vraiment sur le résultat ?
+ *    Sinon, aucune image n'est montrée (statut "infidele") : un résultat raté donnerait une fausse idée.
  *
  * Garde-fous, car chaque appel est payant :
  * - FAL_KEY absente : pas d'appel, l'essai reste une simulation ;
@@ -31,13 +33,17 @@ import { prisma } from "@/lib/prisma"
  */
 
 const MODELE_ANALYSE = "google/gemini-3.8-flash"
-const MODELE_RETOUCHE = "fal-ai/nano-banana/edit"
+/** Modèles de retouche possibles et leur prix par image (millièmes de dollar). Choix : RENDU_MODELE_RETOUCHE. */
+const RETOUCHES = { "fal-ai/nano-banana/edit": 40, "fal-ai/nano-banana-pro/edit": 150 } as const
+type ModeleRetouche = keyof typeof RETOUCHES
+const MODELE_RETOUCHE: ModeleRetouche =
+  process.env.RENDU_MODELE_RETOUCHE && process.env.RENDU_MODELE_RETOUCHE in RETOUCHES ? (process.env.RENDU_MODELE_RETOUCHE as ModeleRetouche) : "fal-ai/nano-banana/edit"
 const MODELE_REPERAGE = "fal-ai/sam-3/image"
 
-/** Coûts estimés en millièmes de dollar (0,0398 $ par image pour la retouche, 0,005 $ par repérage). */
-const COUT = { analyse: 12, retouche: 40, reperage: 5 }
-/** Pire cas d'un essai : analyse + retouche + 4 repérages (cheveux avant et après, visage, barbe). */
-const COUT_MAX_ESSAI = COUT.analyse + COUT.retouche + 4 * COUT.reperage
+/** Coûts estimés en millièmes de dollar (retouche selon le modèle, 0,005 $ par repérage). */
+const COUT = { analyse: 12, retouche: RETOUCHES[MODELE_RETOUCHE], reperage: 5 }
+/** Pire cas d'un essai : analyse + retouche + 4 repérages (cheveux avant et après, visage, barbe) + vérification. */
+const COUT_MAX_ESSAI = 2 * COUT.analyse + COUT.retouche + 4 * COUT.reperage
 
 /**
  * Photo de référence pour les coiffures du catalogue qui n'ont pas encore la leur :
@@ -54,7 +60,7 @@ function photoReference(coiffure: CoiffureExemple) {
 
 export type Faisabilite = "complet" | "adapte" | "impossible"
 export type Rendu = {
-  statut: "pret" | "impossible" | "echec"
+  statut: "pret" | "impossible" | "infidele" | "echec"
   resultat: string | null
   faisabilite: Faisabilite | null
   messageFr: string | null
@@ -78,11 +84,13 @@ export async function depenseDuMois() {
   return r._sum.coutMilliDollars ?? 0
 }
 
-/** Vrai si cet essai peut recevoir un vrai rendu (clé présente, compte de test, plafond non atteint). */
-export async function renduPossible(email: string) {
-  if (!process.env.FAL_KEY) return false
-  if (!estCompteTest(email)) return false
-  return (await depenseDuMois()) + COUT_MAX_ESSAI <= plafondMilliDollars()
+/**
+ * "actif" : cet essai peut recevoir un vrai rendu (clé présente, compte de test, plafond non atteint).
+ * "plafond" : il y aurait droit, mais le plafond du mois est atteint. "inactif" : simulation prévue.
+ */
+export async function etatRendu(email: string): Promise<"actif" | "plafond" | "inactif"> {
+  if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
+  return (await depenseDuMois()) + COUT_MAX_ESSAI <= plafondMilliDollars() ? "actif" : "plafond"
 }
 
 /** Un appel à fal.ai, noté dans le journal (même en cas d'échec : il peut avoir été facturé). */
@@ -166,28 +174,29 @@ type Analyse = {
   suggestions: string[]
 }
 
+/** Question posée au modèle de vision ; la réponse attendue est un objet JSON. */
+async function demanderVision<T>(c: Contexte, consignes: string, prompt: string, images: string[]): Promise<Partial<T>> {
+  const d = await appeler<{ output: string; usage?: { cost?: number } }>(
+    c,
+    "openrouter/router/vision",
+    { model: MODELE_ANALYSE, system_prompt: consignes, prompt, image_urls: images, reasoning: true, max_tokens: 3000 },
+    (r) => Math.max(1, Math.ceil((r.usage?.cost ?? COUT.analyse / 1000) * 1000)),
+  )
+  return JSON.parse(d.output.slice(d.output.indexOf("{"), d.output.lastIndexOf("}") + 1)) as Partial<T>
+}
+
 async function analyser(c: Contexte, photo: Buffer, coiffure: CoiffureExemple): Promise<Analyse> {
   const images = [await enDataUri(photo)]
   const reference = photoReference(coiffure)
   if (reference) images.push(await enDataUri(await readFile(reference)))
   const catalogue = COIFFURES.map((x) => `${x.slug}: ${x.en.nom} (${x.univers === "homme" ? "men" : "women"}) — ${x.en.resume}`).join("\n")
-  const d = await appeler<{ output: string; usage?: { cost?: number } }>(
+  const a = await demanderVision<Analyse>(
     c,
-    "openrouter/router/vision",
-    {
-      model: MODELE_ANALYSE,
-      system_prompt: CONSIGNES_ANALYSE,
-      prompt:
-        `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}${images.length > 1 ? " (shown in image 2)" : ""}. ` +
-        `${coiffure.barbe ? "This is a beard style: the beard may be trimmed or shaped." : "This is not a beard style: the beard must not change."}\n\nCatalogue:\n${catalogue}`,
-      image_urls: images,
-      reasoning: true,
-      max_tokens: 3000,
-    },
-    (r) => Math.max(1, Math.ceil((r.usage?.cost ?? COUT.analyse / 1000) * 1000)),
+    CONSIGNES_ANALYSE,
+    `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}${images.length > 1 ? " (shown in image 2)" : ""}. ` +
+      `${coiffure.barbe ? "This is a beard style: the beard may be trimmed or shaped." : "This is not a beard style: the beard must not change."}\n\nCatalogue:\n${catalogue}`,
+    images,
   )
-  const texte = d.output.slice(d.output.indexOf("{"), d.output.lastIndexOf("}") + 1)
-  const a = JSON.parse(texte) as Partial<Analyse>
   const feasibility = a.feasibility === "full" || a.feasibility === "adapted" || a.feasibility === "impossible" ? a.feasibility : null
   if (!feasibility) throw new Error("Analyse illisible")
   if (feasibility !== "impossible" && !a.edit_instruction?.trim()) throw new Error("Analyse sans consigne")
@@ -239,12 +248,15 @@ async function dilater(m: Buffer, rayon: number, largeur: number, hauteur: numbe
  */
 async function retoucher(c: Contexte, photo: Buffer, reference: Buffer | null, consigne: string, barbe: boolean, largeur: number, hauteur: number) {
   const prompt =
+    "Hairstyle replacement. " +
     (reference
-      ? "Image 1 is the client. Image 2 shows the target hairstyle on a different person. Give the person in image 1 the hairstyle from image 2, adapted to what is achievable: "
-      : "Give the person in this photo this hairstyle: ") +
-    `${consigne} ` +
+      ? "Image 1 is the client. Image 2 shows the target hairstyle on a different person. Completely replace the current hairstyle of the person in image 1 with the hairstyle shown in image 2. "
+      : "Completely replace the current hairstyle of the person in this photo with a new one. ") +
+    `Target result: ${consigne} ` +
+    "The new hairstyle must be obvious at first glance: reproduce its pattern, texture, parting, edges and shape clearly, fitted to the client's own head shape, hairline and head angle. " +
+    "Do not keep the texture of the old hairstyle and do not make a subtle or partial change. " +
     (barbe ? "Trim and shape the beard as described, never making it longer or denser. " : "Keep the beard and moustache exactly as they are. ") +
-    "Keep everything else exactly identical: same person and identity, face, eyes, skin tone, expression, ears, jewelry, clothing, background, framing, pose and lighting. " +
+    "Change nothing else: same person and identity, same face, eyes, eyebrows, nose, lips, skin tone, expression, ears, jewelry, clothing, background, framing, head pose, camera angle and lighting. " +
     (reference ? "Never copy the face, skin, makeup, jewelry or clothing of image 2. " : "") +
     "Photorealistic result with natural hair texture, realistic strands and a natural hairline."
   const images = [await enDataUri(photo)]
@@ -252,7 +264,15 @@ async function retoucher(c: Contexte, photo: Buffer, reference: Buffer | null, c
   const d = await appeler<{ images: { url: string }[] }>(
     c,
     MODELE_RETOUCHE,
-    { prompt, image_urls: images, num_images: 1, output_format: "jpeg", aspect_ratio: "auto", sync_mode: true },
+    {
+      prompt,
+      image_urls: images,
+      num_images: 1,
+      output_format: "jpeg",
+      aspect_ratio: "auto",
+      sync_mode: true,
+      ...(MODELE_RETOUCHE === "fal-ai/nano-banana-pro/edit" ? { resolution: "1K" } : {}),
+    },
     COUT.retouche,
   )
   return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
@@ -320,6 +340,27 @@ async function assembler(original: Buffer, retouche: Buffer, zone: Buffer, large
   return { final, alpha }
 }
 
+// ---------------------------------------------------------------- 5. Vérification
+
+const CONSIGNES_VERIFICATION = `You are an experienced barber checking a virtual hairstyle try-on before it is shown to the client.
+Image 1 is the client's original photo. Image 2 is the try-on result. Image 3, when present, shows the target hairstyle on another person.
+Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "same_person": true | false, "reason": "one short sentence"}
+- style_visible: true only if someone who knows hairstyles would immediately recognise the target style in image 2, with its characteristic pattern and shape clearly visible (for example the ripples of 360 waves, the separate braids of cornrows or box braids, the gradient of a fade). A barely visible, partial or subtle change is false. If image 1 already shows the target style, judge only whether image 2 shows it clearly.
+- same_person: true if the face in image 2 is clearly the same person as in image 1.`
+
+/** Vrai si la coiffure visée se reconnaît sur le résultat, sans changement de personne. */
+async function verifier(c: Contexte, original: Buffer, final: Buffer, reference: Buffer | null, coiffure: CoiffureExemple) {
+  const images = [await enDataUri(original), await enDataUri(final)]
+  if (reference) images.push(await enDataUri(reference))
+  const v = await demanderVision<{ style_visible: boolean; same_person: boolean; reason: string }>(
+    c,
+    CONSIGNES_VERIFICATION,
+    `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}.`,
+    images,
+  )
+  return { ok: v.style_visible === true && v.same_person === true, raison: String(v.reason ?? "").slice(0, 300) }
+}
+
 // ---------------------------------------------------------------- Parcours complet
 
 /**
@@ -366,6 +407,7 @@ export async function rendreEssai(e: Contexte & { photo: Buffer; coiffure: strin
     const ecart = await ecartHorsZone(original, retouche, zone, largeur, hauteur)
     if (ecart > 20) console.warn(`[rendu] essai ${e.essaiId} : retouche peut-être décalée (écart ${ecart.toFixed(1)})`)
     const { final, alpha } = await assembler(original, retouche, zone, largeur, hauteur)
+    const verification = await verifier(e, original, final, reference, coiffure)
 
     const dims = { largeur, hauteur }
     await Promise.all([
@@ -377,8 +419,15 @@ export async function rendreEssai(e: Contexte & { photo: Buffer; coiffure: strin
       garderEtape(e.essaiId, "3-cheveux-apres", cheveuxApres, dims),
       garderEtape(e.essaiId, "4-zone", zone, dims),
       garderEtape(e.essaiId, "5-masque-final", alpha, dims),
-      garderEtape(e.essaiId, "6-analyse.json", Buffer.from(JSON.stringify({ ...a, ecart }, null, 2))),
+      garderEtape(e.essaiId, "6-analyse.json", Buffer.from(JSON.stringify({ ...a, ecart, verification }, null, 2))),
+      ...(verification.ok ? [] : [garderEtape(e.essaiId, "7-refuse.webp", final)]),
     ])
+
+    // Coiffure peu ou pas reconnaissable : rien n'est montré plutôt qu'une image trompeuse.
+    if (!verification.ok) {
+      console.warn(`[rendu] essai ${e.essaiId} : résultat écarté (${verification.raison})`)
+      return { ...base, statut: "infidele", resultat: null, messageFr: null, messageEn: null }
+    }
 
     await writeFile(path.join(DOSSIER_ESSAIS, e.userId, `${e.essaiId}-resultat.webp`), final, { mode: 0o640 })
     return { ...base, statut: "pret", resultat: `/medias/essais/${e.userId}/${e.essaiId}-resultat.webp` }

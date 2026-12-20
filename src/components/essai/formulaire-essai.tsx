@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
 import Image from "next/image"
-import { CameraIcon, ImagesIcon, LoaderCircleIcon, ScissorsIcon } from "lucide-react"
+import { LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
 import type { Rendu } from "@/lib/rendu-essai"
@@ -10,19 +10,17 @@ import { AvantApres } from "@/components/accueil/avant-apres"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { ExplicationRendu } from "@/components/essai/explication-rendu"
+import { PriseDeVues, VUES, VUES_REQUISES, type Photos } from "@/components/essai/prise-de-vues"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
-import { reduirePhoto } from "@/lib/image-navigateur"
 import { cn } from "@/lib/utils"
-
-const TYPES_PHOTO = "image/jpeg,image/png,image/webp"
 
 export type CoiffureChoix = { slug: string; nom: string; photo: { src: string; largeur: number; hauteur: number } | null }
 
 /*
- * Essai sur photo : coiffure, photo de face, deux accords, puis le résultat (simulation)
+ * Essai sur photo : coiffure, photos prises en direct (face obligatoire ; profils, dessus et arrière facultatifs), deux accords, puis le résultat (simulation)
  * et la question sur la présentation des coiffures.
  */
 export function FormulaireEssai({
@@ -40,34 +38,30 @@ export function FormulaireEssai({
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const [slug, setSlug] = useState(initiale ?? "")
-  const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
+  const [photos, setPhotos] = useState<Photos>({})
+  const photo = photos.face ?? null
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
-  const [resultat, setResultat] = useState<{ id: string; apercu: string; rendu: Rendu | null; coiffure: CoiffureChoix } | null>(null)
+  const [resultat, setResultat] = useState<{ id: string; apercu: string; vues: string[]; rendu: Rendu | null; plafond: boolean; coiffure: CoiffureChoix } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
   const coiffure = coiffures.find((c) => c.slug === slug) ?? null
 
-  // Libère l'aperçu local quand il n'est plus affiché.
-  useEffect(() => () => void (photo && URL.revokeObjectURL(photo.apercu)), [photo])
-
-  async function choisir(f: File | undefined) {
-    if (!f) return
-    const reduit = await reduirePhoto(f, 1280)
-    setPhoto({ fichier: reduit, apercu: URL.createObjectURL(reduit) })
-  }
-
-  // Vide le champ après lecture : la même photo peut être choisie à nouveau.
-  function choisirDepuis(ev: ChangeEvent<HTMLInputElement>) {
-    void choisir(ev.target.files?.[0])
-    ev.target.value = ""
-  }
+  // Libère les aperçus locaux en quittant la page.
+  const dernieres = useRef(photos)
+  useEffect(() => {
+    dernieres.current = photos
+  }, [photos])
+  useEffect(() => () => Object.values(dernieres.current).forEach((p) => p && URL.revokeObjectURL(p.apercu)), [])
 
   function envoyer(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
-    if (!photo) return setErreur(e.erreurs.photo)
+    if (VUES_REQUISES.some((v) => !photos[v])) return setErreur(e.erreurs.vues)
     const d = new FormData(ev.currentTarget)
-    d.set("photo", photo.fichier)
+    for (const v of VUES) {
+      const p = photos[v]
+      if (p) d.set(v === "face" ? "photo" : `vue_${v}`, p.fichier)
+    }
     demarrer(async () => {
       const res = await creerEssai(d)
       if (res.erreur || !res.id || !res.photo || !coiffure) {
@@ -79,14 +73,15 @@ export function FormulaireEssai({
       // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
       if (!illimite && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
-      setResultat({ id: res.id, apercu: res.photo, rendu: res.rendu ?? null, coiffure })
+      setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, coiffure })
     })
   }
 
   function recommencer() {
     setResultat(null)
     setSupprime(false)
-    setPhoto(null)
+    Object.values(photos).forEach((p) => p && URL.revokeObjectURL(p.apercu))
+    setPhotos({})
   }
 
   const image = resultat?.rendu?.resultat ?? null
@@ -132,6 +127,24 @@ export function FormulaireEssai({
               </figure>
             </div>
             )}
+            {resultat.vues.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[0.9375rem] font-semibold">{e.vues.autresVues}</p>
+                <ul className="grid grid-cols-4 gap-2">
+                  {resultat.vues.map((src) => (
+                    <li key={src}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
+                      <img src={src} alt={e.vues.noms[nomVue(src)]} className="aspect-[4/5] w-full rounded-lg bg-muted object-cover" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {resultat.plafond && (
+              <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
+                {e.plafondAtteint}
+              </p>
+            )}
             {resultat.rendu && (
               <ExplicationRendu
                 statut={resultat.rendu.statut}
@@ -168,61 +181,29 @@ export function FormulaireEssai({
       {/* Caché sans être retiré pendant l'attente : la photo et les accords restent si l'essai échoue. */}
       <form onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{e.formulaireTitre}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Champ id="coiffure" label={e.coiffure}>
-              <select
-                id="coiffure"
-                name="coiffure"
-                required
-                value={slug}
-                onChange={(ev) => setSlug(ev.target.value)}
-                className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20"
-              >
-                <option value="" disabled>
-                  {e.choisirCoiffure}
-                </option>
-                {coiffures.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.nom}
-                  </option>
-                ))}
-              </select>
-            </Champ>
-            {coiffure && <Modele coiffure={coiffure} />}
-          </div>
-          <div className="space-y-2">
-            <p className="text-[0.9375rem] font-semibold">{e.photo}</p>
-            <label
-              className={cn(
-                "relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed bg-muted p-3 text-center transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20",
-                photo ? "border-accent-strong" : "border-input hover:border-accent-strong",
-              )}
+        <div className="grid grid-cols-[1fr_7rem] items-start gap-3 sm:grid-cols-[1fr_9rem]">
+          <Champ id="coiffure" label={e.coiffure}>
+            <select
+              id="coiffure"
+              name="coiffure"
+              required
+              value={slug}
+              onChange={(ev) => setSlug(ev.target.value)}
+              className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi */}
-              {photo && <img src={photo.apercu} alt="" className="absolute inset-0 h-full w-full animate-in object-cover duration-300 fade-in-0" />}
-              {/* Sans « capture » : le téléphone propose l'appareil photo ou la galerie. */}
-              <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
-              {!photo && <CameraIcon aria-hidden="true" className="size-6 text-muted-foreground" />}
-              <span className={cn("relative rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold", photo && "bg-card/90 whitespace-nowrap shadow-soft")}>
-                {photo ? e.changerPhoto : e.choisirPhoto}
-              </span>
-            </label>
-          </div>
+              <option value="" disabled>
+                {e.choisirCoiffure}
+              </option>
+              {coiffures.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.nom}
+                </option>
+              ))}
+            </select>
+          </Champ>
+          {coiffure && <Modele coiffure={coiffure} />}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
-            <input type="file" accept={TYPES_PHOTO} capture="user" className="sr-only" onChange={choisirDepuis} />
-            <CameraIcon aria-hidden="true" />
-            {e.prendrePhoto}
-          </label>
-          <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30")}>
-            <input type="file" accept={TYPES_PHOTO} className="sr-only" onChange={choisirDepuis} />
-            <ImagesIcon aria-hidden="true" />
-            {e.importerPhoto}
-          </label>
-        </div>
-        <p className="text-[0.8125rem] text-muted-foreground">{e.photoAide}</p>
+        <PriseDeVues photos={photos} onChange={setPhotos} />
 
         <div className="space-y-1">
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
@@ -241,7 +222,7 @@ export function FormulaireEssai({
           </p>
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button type="submit" size="lg" disabled={enCours || restants === 0}>
+          <Button type="submit" size="lg" disabled={enCours || restants === 0 || VUES_REQUISES.some((v) => !photos[v])}>
             {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
             {enCours ? e.enCours : e.lancer}
           </Button>
@@ -270,4 +251,10 @@ function Modele({ coiffure }: { coiffure: CoiffureChoix }) {
       className="aspect-[4/5] w-full animate-in rounded-xl object-cover duration-300 fade-in-0"
     />
   )
+}
+
+/** Nom de la vue à partir du chemin de sa photo (…/<id>-<vue>.webp). */
+function nomVue(src: string) {
+  const v = src.slice(src.lastIndexOf("-") + 1, -".webp".length)
+  return (VUES as readonly string[]).includes(v) ? (v as (typeof VUES)[number]) : "face"
 }

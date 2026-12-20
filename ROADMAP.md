@@ -148,7 +148,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Prestations à domicile, avec vérification d'identité et alertes
 - [x] Essai d'ongles : photo de la main en direct, 10 modèles d'exemple, seuls les ongles repeints (FLUX Pro Fill), vérification du résultat
 - [x] Ongles : une main, les deux mains sur une photo, ou deux prises (gauche et droite)
-- [ ] Photos sous licence des modèles d'ongles
+- [x] Photos sous licence des modèles d'ongles (15 modèles, Unsplash)
 - [ ] Essai de maquillage, puis de microblading
 - [ ] Dressing virtuel (en attente)
 

@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
-import { CameraIcon, CheckIcon, HandIcon, LoaderCircleIcon } from "lucide-react"
+import Image from "next/image"
+import { CameraIcon, CheckIcon, HandIcon, ImageUpIcon, LoaderCircleIcon } from "lucide-react"
 
 import { creerEssaiOngles, type ResultatEssaiOngles } from "@/app/actions/essais"
 import { AvantApres } from "@/components/accueil/avant-apres"
@@ -17,7 +18,13 @@ import { PRIX_ESSAI } from "@/lib/prix-essais"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-export type ModeleOnglesChoix = { slug: string; nom: string; resume: string }
+export type ModeleOnglesChoix = {
+  slug: string
+  nom: string
+  resume: string
+  /** Photo du modèle (public/ongles), avec son auteur·rice. */
+  photo?: { src: string; largeur: number; hauteur: number; auteur: string; source: string }
+}
 
 /*
  * Essai d'ongles : un modèle (du catalogue ou importé), une couleur facultative, une ou deux photos
@@ -195,29 +202,43 @@ export function FormulaireOngles({
 
         <fieldset>
           <legend className="mb-2 text-[0.9375rem] font-semibold">{o.modeles}</legend>
-          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
-            {choix.map((m) => (
-              <label
-                key={m.slug}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30",
-                  slug === m.slug ? "border-accent-strong bg-secondary" : "border-border bg-card hover:border-accent-strong/40",
-                  m.slug === "perso" && "border-dashed",
-                )}
-              >
-                <input type="radio" name="modele" value={m.slug} checked={slug === m.slug} onChange={() => setSlug(m.slug)} className="sr-only" />
-                <span
-                  aria-hidden="true"
-                  className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border", slug === m.slug ? "border-accent-strong bg-accent-strong text-background" : "border-input")}
-                >
-                  {slug === m.slug && <CheckIcon className="size-3" strokeWidth={3} />}
-                </span>
-                <span>
-                  <span className="block text-[0.9375rem] font-semibold">{m.nom}</span>
-                  {m.slug !== "perso" && <span className="block text-[0.875rem] text-muted-foreground">{m.resume}</span>}
-                </span>
-              </label>
-            ))}
+          {/* Photos des modèles, comme dans un catalogue : on choisit en voyant le modèle. */}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 min-[520px]:grid-cols-3">
+            {choix.map((m) => {
+              const actif = slug === m.slug
+              return (
+                <label key={m.slug} className="group cursor-pointer rounded-xl has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30">
+                  <input type="radio" name="modele" value={m.slug} checked={actif} onChange={() => setSlug(m.slug)} className="sr-only" />
+                  <span
+                    className={cn(
+                      "relative block aspect-[4/5] overflow-hidden rounded-xl border-2 bg-muted transition-colors",
+                      actif ? "border-accent-strong" : "border-transparent group-hover:border-input",
+                      !m.photo && !actif && "border-dashed border-input",
+                    )}
+                  >
+                    {m.photo ? (
+                      <>
+                        <Image src={m.photo.src} alt="" width={m.photo.largeur} height={m.photo.hauteur} sizes="(min-width: 520px) 12rem, 45vw" className="h-full w-full object-cover" />
+                        <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-foreground/65 px-2 py-0.5 text-[0.8125rem] text-background">
+                          {m.photo.auteur} · {m.photo.source}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-[0.875rem] text-muted-foreground">
+                        <ImageUpIcon aria-hidden="true" className="size-7" />
+                        {m.resume}
+                      </span>
+                    )}
+                    {actif && (
+                      <span aria-hidden="true" className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-accent-strong text-background">
+                        <CheckIcon className="size-4" strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1.5 block text-[0.9375rem] leading-snug font-semibold">{m.nom}</span>
+                </label>
+              )
+            })}
           </div>
         </fieldset>
         {slug === "perso" && (

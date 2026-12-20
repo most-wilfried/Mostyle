@@ -56,7 +56,12 @@ async function Essai({ searchParams }: Props) {
     )
   }
   const { gratuitsRestants, test } = await essaisDe(u.id, u.email)
-  const modeles: ModeleOnglesChoix[] = MODELES_ONGLES.map((m) => (langue === "fr" ? { slug: m.slug, nom: m.nom, resume: m.resume } : { slug: m.slug, nom: m.en.nom, resume: m.en.resume }))
+  const modeles: ModeleOnglesChoix[] = MODELES_ONGLES.map((m) => ({
+    slug: m.slug,
+    nom: langue === "fr" ? m.nom : m.en.nom,
+    resume: langue === "fr" ? m.resume : m.en.resume,
+    photo: { src: `/ongles/${m.photo.fichier}`, largeur: m.photo.largeur, hauteur: m.photo.hauteur, auteur: m.photo.auteur, source: m.photo.source },
+  }))
   // « Essayer sur moi » depuis une réalisation : sa photo (main) sert de modèle importé.
   const depuis = await modeleDeRealisation(realisation, "ongles")
   const modeleDepart = depuis?.photo ?? null

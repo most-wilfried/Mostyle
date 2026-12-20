@@ -44,7 +44,7 @@ async function Contenu() {
       const c = trouverCoiffure(s, langue)
       return c ? [{ slug: c.slug, nom: c.nom }] : []
     }),
-    coiffure: x.domaine === "ongles" ? nomOngles(x.coiffure, langue) : (trouverCoiffure(x.coiffure, langue)?.nom ?? x.coiffure),
+    coiffure: x.domaine === "ongles" ? nomOngles(x.coiffure, langue, t.essaiPhoto.importModele.nom) : (trouverCoiffure(x.coiffure, langue)?.nom ?? x.coiffure),
     fait: date.format(x.creeLe),
     accord: x.accordPresentation,
     suppressionLe: x.supprimerLe ? date.format(x.supprimerLe) : null,
@@ -66,7 +66,8 @@ async function Contenu() {
   )
 }
 
-function nomOngles(slug: string, langue: string) {
+function nomOngles(slug: string, langue: string, perso: string) {
   const m = modeleOngles(slug)
-  return m ? (langue === "fr" ? m.nom : m.en.nom) : slug
+  if (m) return langue === "fr" ? m.nom : m.en.nom
+  return slug === "perso" ? perso : slug
 }

@@ -1,6 +1,6 @@
 import "server-only"
 
-import { rm } from "node:fs/promises"
+import { readdir, rm } from "node:fs/promises"
 import path from "node:path"
 
 import { prisma } from "@/lib/prisma"
@@ -8,7 +8,7 @@ import type { DomaineEssai } from "@/lib/prix-essais"
 
 /*
  * Règles des essais sur photo.
- * - 2 essais gratuits par domaine (coiffure, ongles), donnés une seule fois à l'ouverture du compte,
+ * - Essais gratuits par domaine (2 pour la coiffure, 3 pour les ongles), donnés une seule fois à l'ouverture du compte,
  *   jamais rechargés. Un essai sans image (irréalisable, raté) est rendu.
  * - Ensuite, chaque essai est payant (src/lib/prix-essais.ts). L'essai coiffure sur plusieurs vues
  *   est toujours payant. Le paiement en ligne n'existe pas encore : un vrai compte est bloqué,
@@ -17,7 +17,8 @@ import type { DomaineEssai } from "@/lib/prix-essais"
  * - Après l'essai, la personne choisit si on peut le montrer dans les présentations des coiffures.
  *   Sans cet accord, l'essai et sa photo sont supprimés au bout de 30 jours.
  */
-export const ESSAIS_GRATUITS = 2
+/** Essais gratuits donnés une seule fois à l'ouverture du compte, par domaine. */
+export const ESSAIS_GRATUITS: Record<DomaineEssai, number> = { coiffure: 2, ongles: 3 }
 export const MAX_ESSAIS_PAR_JOUR = 5
 export const CONSERVATION_JOURS = 30
 /** Version des textes d'accord : à changer quand leur contenu change. */
@@ -52,15 +53,15 @@ export function dateSuppression(depuis = new Date()) {
   return new Date(depuis.getTime() + CONSERVATION_JOURS * 24 * 60 * 60 * 1000)
 }
 
-/** Efface la photo d'un essai et son rendu sur le disque (le nom ne peut pas sortir du dossier). */
+/**
+ * Efface tous les fichiers d'un essai sur le disque : photos, vues, modèle importé, résultats
+ * (tous commencent par l'identifiant de l'essai ; le nom ne peut pas sortir du dossier).
+ */
 export async function effacerFichierEssai(userId: string, essaiId: string) {
   if (!ID.test(userId) || !ID.test(essaiId)) return
-  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}.webp`), { force: true })
-  await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-resultat.webp`), { force: true })
-  for (const v of VUES_ESSAI) {
-    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}.webp`), { force: true })
-    await rm(path.join(DOSSIER_ESSAIS, userId, `${essaiId}-${v}-resultat.webp`), { force: true })
-  }
+  const dossier = path.join(DOSSIER_ESSAIS, userId)
+  const fichiers = await readdir(dossier).catch(() => [] as string[])
+  for (const f of fichiers) if (f === `${essaiId}.webp` || f.startsWith(`${essaiId}-`)) await rm(path.join(dossier, f), { force: true })
 }
 
 /** Supprime les essais dont la date de conservation est passée (fichiers compris). */
@@ -79,7 +80,7 @@ const COMPTEUR = { coiffure: "essaisGratuitsUtilises", ongles: "essaisOnglesGrat
 /** Prend un essai gratuit du domaine s'il en reste (sûr même avec deux envois en même temps). */
 export async function prendreEssaiGratuit(userId: string, domaine: DomaineEssai) {
   const champ = COMPTEUR[domaine]
-  const pris = await prisma.user.updateMany({ where: { id: userId, [champ]: { lt: ESSAIS_GRATUITS } }, data: { [champ]: { increment: 1 } } })
+  const pris = await prisma.user.updateMany({ where: { id: userId, [champ]: { lt: ESSAIS_GRATUITS[domaine] } }, data: { [champ]: { increment: 1 } } })
   return pris.count > 0
 }
 
@@ -95,10 +96,10 @@ export async function essaisDe(userId: string, email: string) {
     prisma.essai.findMany({ where: { userId }, orderBy: { creeLe: "desc" } }),
     prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true, essaisOnglesGratuitsUtilises: true } }),
   ])
-  const reste = (n: number | undefined) => Math.max(0, ESSAIS_GRATUITS - (n ?? ESSAIS_GRATUITS))
+  const reste = (domaine: DomaineEssai, n: number | undefined) => Math.max(0, ESSAIS_GRATUITS[domaine] - (n ?? ESSAIS_GRATUITS[domaine]))
   return {
     essais,
     test: estCompteTest(email),
-    gratuitsRestants: { coiffure: reste(compte?.essaisGratuitsUtilises), ongles: reste(compte?.essaisOnglesGratuitsUtilises) },
+    gratuitsRestants: { coiffure: reste("coiffure", compte?.essaisGratuitsUtilises), ongles: reste("ongles", compte?.essaisOnglesGratuitsUtilises) },
   }
 }

@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
 import { COIFFURES } from "@/data/coiffures"
+import { COULEURS_CHEVEUX, COULEURS_ONGLES, lireCouleur } from "@/data/couleurs"
 import { modeleOngles } from "@/data/ongles"
 import {
   DOSSIER_ESSAIS,
@@ -34,6 +35,8 @@ import { utilisateurCourant } from "@/lib/session"
  * les métadonnées, dont la position GPS, et refuse un fichier qui ne serait pas une image.
  * Choix envoyés avec les photos : "barbe" et "contour" ("garder" ou "modele"), et "rendu" :
  * "face" (la face seulement) ou "toutes" (la même coiffure sur chaque vue prise, toujours payant).
+ * "couleur" : vide (couleurs du modèle), une couleur de src/data/couleurs.ts ou de la palette (#rrggbb).
+ * Coiffure "perso" : la personne importe la photo du modèle ("modele_photo") ; elle sert seulement à son essai.
  * Essai payant (plusieurs vues, ou plus d'essai gratuit) : il faut "paiement" = "accepte".
  * Le paiement en ligne n'existe pas encore : seul un compte de test passe (paiement simulé).
  * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
@@ -41,7 +44,7 @@ import { utilisateurCourant } from "@/lib/session"
  * montrée à côté du modèle.
  */
 
-export type ErreurEssai = "acces" | "coiffure" | "photo" | "vues" | "format" | "accord" | "paiement" | "paiementIndisponible" | "quota"
+export type ErreurEssai = "acces" | "coiffure" | "modele" | "photo" | "vues" | "format" | "accord" | "paiement" | "paiementIndisponible" | "quota"
 export type ResultatEssai = {
   erreur?: ErreurEssai
   id?: string
@@ -70,11 +73,16 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   const u = await utilisateurCourant()
   if (!u) return { erreur: "acces" }
   const coiffure = String(d.get("coiffure") ?? "")
-  if (!COIFFURES.some((c) => c.slug === coiffure)) return { erreur: "coiffure" }
+  if (coiffure !== "perso" && !COIFFURES.some((c) => c.slug === coiffure)) return { erreur: "coiffure" }
+  const modelePhoto = d.get("modele_photo")
+  if (coiffure === "perso" && !(modelePhoto instanceof File && modelePhoto.size > 0)) return { erreur: "modele" }
+  if (modelePhoto instanceof File && modelePhoto.size > 0 && (modelePhoto.size > TAILLE_MAX || !TYPES.includes(modelePhoto.type))) return { erreur: "format" }
+  const couleur = lireCouleur(String(d.get("couleur") ?? ""), COULEURS_CHEVEUX)
   if (d.get("majeur") !== "oui" || d.get("accordPhoto") !== "oui") return { erreur: "accord" }
   const options: OptionsEssai = {
     barbe: d.get("barbe") === "modele" ? "modele" : "garder",
     contour: d.get("contour") === "modele" ? "modele" : "garder",
+    couleur: couleur?.consigne ?? null,
   }
   const toutesLesVues = d.get("rendu") === "toutes"
   const f = d.get("photo")
@@ -98,10 +106,12 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
 
   // Réencodage avant de consommer un essai gratuit : une image illisible ne coûte rien.
   let image: { data: Buffer; largeur: number; hauteur: number }
+  let modele: Buffer | null = null
   const vues: Array<[VueEssai, Buffer]> = []
   try {
     image = await reencoder(f)
     for (const [v, x] of autres) vues.push([v, (await reencoder(x)).data])
+    if (coiffure === "perso" && modelePhoto instanceof File) modele = (await reencoder(modelePhoto)).data
   } catch {
     return { erreur: "format" }
   }
@@ -120,12 +130,14 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
     await mkdir(dossier, { recursive: true })
     await writeFile(path.join(dossier, `${id}.webp`), image.data, { mode: 0o640 })
     for (const [v, data] of vues) await writeFile(path.join(dossier, `${id}-${v}.webp`), data, { mode: 0o640 })
+    if (modele) await writeFile(path.join(dossier, `${id}-modele.webp`), modele, { mode: 0o640 })
     await prisma.$transaction([
       prisma.essai.create({
         data: {
           id,
           userId: u.id,
           coiffure,
+          couleur: couleur?.valeur ?? null,
           photo: `/medias/essais/${u.id}/${id}.webp`,
           largeur: image.largeur,
           hauteur: image.hauteur,
@@ -150,7 +162,7 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   const aRendre = plusieursVues ? vues : []
   const etat = await etatRendu(u.email, aRendre.length)
   if (etat === "actif") {
-    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure, options, vues: aRendre })
+    rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure, referencePerso: modele, options, vues: aRendre })
     const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
     await prisma.essai.update({
       where: { id },
@@ -162,29 +174,42 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu, plafond: etat === "plafond" }
 }
 
-export type ResultatEssaiOngles = { erreur?: ErreurEssai; id?: string; photo?: string; rendu?: RenduOngles | null; plafond?: boolean; ok?: boolean }
+export type ResultatEssaiOngles = { erreur?: ErreurEssai; id?: string; photos?: string[]; rendu?: RenduOngles | null; plafond?: boolean; ok?: boolean }
 
 /**
- * Essai d'ongles : une photo de la main, prise en direct, et un modèle (src/data/ongles.ts).
- * Mêmes accords, quota et règles de paiement que la coiffure, avec 2 essais gratuits comptés à part.
+ * Essai d'ongles : une ou deux photos prises en direct ("photo", et "photo2" pour l'autre main),
+ * un modèle (src/data/ongles.ts, ou "perso" avec "modele_photo") et une couleur facultative.
+ * Mêmes accords, quota et règles de paiement que la coiffure, avec des essais gratuits comptés à part.
  */
 export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles> {
   const u = await utilisateurCourant()
   if (!u) return { erreur: "acces" }
   const modele = String(d.get("modele") ?? "")
-  if (!modeleOngles(modele)) return { erreur: "coiffure" }
+  if (modele !== "perso" && !modeleOngles(modele)) return { erreur: "coiffure" }
+  const modelePhoto = d.get("modele_photo")
+  const avecModele = modelePhoto instanceof File && modelePhoto.size > 0
+  if (modele === "perso" && !avecModele) return { erreur: "modele" }
+  if (avecModele && (modelePhoto.size > TAILLE_MAX || !TYPES.includes(modelePhoto.type))) return { erreur: "format" }
   if (d.get("majeur") !== "oui" || d.get("accordPhoto") !== "oui") return { erreur: "accord" }
   const f = d.get("photo")
   if (!(f instanceof File) || f.size === 0 || f.size > TAILLE_MAX) return { erreur: "photo" }
   if (!TYPES.includes(f.type)) return { erreur: "format" }
+  const f2 = d.get("photo2")
+  const deuxieme = f2 instanceof File && f2.size > 0 ? f2 : null
+  if (deuxieme && (deuxieme.size > TAILLE_MAX || !TYPES.includes(deuxieme.type))) return { erreur: "format" }
+  const couleur = lireCouleur(String(d.get("couleur") ?? ""), COULEURS_ONGLES)
 
   const test = estCompteTest(u.email)
   const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000)
   if (!test && (await prisma.essai.count({ where: { userId: u.id, creeLe: { gte: depuis } } })) >= MAX_ESSAIS_PAR_JOUR) return { erreur: "quota" }
 
   let image: { data: Buffer; largeur: number; hauteur: number }
+  let image2: Buffer | null = null
+  let reference: Buffer | null = null
   try {
     image = await reencoder(f)
+    if (deuxieme) image2 = (await reencoder(deuxieme)).data
+    if (modele === "perso" && modelePhoto instanceof File) reference = (await reencoder(modelePhoto)).data
   } catch {
     return { erreur: "format" }
   }
@@ -200,6 +225,8 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
     const dossier = path.join(DOSSIER_ESSAIS, u.id)
     await mkdir(dossier, { recursive: true })
     await writeFile(path.join(dossier, `${id}.webp`), image.data, { mode: 0o640 })
+    if (image2) await writeFile(path.join(dossier, `${id}-main2.webp`), image2, { mode: 0o640 })
+    if (reference) await writeFile(path.join(dossier, `${id}-modele.webp`), reference, { mode: 0o640 })
     await prisma.$transaction([
       prisma.essai.create({
         data: {
@@ -207,6 +234,8 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
           userId: u.id,
           domaine: "ongles",
           coiffure: modele,
+          couleur: couleur?.valeur ?? null,
+          vues: image2 ? ["main2"] : [],
           paiement: gratuit ? "gratuit" : "test",
           photo: `/medias/essais/${u.id}/${id}.webp`,
           largeur: image.largeur,
@@ -223,14 +252,19 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
   }
 
   let rendu: RenduOngles | null = null
-  const etat = await etatRenduOngles(u.email)
+  const photos = image2 ? [image.data, image2] : [image.data]
+  const etat = await etatRenduOngles(u.email, photos.length)
   if (etat === "actif") {
-    rendu = await rendreOngles({ userId: u.id, essaiId: id, photo: image.data, modele })
-    await prisma.essai.update({ where: { id }, data: { statut: rendu.statut, resultat: rendu.resultat } })
+    rendu = await rendreOngles({ userId: u.id, essaiId: id, photos, modele, referencePerso: reference, couleur: couleur?.consigne ?? null })
+    await prisma.essai.update({
+      where: { id },
+      data: { statut: rendu.statut, resultat: rendu.photos[0]?.resultat ?? null, vuesRendues: rendu.photos[1]?.resultat ? ["main2"] : [] },
+    })
     // Pas d'image (main pas assez visible, résultat écarté ou échec) : l'essai gratuit est rendu.
     if (!rendu.resultat && gratuit) await rendreEssaiGratuit(u.id, "ongles")
   }
-  return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, rendu, plafond: etat === "plafond" }
+  const chemins = [`/medias/essais/${u.id}/${id}.webp`, ...(image2 ? [`/medias/essais/${u.id}/${id}-main2.webp`] : [])]
+  return { ok: true, id, photos: chemins, rendu, plafond: etat === "plafond" }
 }
 
 /** Oui : l'essai peut servir aux présentations et n'est plus supprimé. Non : suppression dans 30 jours. */

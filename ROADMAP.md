@@ -76,7 +76,11 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
 - [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
 - [x] Page « Mes essais » : changer d'avis, supprimer
-- [x] 2 essais gratuits par domaine (coiffure, ongles), une seule fois à l'ouverture du compte ; ensuite payant, et l'essai sur plusieurs vues toujours payant (prix d'exemple : 300, 1 000 et 200 FCFA) ; paiement simulé pour les comptes de test, bloqué pour les autres tant que le paiement en ligne n'existe pas
+- [x] Essais gratuits par domaine (2 pour la coiffure, 3 pour les ongles), une seule fois à l'ouverture du compte ; ensuite payant, et l'essai sur plusieurs vues toujours payant (prix d'exemple : 300, 1 000 et 200 FCFA) ; paiement simulé pour les comptes de test, bloqué pour les autres tant que le paiement en ligne n'existe pas
+- [x] Changer la couleur du modèle (couleurs courantes ou palette), coiffure et ongles
+- [x] Importer son propre modèle (coiffure ou ongles) s'il n'est pas sur la plateforme
+- [x] « Mes essais » visible dans la barre, essais rangés par section (coiffure, ongles, maquillage)
+- [ ] Galerie publique des essais partagés, avec l'accord de la personne
 - [ ] Paiement en ligne (Mobile Money), essais offerts par un(e) professionnel(le), primes
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
@@ -141,6 +145,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 - [ ] Prestations à domicile, avec vérification d'identité et alertes
 - [x] Essai d'ongles : photo de la main en direct, 10 modèles d'exemple, seuls les ongles repeints (FLUX Pro Fill), vérification du résultat
+- [x] Ongles : une main, les deux mains sur une photo, ou deux prises (gauche et droite)
 - [ ] Photos sous licence des modèles d'ongles
 - [ ] Essai de maquillage, puis de microblading
 - [ ] Dressing virtuel (en attente)

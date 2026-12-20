@@ -34,6 +34,7 @@ async function Contenu() {
   const date = new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long", timeZone: "Africa/Douala" })
   const liste: EssaiAffiche[] = essais.map((x) => ({
     id: x.id,
+    domaine: x.domaine,
     photo: x.photo,
     resultat: x.resultat,
     vues: x.vuesRendues.flatMap((v) => (v in e.vues.noms ? [{ nom: e.vues.noms[v as keyof typeof e.vues.noms], src: `/medias/essais/${u.id}/${x.id}-${v}-resultat.webp` }] : [])),

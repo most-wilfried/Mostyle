@@ -61,7 +61,7 @@ const coutMax = (autresVues: number) => COUT_MAX_FACE + autresVues * COUT_MAX_VU
 const REFERENCES_SUPPLEMENTAIRES: Record<string, string> = { waves: "demo/homme-waves.jpg" }
 
 /** Chemin de la photo qui montre la coiffure visée, ou null si aucune n'existe. */
-function photoReference(coiffure: CoiffureExemple) {
+function photoReference(coiffure: Cible) {
   if (coiffure.photo) return path.join(process.cwd(), "public", "coiffures", coiffure.photo.fichier)
   const autre = REFERENCES_SUPPLEMENTAIRES[coiffure.slug]
   return autre ? path.join(process.cwd(), "public", autre) : null
@@ -69,7 +69,18 @@ function photoReference(coiffure: CoiffureExemple) {
 
 export type Faisabilite = "complet" | "adapte" | "impossible"
 /** Choix de la personne avant l'essai. */
-export type OptionsEssai = { barbe: "garder" | "modele"; contour: "garder" | "modele" }
+export type OptionsEssai = {
+  barbe: "garder" | "modele"
+  contour: "garder" | "modele"
+  /** Couleur demandée, décrite pour la consigne (anglais) ; null = couleurs du modèle. */
+  couleur: string | null
+}
+/** La coiffure visée : du catalogue, ou importée par la personne (slug "perso"). */
+type Cible = Pick<CoiffureExemple, "slug" | "en"> & { photo?: CoiffureExemple["photo"] }
+const CIBLE_PERSO: Cible = {
+  slug: "perso",
+  en: { nom: "Hairstyle from the client's reference photo", resume: "the exact hairstyle shown in the reference photo", entretien: "" },
+}
 export type VueRendue = "gauche" | "droite" | "dessus" | "arriere"
 export type Rendu = {
   statut: "pret" | "impossible" | "infidele" | "echec"
@@ -160,7 +171,7 @@ Realism rules (only what a real barber or hairstylist could do today, in one vis
 - A beard can be trimmed, shortened, outlined, shaped or shaved, but never made longer, thicker or fuller than the client's current beard. Patchy or light beards stay as dense as they are now.
 - Follow the client's choices given in the request for the beard and for the hairline. When the client keeps the beard, edit_beard is false and the beard is never mentioned as changed. When the client keeps the hairline, the edit never moves the hairline or adds a line-up.
 - Look carefully at image 1 before judging length: estimate the hair length in centimetres on top and on the sides.
-- Keep the client's natural hair color unless the target style clearly has another color.
+- Hair color follows the client's choice given in the request. Always state the final hair color in edit_instruction.
 
 Answer with ONLY a JSON object, no other text:
 {
@@ -203,21 +214,27 @@ const CHOIX_BARBE = {
   garder: "Client's choice: keep the beard and moustache exactly as they are now.",
   modele: "Client's choice: trim and shape the beard like the target style when achievable (trim, shape, outline or shave only).",
 }
+/** Couleur choisie : la couleur principale (la plus visible) du modèle devient celle-ci ; les autres restent. */
+function choixCouleur(couleur: string | null) {
+  return couleur
+    ? `Client's choice of hair color: ${couleur}. The main, most visible color of the target style becomes this color; any secondary colors of the style (highlights, tips, streaks) stay as in the style. Dyeing is always achievable.`
+    : "Client's choice of hair color: keep the colors of the target style (or the client's natural color if the style shows natural hair)."
+}
+
 const CHOIX_CONTOUR = {
   garder: "Client's choice: keep the natural hairline, temples and edges where they are now (no new line-up).",
   modele: "Client's choice: shape the hairline, temples and edges like the target style (line-up) when achievable.",
 }
 
-async function analyser(c: Contexte, photo: Buffer, coiffure: CoiffureExemple, options: OptionsEssai): Promise<Analyse> {
+async function analyser(c: Contexte, photo: Buffer, coiffure: Cible, reference: Buffer | null, options: OptionsEssai): Promise<Analyse> {
   const images = [await enDataUri(photo)]
-  const reference = photoReference(coiffure)
-  if (reference) images.push(await enDataUri(await readFile(reference)))
+  if (reference) images.push(await enDataUri(reference))
   const catalogue = COIFFURES.map((x) => `${x.slug}: ${x.en.nom} (${x.univers === "homme" ? "men" : "women"}) — ${x.en.resume}`).join("\n")
   const a = await demanderVision<Analyse>(
     c,
     CONSIGNES_ANALYSE,
     `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}${images.length > 1 ? " (shown in image 2)" : ""}. ` +
-      `${CHOIX_BARBE[options.barbe]} ${CHOIX_CONTOUR[options.contour]}\n\nCatalogue:\n${catalogue}`,
+      `${CHOIX_BARBE[options.barbe]} ${CHOIX_CONTOUR[options.contour]} ${choixCouleur(options.couleur)}\n\nCatalogue:\n${catalogue}`,
     images,
   )
   const feasibility = a.feasibility === "full" || a.feasibility === "adapted" || a.feasibility === "impossible" ? a.feasibility : null
@@ -269,15 +286,18 @@ const GARDER_LE_RESTE =
   "Change nothing else: same person and identity, same face, eyes, eyebrows, nose, lips, skin tone, expression, ears, jewelry, clothing, background, framing, head pose, camera angle and lighting. " +
   "Photorealistic result with natural hair texture, realistic strands and a natural hairline."
 
-function consigneBarbeContour(barbe: boolean, contour: OptionsEssai["contour"]) {
+function consigneBarbeContour(barbe: boolean, contour: OptionsEssai["contour"], couleur: string | null) {
   return (
+    (couleur
+      ? `Hair color: ${couleur}. If the target style has several colors, only its main, most visible color becomes ${couleur}; keep its secondary colors. `
+      : "") +
     (barbe ? "Trim and shape the beard as described, never making it longer or denser. " : "Keep the beard and moustache exactly as they are. ") +
     (contour === "garder" ? "Keep the client's own hairline, temples and edges exactly where they are: do not add a line-up. " : "Shape the hairline, temples and edges like the target style. ")
   )
 }
 
 /** Consigne pour la face. Image 1 : la personne. Image 2 (si elle existe) : la coiffure visée sur une autre personne. */
-function consigneFace(consigne: string, reference: boolean, barbe: boolean, contour: OptionsEssai["contour"]) {
+function consigneFace(consigne: string, reference: boolean, barbe: boolean, contour: OptionsEssai["contour"], couleur: string | null) {
   return (
     "Hairstyle replacement. " +
     (reference
@@ -286,7 +306,7 @@ function consigneFace(consigne: string, reference: boolean, barbe: boolean, cont
     `Target result: ${consigne} ` +
     "The new hairstyle must be obvious at first glance: reproduce its pattern, texture, parting, edges and shape clearly, fitted to the client's own head shape, hairline and head angle. " +
     "Do not keep the texture of the old hairstyle and do not make a subtle or partial change. " +
-    consigneBarbeContour(barbe, contour) +
+    consigneBarbeContour(barbe, contour, couleur) +
     (reference ? "Never copy the face, skin, makeup, jewelry or clothing of image 2. " : "") +
     GARDER_LE_RESTE
   )
@@ -300,7 +320,7 @@ const ANGLES: Record<VueRendue, string> = {
 }
 
 /** Consigne pour une autre vue. Image 1 : la vue. Image 2 : la face déjà coiffée. Image 3 : la coiffure visée. */
-function consigneVue(vue: VueRendue, consigne: string, reference: boolean, barbe: boolean, contour: OptionsEssai["contour"]) {
+function consigneVue(vue: VueRendue, consigne: string, reference: boolean, barbe: boolean, contour: OptionsEssai["contour"], couleur: string | null) {
   return (
     `Hairstyle replacement, consistent across views. Image 1 shows the client ${ANGLES[vue]}. ` +
     "Image 2 shows the same client from the front, already wearing the new hairstyle. " +
@@ -308,7 +328,7 @@ function consigneVue(vue: VueRendue, consigne: string, reference: boolean, barbe
     "Completely replace the current hairstyle in image 1 with exactly the same new hairstyle as in image 2, as it would look from this angle: same length, pattern, texture, parting, edges and color. " +
     `Target result: ${consigne} ` +
     "Do not keep the texture of the old hairstyle and do not make a subtle or partial change. " +
-    consigneBarbeContour(barbe, contour) +
+    consigneBarbeContour(barbe, contour, couleur) +
     "Never copy the framing, pose, background or clothing of image 2" +
     (reference ? " or image 3" : "") +
     ". " +
@@ -486,13 +506,14 @@ Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "
  * Vrai si la coiffure visée se reconnaît sur le résultat, sans changement de personne.
  * Pour une autre vue, `modele` est la face déjà coiffée ; sinon, la photo de la coiffure visée.
  */
-async function verifier(c: Contexte, original: Buffer, final: Buffer, modele: Buffer | null, coiffure: CoiffureExemple, vue?: VueRendue) {
+async function verifier(c: Contexte, original: Buffer, final: Buffer, modele: Buffer | null, coiffure: Cible, couleur: string | null, vue?: VueRendue) {
   const images = [await enDataUri(original), await enDataUri(final)]
   if (modele) images.push(await enDataUri(modele))
   const v = await demanderVision<{ style_visible: boolean; same_person: boolean; reason: string }>(
     c,
     vue ? CONSIGNES_VERIFICATION_VUE : CONSIGNES_VERIFICATION,
-    `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}.${vue ? ` The photos are taken ${ANGLES[vue]}.` : ""}`,
+    `Target style: ${coiffure.en.nom} — ${coiffure.en.resume}.${vue ? ` The photos are taken ${ANGLES[vue]}.` : ""}` +
+      (couleur ? ` Requested hair color: ${couleur}. style_visible is false if the main hair color in image 2 is clearly not this color.` : ""),
     images,
   )
   return { ok: v.style_visible === true && v.same_person === true, raison: String(v.reason ?? "").slice(0, 300) }
@@ -515,6 +536,8 @@ export async function garderEtape(essaiId: string, nom: string, contenu: Buffer,
 type Essai = Contexte & {
   photo: Buffer
   coiffure: string
+  /** Photo du modèle importé par la personne (coiffure "perso"). */
+  referencePerso?: Buffer | null
   options: OptionsEssai
   /** Autres vues à rendre avec la même coiffure (vide : la face seulement). */
   vues: Array<[VueRendue, Buffer]>
@@ -523,15 +546,17 @@ type Essai = Contexte & {
 /** Calcule le rendu d'un essai déjà enregistré. Ne lève pas d'erreur : un échec donne statut "echec". */
 export async function rendreEssai(e: Essai): Promise<Rendu> {
   const vide: Rendu = { statut: "echec", resultat: null, faisabilite: null, messageFr: null, messageEn: null, suggestions: [], vues: [] }
-  const coiffure = COIFFURES.find((x) => x.slug === e.coiffure)
-  if (!coiffure) return vide
+  const coiffure: Cible | undefined = e.coiffure === "perso" ? CIBLE_PERSO : COIFFURES.find((x) => x.slug === e.coiffure)
+  if (!coiffure || (e.coiffure === "perso" && !e.referencePerso)) return vide
   try {
     const original = await sharp(e.photo).rotate().removeAlpha().png().toBuffer()
     const { width: largeur = 0, height: hauteur = 0 } = await sharp(original).metadata()
+    const chemin = photoReference(coiffure)
+    const reference = e.referencePerso ?? (chemin ? await readFile(chemin) : null)
 
     // Analyse et repérage en même temps : le repérage sert seulement si la coiffure est réalisable.
     const [a, cheveux, visage, barbeTrouvee] = await Promise.all([
-      analyser(e, original, coiffure, e.options),
+      analyser(e, original, coiffure, reference, e.options),
       reperer(e, original, "hair", largeur, hauteur),
       reperer(e, original, "face", largeur, hauteur),
       e.options.barbe === "modele" ? reperer(e, original, "beard", largeur, hauteur) : null,
@@ -545,12 +570,10 @@ export async function rendreEssai(e: Essai): Promise<Rendu> {
     }
     if (a.feasibility === "impossible") return { ...base, statut: "impossible", resultat: null }
 
-    const chemin = photoReference(coiffure)
-    const reference = chemin ? await readFile(chemin) : null
     const retouche = await retoucher(
       e,
       reference ? [original, reference] : [original],
-      consigneFace(a.edit_instruction, !!reference, a.edit_beard, e.options.contour),
+      consigneFace(a.edit_instruction, !!reference, a.edit_beard, e.options.contour, e.options.couleur),
       largeur,
       hauteur,
     )
@@ -559,7 +582,7 @@ export async function rendreEssai(e: Essai): Promise<Rendu> {
     const ecart = await ecartHorsZone(original, retouche, zone.zone, largeur, hauteur)
     if (ecart > 20) console.warn(`[rendu] essai ${e.essaiId} : retouche peut-être décalée (écart ${ecart.toFixed(1)})`)
     const { final, alpha } = await assembler(original, retouche, zone, largeur, hauteur)
-    const verification = await verifier(e, original, final, reference, coiffure)
+    const verification = await verifier(e, original, final, reference, coiffure, e.options.couleur)
 
     const dims = { largeur, hauteur }
     await Promise.all([
@@ -597,7 +620,7 @@ export async function rendreEssai(e: Essai): Promise<Rendu> {
 }
 
 /** Rendu d'une autre vue avec la coiffure de la face. Renvoie le chemin du résultat, ou null si la vue est ratée. */
-async function rendreVue(e: Essai, vue: VueRendue, photo: Buffer, face: Buffer, reference: Buffer | null, a: Analyse, coiffure: CoiffureExemple) {
+async function rendreVue(e: Essai, vue: VueRendue, photo: Buffer, face: Buffer, reference: Buffer | null, a: Analyse, coiffure: Cible) {
   try {
     const original = await sharp(photo).rotate().removeAlpha().png().toBuffer()
     const { width: largeur = 0, height: hauteur = 0 } = await sharp(original).metadata()
@@ -611,14 +634,14 @@ async function rendreVue(e: Essai, vue: VueRendue, photo: Buffer, face: Buffer, 
     const retouche = await retoucher(
       e,
       reference ? [original, face, reference] : [original, face],
-      consigneVue(vue, a.edit_instruction, !!reference, a.edit_beard, e.options.contour),
+      consigneVue(vue, a.edit_instruction, !!reference, a.edit_beard, e.options.contour, e.options.couleur),
       largeur,
       hauteur,
     )
     const cheveuxApres = await reperer(e, retouche, "hair", largeur, hauteur)
     const zone = await zoneReprise({ avant: cheveux, apres: cheveuxApres, visage, barbe }, largeur, hauteur)
     const { final } = await assembler(original, retouche, zone, largeur, hauteur)
-    const verification = await verifier(e, original, final, face, coiffure, vue)
+    const verification = await verifier(e, original, final, face, coiffure, e.options.couleur, vue)
     await Promise.all([
       garderEtape(e.essaiId, `${vue}-1-original`, original),
       garderEtape(e.essaiId, `${vue}-3-retouche`, retouche),

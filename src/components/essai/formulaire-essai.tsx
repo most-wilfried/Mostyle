@@ -8,12 +8,15 @@ import { creerEssai } from "@/app/actions/essais"
 import type { Rendu } from "@/lib/rendu-essai"
 import { AvantApres } from "@/components/accueil/avant-apres"
 import { AttenteEssai } from "@/components/essai/attente-essai"
+import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { ExplicationRendu } from "@/components/essai/explication-rendu"
+import { ImportModele, type PhotoLocale } from "@/components/essai/import-modele"
 import { PriseDeVues, VUES, VUES_REQUISES, type Photos } from "@/components/essai/prise-de-vues"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { COULEURS_CHEVEUX } from "@/data/couleurs"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { PRIX_ESSAI } from "@/lib/prix-essais"
 import { fcfa } from "@/lib/site"
@@ -53,6 +56,9 @@ export function FormulaireEssai({
   const [barbe, setBarbe] = useState<"garder" | "modele">("garder")
   const [contour, setContour] = useState<"garder" | "modele">("garder")
   const [toutes, setToutes] = useState(false)
+  const [couleur, setCouleur] = useState("")
+  /** Modèle importé par la personne (coiffure "perso"). */
+  const [modelePerso, setModelePerso] = useState<PhotoLocale | null>(null)
   /** Étape de paiement ouverte (essai sur plusieurs vues, ou plus d'essai gratuit). */
   const [paiement, setPaiement] = useState(false)
   const formulaire = useRef<HTMLFormElement>(null)
@@ -68,7 +74,8 @@ export function FormulaireEssai({
   } | null>(null)
   const [supprime, setSupprime] = useState(false)
   const [enCours, demarrer] = useTransition()
-  const coiffure = coiffures.find((c) => c.slug === slug) ?? null
+  const coiffure: CoiffureChoix | null =
+    slug === "perso" ? { slug: "perso", nom: e.importModele.nom, photo: null, barbe: true } : (coiffures.find((c) => c.slug === slug) ?? null)
 
   // Libère les aperçus locaux en quittant la page.
   const dernieres = useRef(photos)
@@ -76,6 +83,9 @@ export function FormulaireEssai({
     dernieres.current = photos
   }, [photos])
   useEffect(() => () => Object.values(dernieres.current).forEach((p) => p && URL.revokeObjectURL(p.apercu)), [])
+
+  // Aperçu du modèle importé : libéré quand il est remplacé ou en quittant la page.
+  useEffect(() => () => void (modelePerso && URL.revokeObjectURL(modelePerso.apercu)), [modelePerso])
 
   // L'étape de paiement prend le focus : elle est annoncée et lue tout de suite.
   useEffect(() => {
@@ -85,6 +95,7 @@ export function FormulaireEssai({
   function envoyer(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     if (VUES_REQUISES.some((v) => !photos[v])) return setErreur(e.erreurs.vues)
+    if (slug === "perso" && !modelePerso) return setErreur(e.erreurs.modele)
     // Essai payant : l'étape de paiement s'affiche d'abord.
     if (payant) return setPaiement(true)
     lancer(false)
@@ -98,6 +109,7 @@ export function FormulaireEssai({
       if (p) d.set(v === "face" ? "photo" : `vue_${v}`, p.fichier)
     }
     if (paye) d.set("paiement", "accepte")
+    if (slug === "perso" && modelePerso) d.set("modele_photo", modelePerso.fichier)
     const gratuit = !payant
     setPaiement(false)
     demarrer(async () => {
@@ -166,7 +178,7 @@ export function FormulaireEssai({
                 <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">{e.photo}</figcaption>
               </figure>
               <figure>
-                <Modele coiffure={resultat.coiffure} />
+                <Modele coiffure={resultat.coiffure} apercu={modelePerso?.apercu} />
                 <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">
                   {e.modele} : {resultat.coiffure.nom}
                 </figcaption>
@@ -266,6 +278,7 @@ export function FormulaireEssai({
               <option value="" disabled>
                 {e.choisirCoiffure}
               </option>
+              <option value="perso">{e.importModele.option}</option>
               {coiffures.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.nom}
@@ -273,14 +286,16 @@ export function FormulaireEssai({
               ))}
             </select>
           </Champ>
-          {coiffure && <Modele coiffure={coiffure} />}
+          {coiffure && <Modele coiffure={coiffure} apercu={modelePerso?.apercu} />}
         </div>
+        {slug === "perso" && <ImportModele photo={modelePerso} onChange={setModelePerso} />}
         <PriseDeVues photos={photos} onChange={setPhotos} />
 
         {coiffure?.barbe && (
           <Choix nom="barbe" titre={e.choix.barbeTitre} valeur={barbe} onChange={setBarbe} options={[["garder", e.choix.barbe.garder], ["modele", e.choix.barbe.modele]]} />
         )}
         <Choix nom="contour" titre={e.choix.contourTitre} valeur={contour} onChange={setContour} options={[["garder", e.choix.contour.garder], ["modele", e.choix.contour.modele]]} />
+        <ChoixCouleur nom="couleur" couleurs={COULEURS_CHEVEUX} valeur={couleur} onChange={setCouleur} />
         {autresVues > 0 && (
           <Choix
             nom="rendu"
@@ -393,7 +408,11 @@ function Choix<T extends string>({
   )
 }
 
-function Modele({ coiffure }: { coiffure: CoiffureChoix }) {
+function Modele({ coiffure, apercu }: { coiffure: CoiffureChoix; apercu?: string }) {
+  const { t } = useLangue()
+  if (coiffure.slug === "perso" && apercu)
+    // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) du modèle importé
+    return <img src={apercu} alt={t.essaiPhoto.importModele.apercu} className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
   if (!coiffure.photo)
     return (
       <span role="img" aria-label={coiffure.nom} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted p-3 text-center text-muted-foreground">

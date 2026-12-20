@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { BellIcon, SettingsIcon, UserRoundIcon } from "lucide-react"
+import { BellIcon, ImagesIcon, SettingsIcon, UserRoundIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
@@ -28,7 +28,7 @@ export async function EnTete() {
       >
         {t.site.allerAuContenu}
       </a>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem] xl:gap-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[4.5rem] xl:gap-6">
         <Link href={lien(langue, "/")} className="-ml-1 flex min-h-11 shrink-0 items-center rounded-lg px-1" aria-label={t.site.accueilAria}>
           <Logo prioritaire />
         </Link>
@@ -48,7 +48,7 @@ export async function EnTete() {
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
           <div className="hidden items-center sm:flex">
             <ChoixLangue />
             <BoutonTheme />
@@ -92,6 +92,17 @@ async function ZoneCompte({ liens }: { liens: Lien[] }) {
       <BoutonDeconnexion icone className="hidden xl:inline-flex" />
       <Link href={lien(langue, "/compte")} aria-label={t.compte.titre} className="hidden size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted sm:flex">
         <SettingsIcon aria-hidden="true" className="size-5" />
+      </Link>
+      {/* Mes essais, visible sur tous les écrans : la personne retrouve ses essais en un geste. */}
+      <Link
+        href={lien(langue, "/essai/mes-essais")}
+        aria-label={t.site.mesEssais}
+        className="flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-[0.9375rem] md:w-auto md:px-2.5 font-medium transition-colors hover:bg-muted"
+      >
+        <ImagesIcon aria-hidden="true" className="size-5" />
+        <span aria-hidden="true" className="hidden md:inline">
+          {t.site.mesEssais}
+        </span>
       </Link>
       <Link
         href={lien(langue, "/messages")}

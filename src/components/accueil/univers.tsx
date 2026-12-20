@@ -2,7 +2,6 @@ import Link from "next/link"
 import { ArrowRightIcon, ShirtIcon } from "lucide-react"
 
 import { PhotoDemo } from "@/components/photos/photo-demo"
-import { Badge } from "@/components/ui/badge"
 import { coiffuresEn } from "@/data/coiffures"
 import { UNIVERS_DEMO } from "@/data/photos-demo"
 import { lien } from "@/i18n/config"
@@ -25,7 +24,7 @@ export async function Univers() {
           {u.titre}
         </h2>
 
-        <ul className="mt-8 grid gap-5 md:grid-cols-3">
+        <ul className="mt-8 grid gap-5 md:grid-cols-2">
           <li className="apparition">
             <Link
               href={lien(langue, "/coiffures?univers=homme")}
@@ -68,29 +67,17 @@ export async function Univers() {
               </div>
             </Link>
           </li>
-          <li className="apparition">
-            <Link
-              href={lien(langue, "/vetements")}
-              className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,transform] duration-300 ease-(--ease-douce) hover:-translate-y-1 hover:shadow-lift"
-            >
-              <div className="relative flex h-52 items-center justify-center bg-muted">
-                <ShirtIcon aria-hidden="true" className="size-12 text-muted-foreground" strokeWidth={1.5} />
-                <Badge variant="bientot" className="absolute top-3 right-3">
-                  {u.bientot}
-                </Badge>
-              </div>
-              <div className="flex flex-1 items-center justify-between gap-3 p-5">
-                <div>
-                  <h3 className="text-xl font-bold">{u.vetements}</h3>
-                  <p className="text-[0.9375rem] text-muted-foreground">{u.vetementsTexte}</p>
-                </div>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-mint transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowRightIcon aria-hidden="true" className="size-5" />
-                </span>
-              </div>
-            </Link>
-          </li>
         </ul>
+        {/* Le dressing n'existe pas encore : une simple ligne, pas une carte vide. */}
+        <p className="mt-8 flex items-start gap-3 text-[0.9375rem] text-muted-foreground">
+          <ShirtIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <span>
+            <span className="font-semibold text-foreground">{u.vetements}</span> · {u.vetementsTexte}{" "}
+            <Link href={lien(langue, "/vetements")} className="inline-block py-3 font-semibold text-accent-strong underline-offset-4 hover:underline">
+              {u.enSavoirPlus}
+            </Link>
+          </span>
+        </p>
       </div>
     </section>
   )

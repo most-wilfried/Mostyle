@@ -10,6 +10,7 @@ import { SectionCommentaires } from "@/components/commentaires/section-commentai
 import { Chargement } from "@/components/espace/blocs"
 import { DemandeRealisation } from "@/components/realisations/demande-realisation"
 import { EssayerSurMoi } from "@/components/realisations/essayer-sur-moi"
+import { domaineDeService } from "@/lib/essais"
 import { Button } from "@/components/ui/button"
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
 import { VisionneuseVues, type PhotoVue } from "@/components/vues/visionneuse-vues"
@@ -59,6 +60,8 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   const nom = pro.nomSalon ?? `${pro.user.prenom} ${pro.user.nom}`
   const d = pro.deplacement as Deplacement
   const pp = t.profilPro
+  const montrerTarifs = soi || pro.tarifs.length > 0 || (pro.fraisDeplacement != null && seDeplace(d))
+  const montrerHoraires = soi || pro.horaires.length > 0
   const ouvert = pro.horaires.length ? estOuvert(pro.horaires, new Date()) : null
   // Portfolio : les 4 dernières réalisations qui ont une photo (la vue de face d'abord).
   const tirages: FolderSheet[] = pro.realisations
@@ -136,8 +139,11 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
             <p className="mt-1 max-w-2xl text-[0.9375rem]">{pro.presentation}</p>
           </section>
         )}
+        {/* Rubriques vides cachées aux visiteurs ; le ou la titulaire les voit pour penser à les remplir. */}
+        {(montrerTarifs || montrerHoraires) && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <section className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
+          {montrerTarifs && (
+          <section className={cn("rounded-2xl border border-border bg-card p-5", montrerHoraires ? "lg:col-span-2" : "lg:col-span-3")}>
             <h2 className="text-lg font-bold">{pp.tarifs}</h2>
             {pro.tarifs.length === 0 ? (
               <p className="mt-2 text-muted-foreground">{pp.aucunTarif}</p>
@@ -171,7 +177,9 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
               <p className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-[0.875rem]">{pp.deplacementEnPlus.replace("{prix}", fcfa(pro.fraisDeplacement, langue))}</p>
             )}
           </section>
-          <section className="rounded-2xl border border-border bg-card p-5">
+          )}
+          {montrerHoraires && (
+          <section className={cn("rounded-2xl border border-border bg-card p-5", !montrerTarifs && "lg:col-span-3")}>
             <h2 className="text-lg font-bold">{pp.horaires}</h2>
             {pro.horaires.length === 0 ? (
               <p className="mt-2 text-muted-foreground">{pp.horairesNonRenseignes}</p>
@@ -189,7 +197,9 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
               </dl>
             )}
           </section>
+          )}
         </div>
+        )}
         <section className="overflow-x-clip">
           <h2 className="text-lg font-bold">{p.realisations}</h2>
           {pro.realisations.length === 0 ? (
@@ -236,7 +246,9 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                     {!soi && (
                       <div className="flex flex-wrap items-start gap-2">
                         <DemandeRealisation realisationId={r.id} nomPro={nom} connecte={!!moi} cheminRetour={`/pro/${id}`} />
-                        <EssayerSurMoi />
+                        {domaineDeService(service) && (
+                          <EssayerSurMoi href={`${domaineDeService(service) === "ongles" ? "/essai/ongles" : "/essai"}?realisation=${r.id}`} />
+                        )}
                       </div>
                     )}
                   </li>

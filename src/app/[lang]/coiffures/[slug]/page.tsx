@@ -156,7 +156,7 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href={lien(langue, "/professionnels")}>
+              <Link href={lien(langue, "/professionnels?service=coiffure")}>
                 <UsersIcon aria-hidden="true" />
                 {f.trouver}
               </Link>

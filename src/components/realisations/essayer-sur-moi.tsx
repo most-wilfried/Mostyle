@@ -1,26 +1,19 @@
 "use client"
 
-import { useState } from "react"
 import { ScanFaceIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { useLangue } from "@/i18n/client"
+import { LienLocal, useLangue } from "@/i18n/client"
 
-/* « Essayer sur moi » : annonce l'essai par IA en plusieurs vues (pas encore disponible). */
-export function EssayerSurMoi() {
+/* « Essayer sur moi » : ouvre l'essai avec cette réalisation comme modèle. */
+export function EssayerSurMoi({ href }: { href: string }) {
   const { t } = useLangue()
-  const [ouvert, setOuvert] = useState(false)
   return (
-    <div className="space-y-2">
-      <Button size="sm" variant="outline" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert}>
+    <Button asChild size="sm" variant="outline">
+      <LienLocal href={href}>
         <ScanFaceIcon aria-hidden="true" />
         {t.pagePro.essayerSurMoi}
-      </Button>
-      {ouvert && (
-        <p role="status" className="animate-in rounded-xl bg-secondary px-3.5 py-2.5 text-[0.875rem] text-secondary-foreground duration-300 fade-in-0">
-          {t.pagePro.essaiBientot}
-        </p>
-      )}
-    </div>
+      </LienLocal>
+    </Button>
   )
 }

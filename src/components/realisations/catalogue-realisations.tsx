@@ -181,7 +181,7 @@ export function CatalogueRealisations({ services, coiffures, realisations }: { s
             const attendues: PhotoVue[] = vuesPour(re.service).map((v) => re.vues.find((x) => x.vue === v) ?? { vue: v })
             return (
               <li key={re.id} className="flex flex-col gap-3">
-                <VisionneuseVues vues={attendues} alt={re.titre} />
+                <VisionneuseVues vues={attendues} alt={re.titre} toutes />
                 <div>
                   <p className="font-bold">{re.titre}</p>
                   <p className="text-[0.875rem] text-muted-foreground">

@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils"
 export type PhotoVue = { vue: Vue; src?: string; largeur?: number; hauteur?: number }
 
 type Props = {
-  /** Toutes les vues attendues, dans l'ordre ; celles sans photo affichent « Vue à venir ». */
+  /** Vues dans l'ordre. Celles sans photo sont cachées, sauf avec `toutes`. */
   vues: PhotoVue[]
+  /** Montre aussi les vues sans photo (« Vue à venir ») : utile au ou à la professionnel(le) qui complète. */
+  toutes?: boolean
   alt: string
   className?: string
   /** Image prioritaire (au-dessus de la ligne de flottaison). */
@@ -24,10 +26,12 @@ type Props = {
 /*
  * Visionneuse multi-vues : une coiffure se regarde de face, de profil, de dos et de dessus.
  * Ongles : une seule vue (la main). Maquillage : une seule vue (le visage de face).
- * Les vues sans photo sont annoncées : elles seront produites par l'IA plus tard.
+ * Les vues sans photo restent cachées aux visiteurs : pas de case vide.
  */
-export function VisionneuseVues({ vues, alt, className, prioritaire, rendu }: Props) {
+export function VisionneuseVues({ vues: attendues, alt, className, prioritaire, rendu, toutes = false }: Props) {
   const { t } = useLangue()
+  const avecPhoto = attendues.filter((x) => x.src || rendu?.[x.vue])
+  const vues = toutes || avecPhoto.length === 0 ? attendues : avecPhoto
   const [actuelle, setActuelle] = useState(0)
   const v = vues[actuelle] ?? vues[0]
   return (
@@ -56,9 +60,11 @@ export function VisionneuseVues({ vues, alt, className, prioritaire, rendu }: Pr
             <p className="max-w-56 text-[0.875rem] text-muted-foreground">{t.vues.aVenirTexte}</p>
           </div>
         )}
-        <span className="absolute top-3 left-3 rounded-full bg-card/90 px-2.5 py-1 text-[0.8125rem] font-semibold shadow-soft backdrop-blur">
-          {v ? t.vues[v.vue] : ""}
-        </span>
+        {v && vues.length > 1 && (
+          <span className="absolute top-3 left-3 rounded-full bg-card/90 px-2.5 py-1 text-[0.8125rem] font-semibold shadow-soft backdrop-blur">
+            {t.vues[v.vue]}
+          </span>
+        )}
       </div>
       {vues.length > 1 && (
         <div role="group" aria-label={t.vues.choisir} className="flex gap-1.5 overflow-x-auto p-2 [scrollbar-width:none]">

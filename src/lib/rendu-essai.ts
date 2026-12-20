@@ -33,7 +33,7 @@ import { prisma } from "@/lib/prisma"
  * Garde-fous, car chaque appel est payant :
  * - FAL_KEY absente : pas d'appel, l'essai reste une simulation ;
  * - seuls les comptes de RENDU_COMPTES_TEST (e-mails séparés par des virgules) ont le vrai rendu ;
- * - plafond mensuel RENDU_PLAFOND_DOLLARS (1 $ par défaut), bloquant, vérifié avant chaque essai ;
+ * - plafond mensuel RENDU_PLAFOND_DOLLARS (1 $ par défaut) : pas pour les comptes de test (sauf RENDU_PLAFOND_TEST=oui) ;
  * - aucun renvoi automatique (un renvoi est un nouvel appel payé) ; chaque appel est noté (appel_rendu) ;
  * - images envoyées dans la requête et reçues dans la réponse (sync_mode) : rien n'est stocké chez fal.ai.
  */
@@ -110,7 +110,7 @@ export async function depenseDuMois() {
 }
 
 /**
- * "actif" : cet essai peut recevoir un vrai rendu (clé présente, compte de test, plafond non atteint).
+ * "actif" : cet essai peut recevoir un vrai rendu (clé présente, compte de test : sans limite de budget).
  * "plafond" : il y aurait droit, mais le plafond du mois est atteint. "inactif" : simulation prévue.
  */
 export async function etatRendu(email: string, autresVues = 0): Promise<"actif" | "plafond" | "inactif"> {

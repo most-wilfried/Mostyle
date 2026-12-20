@@ -660,7 +660,6 @@ export const fr = {
     echecRendu: "Le rendu n'a pas pu être créé cette fois. Votre essai gratuit vous est rendu : vous pouvez réessayer.",
     infideleRendu: "Cette coiffure n'a pas pu être posée assez fidèlement sur votre photo : aucune image n'est montrée, pour ne pas vous donner une fausse idée. Votre essai gratuit vous est rendu. Une photo de face bien éclairée, téléphone à hauteur des yeux, peut aider.",
     plafondAtteint: "Compte de test : le budget d'essais du mois est atteint. La coiffure est montrée à côté de votre photo, sans être posée dessus.",
-    glisser: "Faites glisser le curseur pour comparer avant et après.",
     questionTitre: "Pouvons-nous utiliser cet essai pour présenter les modèles (coiffures, ongles) sur Mostyle ?",
     questionTexte: "Il pourrait servir d'exemple aux autres client(e)s. Vous pouvez changer d'avis à tout moment dans « Mes essais ».",
     oui: "Oui, vous pouvez",

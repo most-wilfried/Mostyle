@@ -10,10 +10,8 @@ import { prisma } from "@/lib/prisma"
 import { DOSSIER_ESSAIS, estCompteTest } from "@/lib/essais"
 import {
   appeler,
-  brut,
   demanderVision,
   depenseDuMois,
-  dilater,
   enDataUri,
   garderEtape,
   lireImage,
@@ -28,12 +26,10 @@ import {
  * 0. Modèle importé par la personne : il est d'abord décrit (Gemini 3.8 Flash), puis posé comme un modèle du catalogue.
  *    Couleur choisie : la couleur principale du modèle est remplacée, les autres restent.
  * 1. Repérage des ongles (SAM 3). Aucun ongle trouvé : la main n'est pas assez visible, pas de retouche.
- * 2. Pose (Nano Banana, ou Pro avec RENDU_MODELE_ONGLES) : la main et la photo du modèle sont envoyées ensemble,
- *    le modèle est posé tel quel ; un ongle absent du modèle (souvent le pouce) est adapté d'après les autres.
- *    L'image rendue est recalée sur la photo (léger décalage ou zoom) ; si la main a bougé, rien n'est montré.
- * 3. Assemblage : la photo d'origine pixel pour pixel, sauf sur les ongles et le bout des doigts (bords adoucis).
- * 4. Vérification (Gemini 3.8 Flash) : le modèle se reconnaît-il, la main est-elle intacte ?
- *    Sinon, aucune image n'est montrée.
+ * 2. Pose (Nano Banana, ou Pro avec RENDU_MODELE_ONGLES) : la main et la photo du modèle sont envoyées ensemble ;
+ *    le modèle est posé avec sa longueur et sa forme, quelle que soit la longueur des ongles (comme une pose d'extensions).
+ *    Un ongle absent du modèle (souvent le pouce) est adapté d'après les autres. L'image rendue est gardée entière.
+ * 3. Vérification (Gemini 3.8 Flash), indulgente : refus seulement si les ongles sont inchangés ou si la main est abîmée.
  */
 
 /** Pose des ongles : Nano Banana par défaut, Nano Banana Pro avec RENDU_MODELE_ONGLES (plus cher, plus fidèle). */
@@ -45,8 +41,6 @@ const MODELE_POSE: ModelePose =
 const COUT = { pose: POSES[MODELE_POSE], reperage: 5, verification: 12 }
 /** Pire cas : description d'un modèle importé, puis pour chaque photo repérage, pose et vérification. */
 const coutMax = (photos: number) => COUT.verification + photos * (COUT.pose + COUT.reperage + COUT.verification)
-/** Ressemblance minimale des contours (corrélation, de 0 à 1) hors des ongles, après recalage : en dessous, la main a bougé. Mesuré : 0,93 à 1 pour une image recalée, 0,53 pour une main tournée. */
-const RESSEMBLANCE_MIN = 0.8
 
 type Statut = "pret" | "impossible" | "infidele" | "echec"
 /** Résultat de chaque photo (même ordre que les photos envoyées) ; `statut` : le meilleur des deux. */
@@ -76,102 +70,25 @@ async function decrireModele(c: Contexte, reference: Buffer): Promise<Pose> {
 }
 
 
-const COTE_ALIGNEMENT = 200
-
 /**
- * Recale l'image rendue sur la photo : le service peut la décaler ou la zoomer un peu.
- * On cherche, sur des images réduites, le zoom et le décalage qui rendent les formes les plus ressemblantes
- * hors des ongles (corrélation : la luminosité et la teinte ne comptent pas), puis on les applique en pleine taille.
+ * Pose du modèle d'après sa photo : la main et le modèle sont envoyés ensemble, l'image rendue est gardée entière
+ * (les ongles prennent la lumière de la photo : rien n'a l'air collé par-dessus).
  */
-export async function aligner(photo: Buffer, rendu: Buffer, zone: Buffer, largeur: number, hauteur: number) {
-  const C = COTE_ALIGNEMENT
-  // Contours (force du gradient) d'une image réduite et adoucie : le fond uni ne pèse plus, la main et ses bords si.
-  const petit = async (img: Buffer) => {
-    const g = await sharp(img).resize(C, C, { fit: "fill" }).greyscale().blur(1.2).raw().toBuffer()
-    const t = new Float64Array(C * C)
-    for (let y = 1; y < C - 1; y++)
-      for (let x = 1; x < C - 1; x++) t[y * C + x] = Math.hypot(g[y * C + x + 1] - g[y * C + x - 1], g[(y + 1) * C + x] - g[(y - 1) * C + x])
-    return t
-  }
-  const [a, b, z] = await Promise.all([petit(photo), petit(rendu), sharp(zone, brut(largeur, hauteur)).resize(C, C, { fit: "fill" }).extractChannel(0).raw().toBuffer()])
-  // Points comparés : hors des ongles, une ligne sur deux (assez pour juger, deux fois plus rapide).
-  const points: number[] = []
-  for (let y = 0; y < C; y += 2) for (let x = 0; x < C; x++) if (!z[y * C + x]) points.push(y * C + x)
-  const ma = points.reduce((m, i) => m + a[i], 0) / points.length
-  const centre = (C - 1) / 2
-  function ressemblance(zoom: number, dx: number, dy: number) {
-    let sb = 0
-    const v = new Float64Array(points.length)
-    for (let k = 0; k < points.length; k++) {
-      const i = points[k]
-      const sx = Math.round((i % C - centre) * zoom + centre + dx)
-      const sy = Math.round((Math.floor(i / C) - centre) * zoom + centre + dy)
-      v[k] = sx >= 0 && sx < C && sy >= 0 && sy < C ? b[sy * C + sx] : ma
-      sb += v[k]
-    }
-    const mb = sb / points.length
-    let ab = 0
-    let aa = 0
-    let bb = 0
-    for (let k = 0; k < points.length; k++) {
-      const x = a[points[k]] - ma
-      const y = v[k] - mb
-      ab += x * y
-      aa += x * x
-      bb += y * y
-    }
-    return aa && bb ? ab / Math.sqrt(aa * bb) : 0
-  }
-  let meilleur = { zoom: 1, dx: 0, dy: 0, r: ressemblance(1, 0, 0) }
-  for (const zoom of [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06])
-    for (let dx = -8; dx <= 8; dx++)
-      for (let dy = -8; dy <= 8; dy++) {
-        const r = ressemblance(zoom, dx, dy)
-        if (r > meilleur.r) meilleur = { zoom, dx, dy, r }
-      }
-  // Affinage au demi-pixel autour du meilleur réglage.
-  for (const zoom of [meilleur.zoom - 0.01, meilleur.zoom, meilleur.zoom + 0.01])
-    for (let dx = meilleur.dx - 1; dx <= meilleur.dx + 1; dx += 0.5)
-      for (let dy = meilleur.dy - 1; dy <= meilleur.dy + 1; dy += 0.5) {
-        const r = ressemblance(zoom, dx, dy)
-        if (r > meilleur.r) meilleur = { zoom, dx, dy, r }
-      }
-  if (meilleur.zoom === 1 && meilleur.dx === 0 && meilleur.dy === 0) return { image: rendu, ressemblance: meilleur.r }
-  // Application en pleine taille (plus proche voisin) : chaque pixel de sortie lit l'image rendue recalée.
-  const src = await sharp(rendu).removeAlpha().raw().toBuffer()
-  const sortie = Buffer.alloc(largeur * hauteur * 3)
-  const kx = largeur / C
-  const ky = hauteur / C
-  const cx = (largeur - 1) / 2
-  const cy = (hauteur - 1) / 2
-  for (let y = 0; y < hauteur; y++)
-    for (let x = 0; x < largeur; x++) {
-      const sx = Math.min(largeur - 1, Math.max(0, Math.round((x - cx) * meilleur.zoom + cx + meilleur.dx * kx)))
-      const sy = Math.min(hauteur - 1, Math.max(0, Math.round((y - cy) * meilleur.zoom + cy + meilleur.dy * ky)))
-      src.copy(sortie, (y * largeur + x) * 3, (sy * largeur + sx) * 3, (sy * largeur + sx) * 3 + 3)
-    }
-  const image = await sharp(sortie, { raw: { width: largeur, height: hauteur, channels: 3 } }).png().toBuffer()
-  return { image, ressemblance: meilleur.r }
-}
-
-/**
- * Pose guidée par la photo du modèle : renvoie l'image rendue à la taille de la photo,
- * ou null si elle est décalée par rapport à la photo (comparaison hors des ongles).
- */
-async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zone: Buffer, m: Pose, largeur: number, hauteur: number) {
+async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, m: Pose, largeur: number) {
   const d = await appeler<{ images: { url: string }[] }>(
     c,
     MODELE_POSE,
     {
       prompt:
         "Image 1 is a photo of a client's hand. Image 2 shows the nail design the client wants. " +
-        "Repaint ONLY the fingernails of image 1 with exactly the nail design of image 2: same colors, finish, nail art, shape and accent nails on the same fingers, as a skilled nail technician would apply it, with realistic gloss, depth and shadows. " +
+        "Give the client's fingernails exactly the nails of image 2: same length, same shape, same colors, finish and nail art, accent nails on the same fingers. " +
+        "Ignore the length of the client's natural nails: even short nails receive the full length and shape of the design, as with professionally applied extensions. " +
+        "The new nails must look real and worn by this person: each nail starts right at the cuticle, follows the curve of the fingertip, has natural thickness, side walls, gloss and reflections matching the light of image 1, and casts soft shadows. Never a sticker or a flat shape pasted on top. " +
         "A nail hidden or cut off in image 2 is completed in the same style as the others. " +
         "The thumb is often hidden or blurry in design photos: if so, design the thumbnail yourself so it matches the other nails (same base, colors and style) and looks the most harmonious. " +
-        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the visible part, as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. The result must look natural. " +
-        (m.allonge ? "The design uses nail extensions: nails may extend past the fingertips in the design's shape, whatever the natural nail length. " : "") +
+        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, show it as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. " +
         `Design notes: ${m.consigne}. ` +
-        "Keep everything else exactly as in image 1: same hand, skin, fingers and their position, jewelry, watch, background, framing and lighting. Return the whole photo with the same framing.",
+        "Keep everything else as in image 1: same hand, skin, fingers and their position, jewelry, watch, background, framing and lighting.",
       image_urls: [await enDataUri(photo), await enDataUri(reference)],
       num_images: 1,
       aspect_ratio: "auto",
@@ -181,19 +98,15 @@ async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zon
     },
     COUT.pose,
   )
-  const rendu = await sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
-  const { image, ressemblance } = await aligner(photo, rendu, zone, largeur, hauteur)
-  await garderEtape(c.essaiId, `ongles-3a-guidee-${ressemblance.toFixed(3)}`, image)
-  return { rendu: ressemblance >= RESSEMBLANCE_MIN ? image : null, ecart: ressemblance }
+  return sharp(await lireImage(d.images?.[0]?.url)).resize({ width: largeur, withoutEnlargement: false }).removeAlpha().webp({ quality: 88 }).toBuffer()
 }
 
-const CONSIGNES_VERIFICATION = `You are an experienced nail technician checking a virtual manicure try-on before it is shown to the client.
-Image 1 is the client's original photo of their hand. Image 2 is the try-on result.
-Important: nail length and nail shape do NOT matter. Clients wear extensions (press-on or gel tips) that are glued and filed, so short natural nails can receive long or pointed designs, and long designs can appear shorter. Never reject a result because of nail length, shape, or a nail tip going past the fingertip.
-Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "hand_intact": true | false, "reason": "one short sentence"}
-- style_visible: true if the nails in image 2 show the requested design (its colors and main details) on the visible nails. Small differences in the details are fine; answer false only if the design is clearly missing or is a different design.
-- hand_intact: true if the hand stays the same person's hand: same skin, same fingers in the same position and angle (no finger rotated or moved), no extra, missing or badly deformed finger. Changes right around the nails and fingertips (where extensions are added) are fine.
-- A thumb seen from the side may show only part of its nail: that is fine. A thumbnail designed to match the others, when the design photo does not show it, is fine.`
+const CONSIGNES_VERIFICATION = `You are checking a virtual manicure try-on before it is shown to the client.
+Image 1 is the client's original photo of their hand. Image 2 is the try-on result. Image 3, when present, is a photo of the requested nail design.
+Nail length and shape do NOT matter (extensions are expected), and small differences in the design are fine: the client wants to see the design on their hand.
+Answer with ONLY a JSON object, no other text: {"nails_done": true | false, "hand_intact": true | false, "reason": "one short sentence"}
+- nails_done: true if the nails in image 2 clearly carry a manicure inspired by the requested design; false only if the nails look unchanged.
+- hand_intact: true if it is still the same hand: same skin, same fingers, no extra, missing or badly deformed finger. A slightly different framing is fine.`
 
 type EssaiOngles = Contexte & {
   /** Une ou deux photos (main gauche et main droite, ou les deux mains sur une photo). */
@@ -237,7 +150,6 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Bu
     const original = await sharp(photo).rotate().removeAlpha().png().toBuffer()
     const { width: largeur = 0, height: hauteur = 0 } = await sharp(original).metadata()
     const n = largeur * hauteur
-    const cote = Math.min(largeur, hauteur)
 
     // Jusqu'à 10 ongles (les deux mains sur une même photo) : chaque ongle est une zone.
     const ongles = await reperer(e, original, "fingernail", largeur, hauteur, 12)
@@ -246,33 +158,18 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Bu
     // Moins d'environ 0,05 % de la photo : pas d'ongle assez visible pour un essai fidèle.
     if (surface < n * 0.0005) return { statut: "impossible", resultat: null }
 
-    // Zone reprise de l'image rendue : les ongles et le bout des doigts (extensions, ombres), le reste reste la photo.
-    const zone = await dilater(ongles, m.allonge ? cote / 16 : cote / 45, largeur, hauteur)
     if (!reference) return { statut: "echec", resultat: null }
-    const guidee = await poserAvecPhoto(e, original, reference, zone, m, largeur, hauteur)
-    if (!guidee.rendu) {
-      console.warn(`[rendu] essai d'ongles ${e.essaiId} : image rendue décalée (ressemblance ${guidee.ecart.toFixed(3)}), rien n'est montré`)
-      return { statut: "infidele", resultat: null }
-    }
-    const retouche = guidee.rendu
-    const alpha = await sharp(zone, brut(largeur, hauteur)).blur(Math.max(1, cote / 150)).extractChannel(0).raw().toBuffer()
-    const sansAlpha = await sharp(retouche).removeAlpha().png().toBuffer()
-    // En deux temps : sharp retire la transparence en fin de chaîne, ce qui effacerait le masque ajouté.
-    const dessus = await sharp(sansAlpha).joinChannel(alpha, brut(largeur, hauteur)).png().toBuffer()
-    const final = await sharp(original).composite([{ input: dessus }]).webp({ quality: 88 }).toBuffer()
+    const final = await poserAvecPhoto(e, original, reference, m, largeur)
 
-    const v = await demanderVision<{ style_visible: boolean; hand_intact: boolean; reason: string }>(
+    const v = await demanderVision<{ nails_done: boolean; hand_intact: boolean; reason: string }>(
       e,
       CONSIGNES_VERIFICATION,
       `Requested design: ${m.nom} — ${m.consigne}.`,
-      [await enDataUri(original), await enDataUri(final)],
+      [await enDataUri(original), await enDataUri(final), await enDataUri(reference)],
     )
-    const ok = v.style_visible === true && v.hand_intact === true
-    const dims = { largeur, hauteur }
+    const ok = v.nails_done !== false && v.hand_intact !== false
     await Promise.all([
       garderEtape(e.essaiId, etape("1-original"), original),
-      garderEtape(e.essaiId, etape("2-masque"), zone, dims),
-      garderEtape(e.essaiId, etape("3-retouche"), retouche),
       garderEtape(e.essaiId, `${etape(ok ? "4-final" : "4-refuse")}.webp`, final),
       garderEtape(e.essaiId, `${etape("5-verification")}.json`, Buffer.from(JSON.stringify({ pose: m, ...v }, null, 2))),
     ])
@@ -281,7 +178,7 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Bu
       console.warn(`[rendu] essai d'ongles ${e.essaiId} (photo ${rang + 1}) : résultat écarté (${raison})`)
       // Raison gardée en base (sans coût) pour comprendre un refus sans accès à la console du serveur.
       await prisma.appelRendu.create({
-        data: { userId: e.userId, essaiId: e.essaiId, fournisseur: "mostyle", modele: "verification-ongles", statut: "refuse", erreur: `style ${v.style_visible} · main ${v.hand_intact} · ${raison}`, coutMilliDollars: 0 },
+        data: { userId: e.userId, essaiId: e.essaiId, fournisseur: "mostyle", modele: "verification-ongles", statut: "refuse", erreur: `ongles ${v.nails_done} · main ${v.hand_intact} · ${raison}`, coutMilliDollars: 0 },
       })
       return { statut: "infidele", resultat: null }
     }

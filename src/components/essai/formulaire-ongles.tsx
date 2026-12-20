@@ -5,7 +5,7 @@ import Image from "next/image"
 import { CameraIcon, CheckIcon, HandIcon, ImageUpIcon, LoaderCircleIcon } from "lucide-react"
 
 import { creerEssaiOngles, type ResultatEssaiOngles } from "@/app/actions/essais"
-import { AvantApres } from "@/components/accueil/avant-apres"
+import { AvantApresFixe } from "@/components/essai/avant-apres-fixe"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
@@ -163,14 +163,7 @@ export function FormulaireOngles({
             return (
               <li key={src}>
                 {image ? (
-                  <AvantApres
-                    libelle={`${e.comparer} · ${libelle}`}
-                    className="mx-auto aspect-[3/4] w-full max-w-md"
-                    // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
-                    avant={<img src={src} alt={libelle} className="h-full w-full object-cover" />}
-                    // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-                    apres={<img src={image} alt={`${titre} · ${libelle}`} className="h-full w-full object-cover" />}
-                  />
+                  <AvantApresFixe avant={src} apres={image} altAvant={libelle} altApres={`${titre} · ${libelle}`} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
                   <img src={src} alt={libelle} className="mx-auto aspect-[4/5] w-full max-w-xs rounded-xl bg-muted object-cover" />
@@ -180,7 +173,6 @@ export function FormulaireOngles({
             )
           })}
         </ul>
-        {resultat.rendu?.resultat && <p className="text-center text-[0.875rem] text-muted-foreground">{e.glisser}</p>}
         {resultat.plafond && (
           <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
             {e.plafondAtteint}

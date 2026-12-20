@@ -658,7 +658,6 @@ export const en: Dictionnaire = {
     echecRendu: "The result could not be created this time. Your free try-on is given back: you can try again.",
     infideleRendu: "This hairstyle could not be applied faithfully enough to your photo: no image is shown, so as not to give you the wrong idea. Your free try-on is given back. A well-lit front photo, with the phone at eye level, can help.",
     plafondAtteint: "Test account: this month's try-on budget is used up. The hairstyle is shown next to your photo, not applied to it.",
-    glisser: "Drag the slider to compare before and after.",
     questionTitre: "May we use this try-on to showcase designs (hairstyles, nails) on Mostyle?",
     questionTexte: "It could serve as an example for other clients. You can change your mind at any time in “My try-ons”.",
     oui: "Yes, you may",

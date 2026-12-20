@@ -15,7 +15,7 @@ import { prisma } from "@/lib/prisma"
  * 1. Analyse (Gemini 3.8 Flash, avec réflexion) : la coiffure visée, les cheveux et la barbe de la personne,
  *    et ce qui est réalisable. Rien de réalisable : pas d'image, une explication et des suggestions.
  *    En même temps, repérage (SAM 3) des cheveux, du visage et, pour une coiffure à barbe, de la barbe.
- * 2. Retouche (Nano Banana) : la photo de la personne ET la photo de la coiffure visée, avec la consigne
+ * 2. Retouche (Nano Banana, ou Nano Banana Pro avec RENDU_MODELE_RETOUCHE) : la photo de la personne ET la photo de la coiffure visée, avec la consigne
  *    limitée au réalisable. Le service voit la vraie coiffure au lieu d'une simple description.
  * 3. Repérage des cheveux sur la retouche.
  * 4. Assemblage : l'image finale reste la photo d'origine, pixel pour pixel, sauf dans les cheveux
@@ -33,11 +33,15 @@ import { prisma } from "@/lib/prisma"
  */
 
 const MODELE_ANALYSE = "google/gemini-3.8-flash"
-const MODELE_RETOUCHE = "fal-ai/nano-banana/edit"
+/** Modèles de retouche possibles et leur prix par image (millièmes de dollar). Choix : RENDU_MODELE_RETOUCHE. */
+const RETOUCHES = { "fal-ai/nano-banana/edit": 40, "fal-ai/nano-banana-pro/edit": 150 } as const
+type ModeleRetouche = keyof typeof RETOUCHES
+const MODELE_RETOUCHE: ModeleRetouche =
+  process.env.RENDU_MODELE_RETOUCHE && process.env.RENDU_MODELE_RETOUCHE in RETOUCHES ? (process.env.RENDU_MODELE_RETOUCHE as ModeleRetouche) : "fal-ai/nano-banana/edit"
 const MODELE_REPERAGE = "fal-ai/sam-3/image"
 
-/** Coûts estimés en millièmes de dollar (0,0398 $ par image pour la retouche, 0,005 $ par repérage). */
-const COUT = { analyse: 12, retouche: 40, reperage: 5 }
+/** Coûts estimés en millièmes de dollar (retouche selon le modèle, 0,005 $ par repérage). */
+const COUT = { analyse: 12, retouche: RETOUCHES[MODELE_RETOUCHE], reperage: 5 }
 /** Pire cas d'un essai : analyse + retouche + 4 repérages (cheveux avant et après, visage, barbe) + vérification. */
 const COUT_MAX_ESSAI = 2 * COUT.analyse + COUT.retouche + 4 * COUT.reperage
 
@@ -260,7 +264,15 @@ async function retoucher(c: Contexte, photo: Buffer, reference: Buffer | null, c
   const d = await appeler<{ images: { url: string }[] }>(
     c,
     MODELE_RETOUCHE,
-    { prompt, image_urls: images, num_images: 1, output_format: "jpeg", aspect_ratio: "auto", sync_mode: true },
+    {
+      prompt,
+      image_urls: images,
+      num_images: 1,
+      output_format: "jpeg",
+      aspect_ratio: "auto",
+      sync_mode: true,
+      ...(MODELE_RETOUCHE === "fal-ai/nano-banana-pro/edit" ? { resolution: "1K" } : {}),
+    },
     COUT.retouche,
   )
   return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()

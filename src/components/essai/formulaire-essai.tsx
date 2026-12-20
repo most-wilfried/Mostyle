@@ -6,7 +6,7 @@ import { LoaderCircleIcon, ScissorsIcon } from "lucide-react"
 
 import { creerEssai } from "@/app/actions/essais"
 import type { Rendu } from "@/lib/rendu-essai"
-import { AvantApres } from "@/components/accueil/avant-apres"
+import { AvantApresFixe } from "@/components/essai/avant-apres-fixe"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
@@ -163,17 +163,13 @@ export function FormulaireEssai({
         ) : (
           <>
             {image ? (
-              <figure>
-                <AvantApres
-                  libelle={e.comparer}
-                  className="mx-auto aspect-[3/4] w-full max-w-md"
-                  // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
-                  avant={<img src={resultat.apercu} alt={e.photo} className="h-full w-full object-cover" />}
-                  // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-                  apres={<img src={image} alt={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} className="h-full w-full object-cover" />}
-                />
-                <figcaption className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.glisser}</figcaption>
-              </figure>
+              <AvantApresFixe
+                avant={resultat.apercu}
+                apres={image}
+                altAvant={e.photo}
+                altApres={e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)}
+                className="mx-auto max-w-3xl"
+              />
             ) : (
             <div className="grid grid-cols-2 gap-3">
               <figure>
@@ -192,18 +188,16 @@ export function FormulaireEssai({
             {rendues.length > 0 && (
               <div className="space-y-2">
                 <p className="text-[0.9375rem] font-semibold">{e.vuesRendues}</p>
-                <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-6">
                   {rendues.map((r) => {
                     const avant = resultat.vues.find((src) => nomVue(src) === r.vue) ?? r.resultat
                     return (
                       <li key={r.vue}>
-                        <AvantApres
-                          libelle={`${e.comparer} · ${e.vues.noms[r.vue]}`}
-                          className="aspect-[3/4] w-full"
-                          // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
-                          avant={<img src={avant} alt={e.vues.noms[r.vue]} className="h-full w-full object-cover" />}
-                          // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-                          apres={<img src={r.resultat} alt={`${e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} · ${e.vues.noms[r.vue]}`} className="h-full w-full object-cover" />}
+                        <AvantApresFixe
+                          avant={avant}
+                          apres={r.resultat}
+                          altAvant={e.vues.noms[r.vue]}
+                          altApres={`${e.resultatTitre.replace("{coiffure}", resultat.coiffure.nom)} · ${e.vues.noms[r.vue]}`}
                         />
                         <p className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.vues.noms[r.vue]}</p>
                       </li>

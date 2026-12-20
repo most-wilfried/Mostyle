@@ -5,7 +5,7 @@ import Image from "next/image"
 import { CameraIcon, CheckIcon, HandIcon, ImageUpIcon, LoaderCircleIcon } from "lucide-react"
 
 import { creerEssaiOngles, type ResultatEssaiOngles } from "@/app/actions/essais"
-import { AvantApres } from "@/components/accueil/avant-apres"
+import { AvantApresFixe } from "@/components/essai/avant-apres-fixe"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
@@ -113,7 +113,7 @@ export function FormulaireOngles({
         return
       }
       if (res.erreur || !res.id || !res.photos) {
-        setErreur(e.erreurs[res.erreur ?? "photo"])
+        setErreur(res.erreur === "coiffure" ? o.erreurModele : e.erreurs[res.erreur ?? "photo"])
         return
       }
       setErreur(null)
@@ -122,6 +122,22 @@ export function FormulaireOngles({
       setResultat({ ...res, photos: res.photos, nom: nomModele })
     })
   }
+
+  /** Même photo de main, autre modèle : retour au choix du modèle, les photos restent. */
+  const blocModeles = useRef<HTMLFieldSetElement>(null)
+  const versModeles = useRef(false)
+  function autreModele() {
+    versModeles.current = true
+    setResultat(null)
+    setSlug("")
+    setPaiement(false)
+  }
+  useEffect(() => {
+    if (!versModeles.current || resultat) return
+    versModeles.current = false
+    blocModeles.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    blocModeles.current?.querySelector("input")?.focus({ preventScroll: true })
+  }, [resultat])
 
   function recommencer() {
     setResultat(null)
@@ -147,14 +163,7 @@ export function FormulaireOngles({
             return (
               <li key={src}>
                 {image ? (
-                  <AvantApres
-                    libelle={`${e.comparer} · ${libelle}`}
-                    className="mx-auto aspect-[3/4] w-full max-w-md"
-                    // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
-                    avant={<img src={src} alt={libelle} className="h-full w-full object-cover" />}
-                    // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-                    apres={<img src={image} alt={`${titre} · ${libelle}`} className="h-full w-full object-cover" />}
-                  />
+                  <AvantApresFixe avant={src} apres={image} altAvant={libelle} altApres={`${titre} · ${libelle}`} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
                   <img src={src} alt={libelle} className="mx-auto aspect-[4/5] w-full max-w-xs rounded-xl bg-muted object-cover" />
@@ -164,10 +173,9 @@ export function FormulaireOngles({
             )
           })}
         </ul>
-        {resultat.rendu?.resultat && <p className="text-center text-[0.875rem] text-muted-foreground">{e.glisser}</p>}
         {resultat.plafond && (
           <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
-            {e.plafondAtteint}
+            {o.plafondAtteint}
           </p>
         )}
         {explication && (
@@ -177,11 +185,12 @@ export function FormulaireOngles({
         )}
         <p className="text-[0.875rem] text-muted-foreground">{resultat.rendu?.resultat ? o.resultatNoteRendu : o.resultatNote}</p>
         <div className="flex flex-wrap gap-2 border-t border-border pt-5">
-          <Button asChild>
-            <LienLocal href="/professionnels">{e.trouverPro}</LienLocal>
+          <Button onClick={autreModele}>{o.autreModele}</Button>
+          <Button asChild variant="outline">
+            <LienLocal href="/professionnels?service=ongles">{e.trouverPro}</LienLocal>
           </Button>
           <Button variant="outline" onClick={recommencer}>
-            {e.autreEssai}
+            {o.autreMain}
           </Button>
           <Button asChild variant="ghost">
             <LienLocal href="/essai/mes-essais">{e.mesEssais}</LienLocal>
@@ -200,7 +209,7 @@ export function FormulaireOngles({
       <form ref={formulaire} onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{o.formulaireTitre}</h2>
 
-        <fieldset>
+        <fieldset ref={blocModeles} className="scroll-mt-24">
           <legend className="mb-2 text-[0.9375rem] font-semibold">{o.modeles}</legend>
           {/* Photos des modèles, comme dans un catalogue : on choisit en voyant le modèle. */}
           <div className="grid grid-cols-2 gap-x-3 gap-y-4 min-[520px]:grid-cols-3">

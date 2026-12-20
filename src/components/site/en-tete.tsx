@@ -97,10 +97,10 @@ async function ZoneCompte({ liens }: { liens: Lien[] }) {
       <Link
         href={lien(langue, "/essai/mes-essais")}
         aria-label={t.site.mesEssais}
-        className="flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-[0.9375rem] md:w-auto md:px-2.5 font-medium transition-colors hover:bg-muted"
+        className="flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-[0.9375rem] md:w-auto md:px-2.5 xl:w-11 xl:px-0 font-medium transition-colors hover:bg-muted"
       >
         <ImagesIcon aria-hidden="true" className="size-5" />
-        <span aria-hidden="true" className="hidden md:inline">
+        <span aria-hidden="true" className="hidden md:inline xl:hidden">
           {t.site.mesEssais}
         </span>
       </Link>

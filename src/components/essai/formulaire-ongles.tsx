@@ -1,14 +1,17 @@
 "use client"
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
-import { CameraIcon, CheckIcon, LoaderCircleIcon, HandIcon } from "lucide-react"
+import { CameraIcon, CheckIcon, HandIcon, LoaderCircleIcon } from "lucide-react"
 
 import { creerEssaiOngles, type ResultatEssaiOngles } from "@/app/actions/essais"
 import { AvantApres } from "@/components/accueil/avant-apres"
 import { AttenteEssai } from "@/components/essai/attente-essai"
+import { ChoixCouleur } from "@/components/essai/choix-couleur"
+import { ImportModele, type PhotoLocale } from "@/components/essai/import-modele"
 import { Camera } from "@/components/essai/prise-de-vues"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { COULEURS_ONGLES } from "@/data/couleurs"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { PRIX_ESSAI } from "@/lib/prix-essais"
 import { fcfa } from "@/lib/site"
@@ -17,51 +20,67 @@ import { cn } from "@/lib/utils"
 export type ModeleOnglesChoix = { slug: string; nom: string; resume: string }
 
 /*
- * Essai d'ongles : un modèle, une photo de la main prise en direct, les deux accords,
- * puis le résultat (seuls les ongles changent). Mêmes règles de paiement que la coiffure,
- * avec 2 essais gratuits comptés à part.
+ * Essai d'ongles : un modèle (du catalogue ou importé), une couleur facultative, une ou deux photos
+ * des mains prises en direct (les deux mains sur une photo, ou une main puis l'autre), les deux accords,
+ * puis le résultat : seuls les ongles changent. Mêmes règles de paiement que la coiffure,
+ * avec des essais gratuits comptés à part.
  */
 export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { modeles: ModeleOnglesChoix[]; gratuitsRestants: number; test?: boolean }) {
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const o = t.essaiOngles
   const [slug, setSlug] = useState("")
-  const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
-  const [camera, setCamera] = useState(false)
+  const [couleur, setCouleur] = useState("")
+  const [modelePerso, setModelePerso] = useState<PhotoLocale | null>(null)
+  const [mains, setMains] = useState<[PhotoLocale | null, PhotoLocale | null]>([null, null])
+  const [camera, setCamera] = useState<0 | 1 | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [restants, setRestants] = useState(gratuitsRestants)
   const [paiement, setPaiement] = useState(false)
-  const [resultat, setResultat] = useState<(ResultatEssaiOngles & { modele: ModeleOnglesChoix; photo: string }) | null>(null)
+  const [resultat, setResultat] = useState<(ResultatEssaiOngles & { nom: string; photos: string[] }) | null>(null)
   const [enCours, demarrer] = useTransition()
   const formulaire = useRef<HTMLFormElement>(null)
   const blocPaiement = useRef<HTMLDivElement>(null)
-  const modele = modeles.find((m) => m.slug === slug) ?? null
+  const nomModele = slug === "perso" ? e.importModele.nom : (modeles.find((m) => m.slug === slug)?.nom ?? null)
   const payant = restants === 0
   const prix = fcfa(PRIX_ESSAI.ongles, langue)
 
-  // Libère l'aperçu local en le remplaçant ou en quittant la page.
-  useEffect(() => () => void (photo && URL.revokeObjectURL(photo.apercu)), [photo])
+  // Aperçus locaux : libérés quand ils sont remplacés ou en quittant la page.
+  const dernieres = useRef(mains)
+  useEffect(() => {
+    dernieres.current = mains
+  }, [mains])
+  useEffect(() => () => dernieres.current.forEach((p) => p && URL.revokeObjectURL(p.apercu)), [])
+  useEffect(() => () => void (modelePerso && URL.revokeObjectURL(modelePerso.apercu)), [modelePerso])
   useEffect(() => {
     if (paiement) blocPaiement.current?.focus()
   }, [paiement])
 
-  function garder(f: File) {
-    setPhoto({ fichier: f, apercu: URL.createObjectURL(f) })
-    setCamera(false)
+  function garder(rang: 0 | 1, f: File) {
+    const ancienne = mains[rang]
+    if (ancienne) URL.revokeObjectURL(ancienne.apercu)
+    const suivantes: [PhotoLocale | null, PhotoLocale | null] = [...mains]
+    suivantes[rang] = { fichier: f, apercu: URL.createObjectURL(f) }
+    setMains(suivantes)
+    setCamera(null)
   }
 
   function envoyer(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
-    if (!modele) return setErreur(o.choisir)
-    if (!photo) return setErreur(o.photoManquante)
+    if (!nomModele) return setErreur(o.choisir)
+    if (slug === "perso" && !modelePerso) return setErreur(e.erreurs.modele)
+    if (!mains[0] && !mains[1]) return setErreur(o.photoManquante)
     if (payant) return setPaiement(true)
     lancer(false)
   }
 
   function lancer(paye: boolean) {
-    if (!formulaire.current || !photo || !modele) return
+    const prises = mains.filter((p): p is PhotoLocale => !!p)
+    if (!formulaire.current || prises.length === 0 || !nomModele) return
     const d = new FormData(formulaire.current)
-    d.set("photo", photo.fichier)
+    d.set("photo", prises[0].fichier)
+    if (prises[1]) d.set("photo2", prises[1].fichier)
+    if (slug === "perso" && modelePerso) d.set("modele_photo", modelePerso.fichier)
     if (paye) d.set("paiement", "accepte")
     const gratuit = !payant
     setPaiement(false)
@@ -72,60 +91,59 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
         setPaiement(true)
         return
       }
-      if (res.erreur || !res.id || !res.photo) {
+      if (res.erreur || !res.id || !res.photos) {
         setErreur(e.erreurs[res.erreur ?? "photo"])
         return
       }
       setErreur(null)
       // Sans image, l'essai gratuit est rendu par le serveur.
       if (gratuit && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
-      setResultat({ ...res, photo: res.photo, modele })
+      setResultat({ ...res, photos: res.photos, nom: nomModele })
     })
   }
 
   function recommencer() {
     setResultat(null)
-    setPhoto(null)
+    mains.forEach((p) => p && URL.revokeObjectURL(p.apercu))
+    setMains([null, null])
     setPaiement(false)
   }
 
   if (resultat) {
-    const image = resultat.rendu?.resultat ?? null
     const statut = resultat.rendu?.statut
     const explication = statut === "impossible" ? o.mainInvisible : statut === "infidele" ? o.infidele : statut === "echec" ? e.echecRendu : null
+    const titre = o.resultatTitre.replace("{modele}", resultat.nom)
     return (
       <div className="animate-in space-y-5 duration-300 fade-in-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">{o.resultatTitre.replace("{modele}", resultat.modele.nom)}</h2>
+          <h2 className="text-lg font-bold">{titre}</h2>
           <Badge variant="simulation">{e.simulation}</Badge>
         </div>
-        {image ? (
-          <figure>
-            <AvantApres
-              libelle={e.comparer}
-              className="mx-auto aspect-[3/4] w-full max-w-md"
-              // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
-              avant={<img src={resultat.photo} alt={o.photoTitre} className="h-full w-full object-cover" />}
-              // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
-              apres={<img src={image} alt={o.resultatTitre.replace("{modele}", resultat.modele.nom)} className="h-full w-full object-cover" />}
-            />
-            <figcaption className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{e.glisser}</figcaption>
-          </figure>
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            <figure>
-              {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session */}
-              <img src={resultat.photo} alt={o.photoTitre} className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
-              <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">{o.photoTitre}</figcaption>
-            </figure>
-            <figure>
-              <CadreModele nom={resultat.modele.nom} />
-              <figcaption className="mt-1.5 text-[0.875rem] text-muted-foreground">
-                {e.modele} : {resultat.modele.nom}
-              </figcaption>
-            </figure>
-          </div>
-        )}
+        <ul className={cn("grid gap-4", resultat.photos.length > 1 && "min-[520px]:grid-cols-2")}>
+          {resultat.photos.map((src, i) => {
+            const image = resultat.rendu?.photos[i]?.resultat ?? null
+            const libelle = i === 0 ? o.main1 : o.main2
+            return (
+              <li key={src}>
+                {image ? (
+                  <AvantApres
+                    libelle={`${e.comparer} · ${libelle}`}
+                    className="mx-auto aspect-[3/4] w-full max-w-md"
+                    // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
+                    avant={<img src={src} alt={libelle} className="h-full w-full object-cover" />}
+                    // eslint-disable-next-line @next/next/no-img-element -- rendu privé, servi avec le cookie de session
+                    apres={<img src={image} alt={`${titre} · ${libelle}`} className="h-full w-full object-cover" />}
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- photo privée, servie avec le cookie de session
+                  <img src={src} alt={libelle} className="mx-auto aspect-[4/5] w-full max-w-xs rounded-xl bg-muted object-cover" />
+                )}
+                {resultat.photos.length > 1 && <p className="mt-1.5 text-center text-[0.875rem] text-muted-foreground">{libelle}</p>}
+              </li>
+            )
+          })}
+        </ul>
+        {resultat.rendu?.resultat && <p className="text-center text-[0.875rem] text-muted-foreground">{e.glisser}</p>}
         {resultat.plafond && (
           <p role="status" className="rounded-xl border border-border bg-secondary/60 px-4 py-3.5 text-[0.9375rem]">
             {e.plafondAtteint}
@@ -136,7 +154,7 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
             {explication}
           </p>
         )}
-        <p className="text-[0.875rem] text-muted-foreground">{image ? o.resultatNoteRendu : o.resultatNote}</p>
+        <p className="text-[0.875rem] text-muted-foreground">{resultat.rendu?.resultat ? o.resultatNoteRendu : o.resultatNote}</p>
         <div className="flex flex-wrap gap-2 border-t border-border pt-5">
           <Button asChild>
             <LienLocal href="/professionnels">{e.trouverPro}</LienLocal>
@@ -152,23 +170,25 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
     )
   }
 
-  const attente = enCours && modele
+  const attente = enCours && nomModele
+  const choix = [...modeles, { slug: "perso", nom: e.importModele.option, resume: e.importModele.aide }]
   return (
     <>
-      {attente && <AttenteEssai coiffure={modele.nom} etapes={o.etapes} duree={o.duree} />}
-      {/* Caché sans être retiré pendant l'attente : la photo et les accords restent si l'essai échoue. */}
+      {attente && <AttenteEssai coiffure={nomModele} etapes={o.etapes} duree={o.duree} />}
+      {/* Caché sans être retiré pendant l'attente : les photos et les accords restent si l'essai échoue. */}
       <form ref={formulaire} onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{o.formulaireTitre}</h2>
 
         <fieldset>
           <legend className="mb-2 text-[0.9375rem] font-semibold">{o.modeles}</legend>
           <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
-            {modeles.map((m) => (
+            {choix.map((m) => (
               <label
                 key={m.slug}
                 className={cn(
                   "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30",
                   slug === m.slug ? "border-accent-strong bg-secondary" : "border-border bg-card hover:border-accent-strong/40",
+                  m.slug === "perso" && "border-dashed",
                 )}
               >
                 <input type="radio" name="modele" value={m.slug} checked={slug === m.slug} onChange={() => setSlug(m.slug)} className="sr-only" />
@@ -180,27 +200,63 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
                 </span>
                 <span>
                   <span className="block text-[0.9375rem] font-semibold">{m.nom}</span>
-                  <span className="block text-[0.875rem] text-muted-foreground">{m.resume}</span>
+                  {m.slug !== "perso" && <span className="block text-[0.875rem] text-muted-foreground">{m.resume}</span>}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
+        {slug === "perso" && (
+          <div className="grid grid-cols-[1fr_6rem] items-start gap-3">
+            <ImportModele photo={modelePerso} onChange={setModelePerso} />
+            {modelePerso && (
+              // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) du modèle importé
+              <img src={modelePerso.apercu} alt={e.importModele.apercu} className="aspect-[4/5] w-full rounded-xl bg-muted object-cover" />
+            )}
+          </div>
+        )}
+
+        <ChoixCouleur nom="couleur" couleurs={COULEURS_ONGLES} valeur={couleur} onChange={setCouleur} />
 
         <div className="space-y-2">
           <p className="text-[0.9375rem] font-semibold">{o.photoTitre}</p>
+          <p className="text-[0.875rem] text-muted-foreground">{o.deuxMains}</p>
           <p className="text-[0.875rem] text-muted-foreground">{o.conseil}</p>
-          {photo && !camera && (
-            // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi
-            <img src={photo.apercu} alt={e.vues.apercuAlt.replace("{vue}", e.vues.noms.main)} className="aspect-[4/5] w-40 rounded-xl bg-muted object-cover" />
-          )}
-          {!camera && (
-            <Button type="button" variant="outline" onClick={() => setCamera(true)}>
+          <ul className="grid grid-cols-2 gap-2 sm:max-w-sm">
+            {([0, 1] as const).map((rang) => {
+              const p = mains[rang]
+              const libelle = rang === 0 ? o.main1 : o.main2
+              return (
+                <li key={rang}>
+                  <button
+                    type="button"
+                    onClick={() => setCamera(rang)}
+                    className={cn(
+                      "relative flex aspect-[4/5] w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border bg-muted p-1.5 text-center outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/30",
+                      p ? "border-accent-strong" : "border-dashed border-input hover:border-accent-strong",
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi */}
+                    {p && <img src={p.apercu} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                    {!p && <HandIcon aria-hidden="true" className="size-5 text-muted-foreground" />}
+                    <span className={cn("relative rounded-full px-2 py-0.5 text-[0.8125rem] leading-tight font-semibold", p && "bg-card/90 shadow-soft")}>
+                      {libelle}
+                      {p && <CheckIcon aria-hidden="true" className="ml-1 inline size-3.5 text-accent-strong" />}
+                    </span>
+                    {rang === 1 && !p && <span className="relative text-[0.8125rem] text-muted-foreground">{e.vues.facultatif}</span>}
+                    <span className="sr-only">{p ? o.reprendre : o.prendre}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {camera === null && !mains[0] && (
+            <Button type="button" variant="outline" onClick={() => setCamera(0)}>
               <CameraIcon aria-hidden="true" />
-              {photo ? o.reprendre : o.prendre}
+              {o.prendre}
             </Button>
           )}
-          {camera && <Camera vue="main" onPhoto={garder} onFermer={() => setCamera(false)} />}
+          {camera !== null && <Camera key={camera} vue="main" onPhoto={(f) => garder(camera, f)} onFermer={() => setCamera(null)} />}
         </div>
 
         <div className="space-y-1">
@@ -239,7 +295,7 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button type="submit" size="lg" disabled={enCours || !photo || !modele}>
+            <Button type="submit" size="lg" disabled={enCours || (!mains[0] && !mains[1]) || !nomModele}>
               {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
               {enCours ? e.enCours : e.lancer}
             </Button>
@@ -248,17 +304,5 @@ export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { 
         )}
       </form>
     </>
-  )
-}
-
-/** Cadre du modèle quand il n'a pas encore de photo. */
-function CadreModele({ nom }: { nom: string }) {
-  const { t } = useLangue()
-  return (
-    <span role="img" aria-label={nom} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted p-3 text-center text-muted-foreground">
-      <HandIcon aria-hidden="true" className="size-7" strokeWidth={1.5} />
-      <span className="text-sm font-semibold">{nom}</span>
-      <span className="text-[0.8125rem]">{t.essaiOngles.photoAVenir}</span>
-    </span>
   )
 }

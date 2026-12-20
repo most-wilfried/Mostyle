@@ -52,7 +52,7 @@ model User {
   /// Essais gratuits de coiffure déjà utilisés (2 à l'ouverture du compte, jamais rechargés).
   /// Ne diminue pas quand un essai est supprimé ; rendu seulement si l'essai n'a pas donné d'image.
   essaisGratuitsUtilises Int @default(0)
-  /// Essais gratuits d'ongles déjà utilisés (2 à l'ouverture du compte, comptés à part).
+  /// Essais gratuits d'ongles déjà utilisés (3 à l'ouverture du compte, comptés à part).
   essaisOnglesGratuitsUtilises Int @default(0)
 
   @@map("user")

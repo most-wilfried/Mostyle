@@ -5,7 +5,7 @@ import path from "node:path"
 
 import sharp from "sharp"
 
-import { modeleOngles, type ModeleOngles } from "@/data/ongles"
+import { modeleOngles } from "@/data/ongles"
 import { DOSSIER_ESSAIS, estCompteTest } from "@/lib/essais"
 import {
   appeler,
@@ -22,7 +22,10 @@ import {
 } from "@/lib/rendu-essai"
 
 /*
- * Rendu d'un essai d'ongles (même garde-fous que la coiffure : comptes de test, plafond du mois, journal) :
+ * Rendu d'un essai d'ongles (même garde-fous que la coiffure : comptes de test, plafond du mois, journal),
+ * sur une ou deux photos (une par main, ou les deux mains sur la même photo) :
+ * 0. Modèle importé par la personne : il est d'abord décrit (Gemini 3.8 Flash), puis posé comme un modèle du catalogue.
+ *    Couleur choisie : la couleur principale du modèle est remplacée, les autres restent.
  * 1. Repérage des ongles (SAM 3). Aucun ongle trouvé : la main n'est pas assez visible, pas de retouche.
  * 2. Retouche avec masque (FLUX Pro Fill) : le service ne repeint QUE les ongles (un peu plus long
  *    pour une pose d'ongles). La main ne peut ni bouger ni être recadrée.
@@ -34,14 +37,32 @@ import {
 const MODELE_RETOUCHE = "fal-ai/flux-pro/v1/fill"
 /** Coûts estimés en millièmes de dollar (0,05 $ par mégapixel pour la retouche, envoyée à environ 1 Mpx). */
 const COUT = { retouche: 55, reperage: 5, verification: 12 }
-const COUT_MAX = COUT.retouche + COUT.reperage + COUT.verification
+/** Pire cas : description d'un modèle importé, puis pour chaque photo retouche, repérage et vérification. */
+const coutMax = (photos: number) => COUT.verification + photos * (COUT.retouche + COUT.reperage + COUT.verification)
 
-export type RenduOngles = { statut: "pret" | "impossible" | "infidele" | "echec"; resultat: string | null }
+type Statut = "pret" | "impossible" | "infidele" | "echec"
+/** Résultat de chaque photo (même ordre que les photos envoyées) ; `statut` : le meilleur des deux. */
+export type RenduOngles = { statut: Statut; resultat: string | null; photos: { statut: Statut; resultat: string | null }[] }
 
 /** Même règle que la coiffure : clé présente, compte de test, plafond du mois non atteint. */
-export async function etatRenduOngles(email: string): Promise<"actif" | "plafond" | "inactif"> {
+export async function etatRenduOngles(email: string, photos = 1): Promise<"actif" | "plafond" | "inactif"> {
   if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
-  return (await depenseDuMois()) + COUT_MAX <= plafondMilliDollars() ? "actif" : "plafond"
+  return (await depenseDuMois()) + coutMax(photos) <= plafondMilliDollars() ? "actif" : "plafond"
+}
+
+/** Ce qui est posé : un modèle du catalogue, ou un modèle importé une fois décrit. */
+type Pose = { nom: string; consigne: string; allonge: boolean }
+
+const CONSIGNES_DESCRIPTION = `You are an experienced nail technician. The image shows a manicure design the client wants to copy.
+Describe ONLY the nails, precisely enough for another technician to reproduce it: colors, pattern or nail art, finish (glossy, matte, chrome, glitter), shape and length.
+Answer with ONLY a JSON object, no other text: {"design": "one or two sentences in English", "extended": true | false}
+- extended: true if the nails are clearly long extensions going well past the fingertips.`
+
+async function decrireModele(c: Contexte, reference: Buffer): Promise<Pose> {
+  const d = await demanderVision<{ design: string; extended: boolean }>(c, CONSIGNES_DESCRIPTION, "Describe this nail design.", [await enDataUri(reference)])
+  const consigne = String(d.design ?? "").trim().slice(0, 600)
+  if (!consigne) throw new Error("Modèle importé illisible")
+  return { nom: "the client's reference design", consigne, allonge: d.extended === true }
 }
 
 /** Taille d'envoi proche de 1 Mpx, au même format que la photo (le prix dépend des pixels). */
@@ -52,7 +73,7 @@ function tailleEnvoi(largeur: number, hauteur: number) {
 }
 
 /** Le service ne repeint que la zone blanche du masque : le reste de la photo est conservé. */
-async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: ModeleOngles, largeur: number, hauteur: number) {
+async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, largeur: number, hauteur: number) {
   const t = tailleEnvoi(largeur, hauteur)
   const image = await sharp(photo).resize(t.width, t.height, { fit: "fill" }).png().toBuffer()
   const masque = await sharp(zone, brut(largeur, hauteur)).resize(t.width, t.height, { fit: "fill", kernel: "nearest" }).png().toBuffer()
@@ -83,12 +104,44 @@ Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "
 - style_visible: true only if the nails in image 2 clearly show the requested design, neatly applied on every visible nail.
 - hand_intact: true if the hand, fingers, skin, jewelry and background in image 2 are the same as in image 1, with no extra, missing or deformed finger.`
 
-/** Calcule le rendu d'un essai d'ongles déjà enregistré. Ne lève pas d'erreur : un échec donne statut "echec". */
-export async function rendreOngles(e: Contexte & { photo: Buffer; modele: string }): Promise<RenduOngles> {
-  const m = modeleOngles(e.modele)
-  if (!m) return { statut: "echec", resultat: null }
+type EssaiOngles = Contexte & {
+  /** Une ou deux photos (main gauche et main droite, ou les deux mains sur une photo). */
+  photos: Buffer[]
+  /** Slug du catalogue, ou "perso" avec `referencePerso`. */
+  modele: string
+  referencePerso?: Buffer | null
+  /** Couleur demandée, décrite pour la consigne (anglais) ; null = couleurs du modèle. */
+  couleur: string | null
+}
+
+/**
+ * Calcule le rendu d'un essai d'ongles déjà enregistré. Ne lève pas d'erreur : un échec donne statut "echec".
+ * Fichiers : <id>-resultat.webp pour la première photo, <id>-main2-resultat.webp pour la seconde.
+ */
+export async function rendreOngles(e: EssaiOngles): Promise<RenduOngles> {
+  const echec: RenduOngles = { statut: "echec", resultat: null, photos: e.photos.map(() => ({ statut: "echec", resultat: null })) }
   try {
-    const original = await sharp(e.photo).rotate().removeAlpha().png().toBuffer()
+    const catalogue = modeleOngles(e.modele)
+    const base: Pose | null =
+      e.modele === "perso" && e.referencePerso ? await decrireModele(e, e.referencePerso) : catalogue ? { nom: catalogue.en.nom, consigne: catalogue.consigne, allonge: !!catalogue.allonge } : null
+    if (!base) return echec
+    const pose: Pose = e.couleur
+      ? { ...base, consigne: `${base.consigne}; with ${e.couleur} as the main color instead of the design's original main color, keeping any other colors and details` }
+      : base
+    const photos = await Promise.all(e.photos.map((p, i) => rendrePhoto(e, p, pose, i === 0 ? `${e.essaiId}-resultat.webp` : `${e.essaiId}-main2-resultat.webp`, i)))
+    const ordre: Statut[] = ["pret", "infidele", "impossible", "echec"]
+    const meilleur = photos.reduce<Statut>((m, p) => (ordre.indexOf(p.statut) < ordre.indexOf(m) ? p.statut : m), "echec")
+    return { statut: meilleur, resultat: photos.find((p) => p.resultat)?.resultat ?? null, photos }
+  } catch (err) {
+    console.error(`[rendu] essai d'ongles ${e.essaiId} interrompu : ${err instanceof Error ? err.message : err}`)
+    return echec
+  }
+}
+
+async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, fichier: string, rang: number): Promise<{ statut: Statut; resultat: string | null }> {
+  const etape = (nom: string) => `ongles${rang ? "-main2" : ""}-${nom}`
+  try {
+    const original = await sharp(photo).rotate().removeAlpha().png().toBuffer()
     const { width: largeur = 0, height: hauteur = 0 } = await sharp(original).metadata()
     const n = largeur * hauteur
     const cote = Math.min(largeur, hauteur)
@@ -112,26 +165,26 @@ export async function rendreOngles(e: Contexte & { photo: Buffer; modele: string
     const v = await demanderVision<{ style_visible: boolean; hand_intact: boolean; reason: string }>(
       e,
       CONSIGNES_VERIFICATION,
-      `Requested design: ${m.en.nom} — ${m.consigne}.`,
+      `Requested design: ${m.nom} — ${m.consigne}.`,
       [await enDataUri(original), await enDataUri(final)],
     )
     const ok = v.style_visible === true && v.hand_intact === true
     const dims = { largeur, hauteur }
     await Promise.all([
-      garderEtape(e.essaiId, "ongles-1-original", original),
-      garderEtape(e.essaiId, "ongles-2-masque", zone, dims),
-      garderEtape(e.essaiId, "ongles-3-retouche", retouche),
-      garderEtape(e.essaiId, `ongles-${ok ? "4-final" : "4-refuse"}.webp`, final),
-      garderEtape(e.essaiId, "ongles-5-verification.json", Buffer.from(JSON.stringify(v, null, 2))),
+      garderEtape(e.essaiId, etape("1-original"), original),
+      garderEtape(e.essaiId, etape("2-masque"), zone, dims),
+      garderEtape(e.essaiId, etape("3-retouche"), retouche),
+      garderEtape(e.essaiId, `${etape(ok ? "4-final" : "4-refuse")}.webp`, final),
+      garderEtape(e.essaiId, `${etape("5-verification")}.json`, Buffer.from(JSON.stringify({ pose: m, ...v }, null, 2))),
     ])
     if (!ok) {
-      console.warn(`[rendu] essai d'ongles ${e.essaiId} : résultat écarté (${String(v.reason ?? "").slice(0, 200)})`)
+      console.warn(`[rendu] essai d'ongles ${e.essaiId} (photo ${rang + 1}) : résultat écarté (${String(v.reason ?? "").slice(0, 200)})`)
       return { statut: "infidele", resultat: null }
     }
-    await writeFile(path.join(DOSSIER_ESSAIS, e.userId, `${e.essaiId}-resultat.webp`), final, { mode: 0o640 })
-    return { statut: "pret", resultat: `/medias/essais/${e.userId}/${e.essaiId}-resultat.webp` }
+    await writeFile(path.join(DOSSIER_ESSAIS, e.userId, fichier), final, { mode: 0o640 })
+    return { statut: "pret", resultat: `/medias/essais/${e.userId}/${fichier}` }
   } catch (err) {
-    console.error(`[rendu] essai d'ongles ${e.essaiId} interrompu : ${err instanceof Error ? err.message : err}`)
+    console.error(`[rendu] essai d'ongles ${e.essaiId} (photo ${rang + 1}) interrompu : ${err instanceof Error ? err.message : err}`)
     return { statut: "echec", resultat: null }
   }
 }

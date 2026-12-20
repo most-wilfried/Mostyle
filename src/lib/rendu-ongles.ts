@@ -21,7 +21,7 @@ import {
 } from "@/lib/rendu-essai"
 
 /*
- * Rendu d'un essai d'ongles (même garde-fous que la coiffure : comptes de test, plafond du mois, journal),
+ * Rendu d'un essai d'ongles (même garde-fous que la coiffure : comptes de test sans limite, journal des coûts),
  * sur une ou deux photos (une par main, ou les deux mains sur la même photo) :
  * 0. Modèle importé par la personne : il est d'abord décrit (Gemini 3.8 Flash), puis posé comme un modèle du catalogue.
  *    Couleur choisie : la couleur principale du modèle est remplacée, les autres restent.
@@ -49,6 +49,9 @@ export type RenduOngles = { statut: Statut; resultat: string | null; photos: { s
 /** Même règle que la coiffure : clé présente, compte de test, plafond du mois non atteint. */
 export async function etatRenduOngles(email: string, photos = 1): Promise<"actif" | "plafond" | "inactif"> {
   if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
+  // Comptes de test : aucune limite, à la demande (les coûts restent notés dans appel_rendu).
+  // Le plafond du mois (RENDU_PLAFOND_DOLLARS) servira aux vrais comptes, quand ils auront accès au rendu.
+  if (process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
   return (await depenseDuMois()) + coutMax(photos) <= plafondMilliDollars() ? "actif" : "plafond"
 }
 

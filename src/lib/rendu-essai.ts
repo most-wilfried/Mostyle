@@ -115,6 +115,9 @@ export async function depenseDuMois() {
  */
 export async function etatRendu(email: string, autresVues = 0): Promise<"actif" | "plafond" | "inactif"> {
   if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
+  // Comptes de test : aucune limite, à la demande (les coûts restent notés dans appel_rendu).
+  // Le plafond du mois (RENDU_PLAFOND_DOLLARS) servira aux vrais comptes, quand ils auront accès au rendu.
+  if (process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
   return (await depenseDuMois()) + coutMax(autresVues) <= plafondMilliDollars() ? "actif" : "plafond"
 }
 

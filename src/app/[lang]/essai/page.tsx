@@ -24,7 +24,7 @@ const ICONES = [ShieldCheckIcon, ScanFaceIcon, TrashIcon]
 type Props = { searchParams: Promise<{ coiffure?: string }> }
 
 export default async function PageEssai({ searchParams }: Props) {
-  const t = await getDictionnaire()
+  const [t, langue] = await Promise.all([getDictionnaire(), getLangue()])
   const p = t.pages.essai
   return (
     <>
@@ -79,6 +79,11 @@ export default async function PageEssai({ searchParams }: Props) {
                   </span>
                   <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{texte}</span>
                 </span>
+                {dispo && (service === "ongles" || service === "manucure") && (
+                  <Button asChild variant="outline" className="mt-auto self-start">
+                    <Link href={lien(langue, "/essai/ongles")}>{t.essaiOngles.essayer}</Link>
+                  </Button>
+                )}
               </li>
             )
           })}
@@ -109,7 +114,7 @@ async function Essai({ searchParams }: Props) {
       </div>
     )
   }
-  const { gratuitsRestants, illimite } = await essaisDe(u.id, u.email)
+  const { gratuitsRestants, test } = await essaisDe(u.id, u.email)
   const coiffures: CoiffureChoix[] = coiffuresEn(langue)
     .map((c) => ({
       slug: c.slug,
@@ -119,5 +124,5 @@ async function Essai({ searchParams }: Props) {
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, langue))
   const initiale = coiffure && coiffures.some((c) => c.slug === coiffure) ? coiffure : null
-  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants} illimite={illimite} />
+  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants.coiffure} test={test} />
 }

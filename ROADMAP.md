@@ -75,7 +75,9 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Vues des coiffures du catalogue (photos de profil et de dessus des modèles)
 - [x] Résultat avec la mention « Simulation » (photo à côté du modèle, en attendant le vrai rendu)
 - [x] Question « Pouvons-nous utiliser cet essai pour présenter les coiffures ? » : oui = gardé, non = supprimé après 30 jours ou tout de suite
-- [x] Page « Mes essais » : changer d'avis, supprimer ; 2 essais gratuits, puis crédits (à venir)
+- [x] Page « Mes essais » : changer d'avis, supprimer
+- [x] 2 essais gratuits par domaine (coiffure, ongles), une seule fois à l'ouverture du compte ; ensuite payant, et l'essai sur plusieurs vues toujours payant (prix d'exemple : 300, 1 000 et 200 FCFA) ; paiement simulé pour les comptes de test, bloqué pour les autres tant que le paiement en ligne n'existe pas
+- [ ] Paiement en ligne (Mobile Money), essais offerts par un(e) professionnel(le), primes
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
 ### 6. Vitrine des professionnels
@@ -138,7 +140,9 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 ## Ensuite
 
 - [ ] Prestations à domicile, avec vérification d'identité et alertes
-- [ ] Essai d'ongles, de maquillage et de microblading par IA
+- [x] Essai d'ongles : photo de la main en direct, 10 modèles d'exemple, seuls les ongles repeints (FLUX Pro Fill), vérification du résultat
+- [ ] Photos sous licence des modèles d'ongles
+- [ ] Essai de maquillage, puis de microblading
 - [ ] Dressing virtuel (en attente)
 
 ## Rythme proposé

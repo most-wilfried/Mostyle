@@ -18,7 +18,19 @@ import { cn } from "@/lib/utils"
 /** Secondes avant de passer à l'étape suivante (la dernière ne sert que pour plusieurs vues). */
 const ETAPES_SECONDES = [0, 10, 30, 50]
 
-export function AttenteEssai({ coiffure, plusieursVues = false }: { coiffure: string; plusieursVues?: boolean }) {
+export function AttenteEssai({
+  coiffure,
+  plusieursVues = false,
+  etapes: autresEtapes,
+  duree,
+}: {
+  /** Nom du modèle essayé (coiffure ou ongles). */
+  coiffure: string
+  plusieursVues?: boolean
+  /** Étapes et durée propres à un autre essai (ongles) ; sinon celles de la coiffure. */
+  etapes?: readonly string[]
+  duree?: string
+}) {
   const { t } = useLangue()
   const a = t.essaiPhoto.attente
   const bloc = useRef<HTMLDivElement>(null)
@@ -37,7 +49,7 @@ export function AttenteEssai({ coiffure, plusieursVues = false }: { coiffure: st
     return () => window.clearInterval(id)
   }, [])
 
-  const etapes = plusieursVues ? [...a.etapes, a.etapeVues] : a.etapes
+  const etapes = autresEtapes ?? (plusieursVues ? [...a.etapes, a.etapeVues] : a.etapes)
   const etape = ETAPES_SECONDES.slice(0, etapes.length).reduce((n, s, i) => (secondes >= s ? i : n), 0)
   const avance = Math.min(0.95, 1 - Math.exp(-secondes / (plusieursVues ? 45 : 25)))
   const lettres = Array.from(a.anneau)
@@ -78,7 +90,7 @@ export function AttenteEssai({ coiffure, plusieursVues = false }: { coiffure: st
             </li>
           ))}
         </ol>
-        <p className="text-[0.875rem] text-muted-foreground">{plusieursVues ? a.dureeVues : a.duree}</p>
+        <p className="text-[0.875rem] text-muted-foreground">{duree ?? (plusieursVues ? a.dureeVues : a.duree)}</p>
       </div>
     </div>
   )

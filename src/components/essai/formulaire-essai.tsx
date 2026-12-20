@@ -15,6 +15,8 @@ import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { LienLocal, useLangue } from "@/i18n/client"
+import { PRIX_ESSAI } from "@/lib/prix-essais"
+import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 export type CoiffureChoix = {
@@ -33,13 +35,13 @@ export function FormulaireEssai({
   coiffures,
   initiale,
   gratuitsRestants,
-  illimite = false,
+  test = false,
 }: {
   coiffures: CoiffureChoix[]
   initiale: string | null
   gratuitsRestants: number
-  /** Compte de test : pas de limite d'essais. */
-  illimite?: boolean
+  /** Compte de test : la demande de paiement s'affiche, puis passe (paiement simulé). */
+  test?: boolean
 }) {
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
@@ -51,6 +53,10 @@ export function FormulaireEssai({
   const [barbe, setBarbe] = useState<"garder" | "modele">("garder")
   const [contour, setContour] = useState<"garder" | "modele">("garder")
   const [toutes, setToutes] = useState(false)
+  /** Étape de paiement ouverte (essai sur plusieurs vues, ou plus d'essai gratuit). */
+  const [paiement, setPaiement] = useState(false)
+  const formulaire = useRef<HTMLFormElement>(null)
+  const blocPaiement = useRef<HTMLDivElement>(null)
   const [resultat, setResultat] = useState<{
     id: string
     apercu: string
@@ -71,24 +77,43 @@ export function FormulaireEssai({
   }, [photos])
   useEffect(() => () => Object.values(dernieres.current).forEach((p) => p && URL.revokeObjectURL(p.apercu)), [])
 
+  // L'étape de paiement prend le focus : elle est annoncée et lue tout de suite.
+  useEffect(() => {
+    if (paiement) blocPaiement.current?.focus()
+  }, [paiement])
+
   function envoyer(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     if (VUES_REQUISES.some((v) => !photos[v])) return setErreur(e.erreurs.vues)
-    const d = new FormData(ev.currentTarget)
+    // Essai payant : l'étape de paiement s'affiche d'abord.
+    if (payant) return setPaiement(true)
+    lancer(false)
+  }
+
+  function lancer(paye: boolean) {
+    if (!formulaire.current) return
+    const d = new FormData(formulaire.current)
     for (const v of VUES) {
       const p = photos[v]
       if (p) d.set(v === "face" ? "photo" : `vue_${v}`, p.fichier)
     }
+    if (paye) d.set("paiement", "accepte")
+    const gratuit = !payant
+    setPaiement(false)
     demarrer(async () => {
       const res = await creerEssai(d)
+      if (res.erreur === "paiement") {
+        setRestants(0)
+        setPaiement(true)
+        return
+      }
       if (res.erreur || !res.id || !res.photo || !coiffure) {
         setErreur(e.erreurs[res.erreur ?? "photo"])
-        if (res.erreur === "credits") setRestants(0)
         return
       }
       setErreur(null)
       // Sans image (coiffure irréalisable ou échec), l'essai gratuit est rendu par le serveur.
-      if (!illimite && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
+      if (gratuit && (!res.rendu || res.rendu.resultat)) setRestants((n) => Math.max(0, n - 1))
       // La photo enregistrée (sans métadonnées) remplace l'aperçu local.
       setResultat({ id: res.id, apercu: res.photo, vues: res.vues ?? [], rendu: res.rendu ?? null, plafond: res.plafond === true, toutes: plusieursVues, coiffure })
     })
@@ -98,6 +123,7 @@ export function FormulaireEssai({
     setResultat(null)
     setSupprime(false)
     setToutes(false)
+    setPaiement(false)
     Object.values(photos).forEach((p) => p && URL.revokeObjectURL(p.apercu))
     setPhotos({})
   }
@@ -206,11 +232,9 @@ export function FormulaireEssai({
           <Button asChild>
             <LienLocal href="/professionnels">{e.trouverPro}</LienLocal>
           </Button>
-          {restants > 0 && (
-            <Button variant="outline" onClick={recommencer}>
-              {e.autreEssai}
-            </Button>
-          )}
+          <Button variant="outline" onClick={recommencer}>
+            {e.autreEssai}
+          </Button>
           <Button asChild variant="ghost">
             <LienLocal href="/essai/mes-essais">{e.mesEssais}</LienLocal>
           </Button>
@@ -220,12 +244,14 @@ export function FormulaireEssai({
 
   const autresVues = VUES.filter((v) => v !== "face" && photos[v]).length
   const plusieursVues = toutes && autresVues > 0
+  const payant = plusieursVues || restants === 0
+  const prix = fcfa(plusieursVues ? PRIX_ESSAI.coiffureVues : PRIX_ESSAI.coiffure, langue)
   const attente = enCours && photo && coiffure
   return (
     <>
       {attente && <AttenteEssai coiffure={coiffure.nom} plusieursVues={plusieursVues} />}
       {/* Caché sans être retiré pendant l'attente : la photo et les accords restent si l'essai échoue. */}
-      <form onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
+      <form ref={formulaire} onSubmit={envoyer} className={cn("space-y-5", attente && "hidden")}>
         <h2 className="text-lg font-bold">{e.formulaireTitre}</h2>
         <div className="grid grid-cols-[1fr_7rem] items-start gap-3 sm:grid-cols-[1fr_9rem]">
           <Champ id="coiffure" label={e.coiffure}>
@@ -261,7 +287,10 @@ export function FormulaireEssai({
             titre={e.choix.renduTitre}
             valeur={plusieursVues ? "toutes" : "face"}
             onChange={(v) => setToutes(v === "toutes")}
-            options={[["face", e.choix.rendu.face], ["toutes", e.choix.rendu.toutes.replace("{n}", String(autresVues + 1))]]}
+            options={[
+              ["face", e.choix.rendu.face],
+              ["toutes", e.choix.rendu.toutes.replace("{n}", String(autresVues + 1)).replace("{prix}", fcfa(PRIX_ESSAI.coiffureVues, langue))],
+            ]}
             aide={e.choix.renduAide}
           />
         )}
@@ -282,13 +311,45 @@ export function FormulaireEssai({
             {erreur}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button type="submit" size="lg" disabled={enCours || restants === 0 || VUES_REQUISES.some((v) => !photos[v])}>
-            {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
-            {enCours ? e.enCours : e.lancer}
-          </Button>
-          <p className="text-[0.875rem] text-muted-foreground">{illimite ? e.illimite : restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
-        </div>
+        {paiement ? (
+          <div ref={blocPaiement} tabIndex={-1} role="region" aria-labelledby="paiement-titre" className="space-y-3 rounded-xl border border-border bg-secondary/60 px-4 py-4 outline-none">
+            <p id="paiement-titre" className="font-bold">
+              {e.paiement.titre}
+            </p>
+            <p className="text-[0.9375rem]">{(plusieursVues ? e.paiement.vues : e.paiement.plusDeGratuits).replace("{prix}", prix)}</p>
+            <p className="text-[0.875rem] text-muted-foreground">{test ? e.paiement.test : e.paiement.bientot}</p>
+            <div className="flex flex-wrap gap-2">
+              {test && (
+                <Button type="button" size="lg" onClick={() => lancer(true)}>
+                  {e.paiement.payer.replace("{prix}", prix)}
+                </Button>
+              )}
+              {plusieursVues && restants > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setToutes(false)
+                    setPaiement(false)
+                  }}
+                >
+                  {e.paiement.faceSeule}
+                </Button>
+              )}
+              <Button type="button" variant="ghost" onClick={() => setPaiement(false)}>
+                {e.paiement.retour}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button type="submit" size="lg" disabled={enCours || VUES_REQUISES.some((v) => !photos[v])}>
+              {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
+              {enCours ? e.enCours : e.lancer}
+            </Button>
+            <p className="text-[0.875rem] text-muted-foreground">{test ? e.illimite : restants > 0 ? e.restants.replace("{n}", String(restants)) : e.plusDeGratuits}</p>
+          </div>
+        )}
       </form>
     </>
   )

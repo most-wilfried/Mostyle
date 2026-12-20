@@ -82,9 +82,9 @@ export type Rendu = {
   vues: { vue: VueRendue; resultat: string }[]
 }
 
-type Contexte = { userId: string; essaiId: string }
+export type Contexte = { userId: string; essaiId: string }
 
-function plafondMilliDollars() {
+export function plafondMilliDollars() {
   const n = Number(process.env.RENDU_PLAFOND_DOLLARS ?? "1")
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 1000) : 1000
 }
@@ -108,7 +108,7 @@ export async function etatRendu(email: string, autresVues = 0): Promise<"actif" 
 }
 
 /** Un appel à fal.ai, noté dans le journal (même en cas d'échec : il peut avoir été facturé). */
-async function appeler<T>(c: Contexte, modele: string, input: Record<string, unknown>, cout: number | ((d: T) => number)): Promise<T> {
+export async function appeler<T>(c: Contexte, modele: string, input: Record<string, unknown>, cout: number | ((d: T) => number)): Promise<T> {
   let requete: string | null = null
   const debut = Date.now()
   const noter = (statut: string, milli: number, erreur?: string) =>
@@ -134,13 +134,13 @@ async function appeler<T>(c: Contexte, modele: string, input: Record<string, unk
   }
 }
 
-async function enDataUri(contenu: Buffer) {
+export async function enDataUri(contenu: Buffer) {
   const jpeg = await sharp(contenu).jpeg({ quality: 88 }).toBuffer()
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`
 }
 
 /** Lit une image renvoyée par fal.ai : data URI (sync_mode) ou adresse de fal.ai. */
-async function lireImage(url: string | undefined) {
+export async function lireImage(url: string | undefined) {
   if (!url) throw new Error("Réponse sans image")
   if (url.startsWith("data:")) return Buffer.from(url.slice(url.indexOf(",") + 1), "base64")
   const hote = new URL(url).hostname
@@ -189,7 +189,7 @@ type Analyse = {
 }
 
 /** Question posée au modèle de vision ; la réponse attendue est un objet JSON. */
-async function demanderVision<T>(c: Contexte, consignes: string, prompt: string, images: string[]): Promise<Partial<T>> {
+export async function demanderVision<T>(c: Contexte, consignes: string, prompt: string, images: string[]): Promise<Partial<T>> {
   const d = await appeler<{ output: string; usage?: { cost?: number } }>(
     c,
     "openrouter/router/vision",
@@ -237,7 +237,7 @@ async function analyser(c: Contexte, photo: Buffer, coiffure: CoiffureExemple, o
 // ---------------------------------------------------------------- 2. Repérage
 
 /** Masque brut (1 canal, largeur × hauteur, 0 ou 255) de ce que décrit `cible`, vide si rien n'est trouvé. */
-async function reperer(c: Contexte, image: Buffer, cible: string, largeur: number, hauteur: number) {
+export async function reperer(c: Contexte, image: Buffer, cible: string, largeur: number, hauteur: number) {
   const d = await appeler<{ masks?: { url: string }[] }>(
     c,
     MODELE_REPERAGE,
@@ -254,10 +254,10 @@ async function reperer(c: Contexte, image: Buffer, cible: string, largeur: numbe
 
 // ---------------------------------------------------------------- 3. Retouche
 
-const brut = (largeur: number, hauteur: number) => ({ raw: { width: largeur, height: hauteur, channels: 1 as const } })
+export const brut = (largeur: number, hauteur: number) => ({ raw: { width: largeur, height: hauteur, channels: 1 as const } })
 
 /** Agrandit un masque d'environ `rayon` pixels dans toutes les directions. */
-async function dilater(m: Buffer, rayon: number, largeur: number, hauteur: number) {
+export async function dilater(m: Buffer, rayon: number, largeur: number, hauteur: number) {
   if (rayon < 1) return m
   // Flou puis seuil bas, en deux temps (sharp appliquerait le seuil avant le flou dans une même chaîne).
   const flou = await sharp(m, brut(largeur, hauteur)).blur(Math.max(0.3, rayon / 1.9)).extractChannel(0).raw().toBuffer()
@@ -424,7 +424,7 @@ async function ecartHorsZone(original: Buffer, retouche: Buffer, zone: Buffer, l
  * Ajuste les couleurs de la retouche sur la photo, mesurées là où rien ne doit changer
  * (le service décale parfois légèrement la lumière) : évite une marque au raccord.
  */
-async function accorderCouleurs(original: Buffer, retouche: Buffer, alpha: Buffer, largeur: number, hauteur: number) {
+export async function accorderCouleurs(original: Buffer, retouche: Buffer, alpha: Buffer, largeur: number, hauteur: number) {
   const o = await sharp(original).removeAlpha().raw().toBuffer()
   const r = await sharp(retouche).removeAlpha().raw().toBuffer()
   const so = [0, 0, 0]
@@ -504,7 +504,7 @@ async function verifier(c: Contexte, original: Buffer, final: Buffer, modele: Bu
  * En développement seulement : RENDU_DEBUG_DOSSIER garde les étapes (retouche, masques)
  * pour régler l'assemblage sans refaire d'appel payant.
  */
-async function garderEtape(essaiId: string, nom: string, contenu: Buffer, dims?: { largeur: number; hauteur: number }) {
+export async function garderEtape(essaiId: string, nom: string, contenu: Buffer, dims?: { largeur: number; hauteur: number }) {
   const dossier = process.env.RENDU_DEBUG_DOSSIER
   if (!dossier || process.env.NODE_ENV === "production" && !process.env.RENDU_DEBUG_PROD) return
   await mkdir(path.join(dossier, essaiId), { recursive: true })

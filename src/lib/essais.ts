@@ -4,10 +4,15 @@ import { rm } from "node:fs/promises"
 import path from "node:path"
 
 import { prisma } from "@/lib/prisma"
+import type { DomaineEssai } from "@/lib/prix-essais"
 
 /*
  * Règles des essais sur photo.
- * - 2 essais gratuits par compte, puis des crédits (pas encore en vente).
+ * - 2 essais gratuits par domaine (coiffure, ongles), donnés une seule fois à l'ouverture du compte,
+ *   jamais rechargés. Un essai sans image (irréalisable, raté) est rendu.
+ * - Ensuite, chaque essai est payant (src/lib/prix-essais.ts). L'essai coiffure sur plusieurs vues
+ *   est toujours payant. Le paiement en ligne n'existe pas encore : un vrai compte est bloqué,
+ *   un compte de test voit la demande de paiement et passe (paiement simulé).
  * - Accord obligatoire avant l'envoi : 18 ans ou plus, photo utilisée pour l'essai.
  * - Après l'essai, la personne choisit si on peut le montrer dans les présentations des coiffures.
  *   Sans cet accord, l'essai et sa photo sont supprimés au bout de 30 jours.
@@ -16,7 +21,7 @@ export const ESSAIS_GRATUITS = 2
 export const MAX_ESSAIS_PAR_JOUR = 5
 export const CONSERVATION_JOURS = 30
 /** Version des textes d'accord : à changer quand leur contenu change. */
-export const VERSION_ACCORDS = "2026-12-13b"
+export const VERSION_ACCORDS = "2026-12-20"
 
 /** Vues prises en direct en plus de la face. */
 export const VUES_ESSAI = ["gauche", "droite", "dessus", "arriere"] as const
@@ -29,8 +34,8 @@ export const DOSSIER_ESSAIS = path.join(process.cwd(), "stockage", "essais")
 const ID = /^[a-z0-9-]+$/i
 
 /**
- * Comptes de test (RENDU_COMPTES_TEST dans .env.local) : essais sans limite,
- * ni compteur d'essais gratuits ni quota du jour. Seul le plafond de dépense du mois s'applique.
+ * Comptes de test (RENDU_COMPTES_TEST dans .env.local) : le paiement est simulé (la demande s'affiche,
+ * puis passe), pas de quota du jour. Seul le plafond de dépense du mois s'applique. À supprimer avant l'ouverture.
  */
 export function comptesTest() {
   return (process.env.RENDU_COMPTES_TEST ?? "")
@@ -69,13 +74,31 @@ export async function purgerEssaisExpires(userId?: string) {
   return expires.length
 }
 
+const COMPTEUR = { coiffure: "essaisGratuitsUtilises", ongles: "essaisOnglesGratuitsUtilises" } as const
+
+/** Prend un essai gratuit du domaine s'il en reste (sûr même avec deux envois en même temps). */
+export async function prendreEssaiGratuit(userId: string, domaine: DomaineEssai) {
+  const champ = COMPTEUR[domaine]
+  const pris = await prisma.user.updateMany({ where: { id: userId, [champ]: { lt: ESSAIS_GRATUITS } }, data: { [champ]: { increment: 1 } } })
+  return pris.count > 0
+}
+
+/** Rend un essai gratuit (essai sans image ou enregistrement raté). */
+export async function rendreEssaiGratuit(userId: string, domaine: DomaineEssai) {
+  await prisma.user.update({ where: { id: userId }, data: { [COMPTEUR[domaine]]: { decrement: 1 } } })
+}
+
 /** Essais d'une personne, les plus récents d'abord, après nettoyage des essais expirés. */
 export async function essaisDe(userId: string, email: string) {
   await purgerEssaisExpires(userId)
   const [essais, compte] = await Promise.all([
     prisma.essai.findMany({ where: { userId }, orderBy: { creeLe: "desc" } }),
-    prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true, essaisOnglesGratuitsUtilises: true } }),
   ])
-  const illimite = estCompteTest(email)
-  return { essais, illimite, gratuitsRestants: illimite ? ESSAIS_GRATUITS : Math.max(0, ESSAIS_GRATUITS - (compte?.essaisGratuitsUtilises ?? ESSAIS_GRATUITS)) }
+  const reste = (n: number | undefined) => Math.max(0, ESSAIS_GRATUITS - (n ?? ESSAIS_GRATUITS))
+  return {
+    essais,
+    test: estCompteTest(email),
+    gratuitsRestants: { coiffure: reste(compte?.essaisGratuitsUtilises), ongles: reste(compte?.essaisOnglesGratuitsUtilises) },
+  }
 }

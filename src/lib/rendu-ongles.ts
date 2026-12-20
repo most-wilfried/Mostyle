@@ -42,8 +42,8 @@ const MODELE_REFERENCE = "fal-ai/nano-banana/edit"
 const COUT = { retouche: 55, reference: 40, reperage: 5, verification: 12 }
 /** Pire cas : description d'un modèle importé, puis pour chaque photo repérage, pose guidée, retouche de secours et vérification. */
 const coutMax = (photos: number) => COUT.verification + photos * (COUT.reference + COUT.retouche + COUT.reperage + COUT.verification)
-/** Écart moyen (0-255) toléré hors des ongles entre la photo et l'image rendue : au-delà, l'image est décalée. */
-const ECART_MAX = 14
+/** Ressemblance minimale des contours (corrélation, de 0 à 1) hors des ongles, après recalage : en dessous, la main a bougé. Mesuré : 0,93 à 1 pour une image recalée, 0,53 pour une main tournée. */
+const RESSEMBLANCE_MIN = 0.8
 
 type Statut = "pret" | "impossible" | "infidele" | "echec"
 /** Résultat de chaque photo (même ordre que les photos envoyées) ; `statut` : le meilleur des deux. */
@@ -109,6 +109,84 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
   return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
 }
 
+const COTE_ALIGNEMENT = 200
+
+/**
+ * Recale l'image rendue sur la photo : le service peut la décaler ou la zoomer un peu.
+ * On cherche, sur des images réduites, le zoom et le décalage qui rendent les formes les plus ressemblantes
+ * hors des ongles (corrélation : la luminosité et la teinte ne comptent pas), puis on les applique en pleine taille.
+ */
+export async function aligner(photo: Buffer, rendu: Buffer, zone: Buffer, largeur: number, hauteur: number) {
+  const C = COTE_ALIGNEMENT
+  // Contours (force du gradient) d'une image réduite et adoucie : le fond uni ne pèse plus, la main et ses bords si.
+  const petit = async (img: Buffer) => {
+    const g = await sharp(img).resize(C, C, { fit: "fill" }).greyscale().blur(1.2).raw().toBuffer()
+    const t = new Float64Array(C * C)
+    for (let y = 1; y < C - 1; y++)
+      for (let x = 1; x < C - 1; x++) t[y * C + x] = Math.hypot(g[y * C + x + 1] - g[y * C + x - 1], g[(y + 1) * C + x] - g[(y - 1) * C + x])
+    return t
+  }
+  const [a, b, z] = await Promise.all([petit(photo), petit(rendu), sharp(zone, brut(largeur, hauteur)).resize(C, C, { fit: "fill" }).extractChannel(0).raw().toBuffer()])
+  // Points comparés : hors des ongles, une ligne sur deux (assez pour juger, deux fois plus rapide).
+  const points: number[] = []
+  for (let y = 0; y < C; y += 2) for (let x = 0; x < C; x++) if (!z[y * C + x]) points.push(y * C + x)
+  const ma = points.reduce((m, i) => m + a[i], 0) / points.length
+  const centre = (C - 1) / 2
+  function ressemblance(zoom: number, dx: number, dy: number) {
+    let sb = 0
+    const v = new Float64Array(points.length)
+    for (let k = 0; k < points.length; k++) {
+      const i = points[k]
+      const sx = Math.round((i % C - centre) * zoom + centre + dx)
+      const sy = Math.round((Math.floor(i / C) - centre) * zoom + centre + dy)
+      v[k] = sx >= 0 && sx < C && sy >= 0 && sy < C ? b[sy * C + sx] : ma
+      sb += v[k]
+    }
+    const mb = sb / points.length
+    let ab = 0
+    let aa = 0
+    let bb = 0
+    for (let k = 0; k < points.length; k++) {
+      const x = a[points[k]] - ma
+      const y = v[k] - mb
+      ab += x * y
+      aa += x * x
+      bb += y * y
+    }
+    return aa && bb ? ab / Math.sqrt(aa * bb) : 0
+  }
+  let meilleur = { zoom: 1, dx: 0, dy: 0, r: ressemblance(1, 0, 0) }
+  for (const zoom of [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06])
+    for (let dx = -8; dx <= 8; dx++)
+      for (let dy = -8; dy <= 8; dy++) {
+        const r = ressemblance(zoom, dx, dy)
+        if (r > meilleur.r) meilleur = { zoom, dx, dy, r }
+      }
+  // Affinage au demi-pixel autour du meilleur réglage.
+  for (const zoom of [meilleur.zoom - 0.01, meilleur.zoom, meilleur.zoom + 0.01])
+    for (let dx = meilleur.dx - 1; dx <= meilleur.dx + 1; dx += 0.5)
+      for (let dy = meilleur.dy - 1; dy <= meilleur.dy + 1; dy += 0.5) {
+        const r = ressemblance(zoom, dx, dy)
+        if (r > meilleur.r) meilleur = { zoom, dx, dy, r }
+      }
+  if (meilleur.zoom === 1 && meilleur.dx === 0 && meilleur.dy === 0) return { image: rendu, ressemblance: meilleur.r }
+  // Application en pleine taille (plus proche voisin) : chaque pixel de sortie lit l'image rendue recalée.
+  const src = await sharp(rendu).removeAlpha().raw().toBuffer()
+  const sortie = Buffer.alloc(largeur * hauteur * 3)
+  const kx = largeur / C
+  const ky = hauteur / C
+  const cx = (largeur - 1) / 2
+  const cy = (hauteur - 1) / 2
+  for (let y = 0; y < hauteur; y++)
+    for (let x = 0; x < largeur; x++) {
+      const sx = Math.min(largeur - 1, Math.max(0, Math.round((x - cx) * meilleur.zoom + cx + meilleur.dx * kx)))
+      const sy = Math.min(hauteur - 1, Math.max(0, Math.round((y - cy) * meilleur.zoom + cy + meilleur.dy * ky)))
+      src.copy(sortie, (y * largeur + x) * 3, (sy * largeur + sx) * 3, (sy * largeur + sx) * 3 + 3)
+    }
+  const image = await sharp(sortie, { raw: { width: largeur, height: hauteur, channels: 3 } }).png().toBuffer()
+  return { image, ressemblance: meilleur.r }
+}
+
 /**
  * Pose guidée par la photo du modèle : renvoie l'image rendue à la taille de la photo,
  * ou null si elle est décalée par rapport à la photo (comparaison hors des ongles).
@@ -136,18 +214,9 @@ async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zon
     COUT.reference,
   )
   const rendu = await sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
-  // Décalage : écart moyen en niveaux de gris, hors des ongles (zone élargie), sur une image réduite.
-  const petit = (b: Buffer) => sharp(b).resize(160, 160, { fit: "fill" }).greyscale().raw().toBuffer()
-  const [a, b, z] = await Promise.all([petit(photo), petit(rendu), sharp(zone, brut(largeur, hauteur)).resize(160, 160, { fit: "fill" }).extractChannel(0).raw().toBuffer()])
-  let somme = 0
-  let n = 0
-  for (let i = 0; i < a.length; i++) {
-    if (z[i]) continue
-    somme += Math.abs(a[i] - b[i])
-    n++
-  }
-  const ecart = n ? somme / n : 255
-  return { rendu: ecart <= ECART_MAX ? rendu : null, ecart }
+  const { image, ressemblance } = await aligner(photo, rendu, zone, largeur, hauteur)
+  await garderEtape(c.essaiId, `ongles-3a-guidee-${ressemblance.toFixed(3)}`, image)
+  return { rendu: ressemblance >= RESSEMBLANCE_MIN ? image : null, ecart: ressemblance }
 }
 
 const CONSIGNES_VERIFICATION = `You are an experienced nail technician checking a virtual manicure try-on before it is shown to the client.
@@ -213,7 +282,7 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Bu
     const zone = await dilater(ongles, m.allonge ? cote / 45 : cote / 220, largeur, hauteur)
     // Pose guidée par la photo du modèle ; si l'image rendue est décalée, retouche avec masque d'après la description.
     const guidee = reference ? await poserAvecPhoto(e, original, reference, zone, m, largeur, hauteur) : null
-    if (guidee && !guidee.rendu) console.warn(`[rendu] essai d'ongles ${e.essaiId} : pose guidée décalée (écart ${guidee.ecart.toFixed(1)}), retouche avec masque`)
+    if (guidee && !guidee.rendu) console.warn(`[rendu] essai d'ongles ${e.essaiId} : pose guidée décalée (ressemblance ${guidee.ecart.toFixed(3)}), retouche avec masque`)
     const retouche = guidee?.rendu ?? (await repeindre(e, original, zone, m, largeur, hauteur))
 
     const alpha = await sharp(zone, brut(largeur, hauteur)).blur(Math.max(0.6, cote / 900)).extractChannel(0).raw().toBuffer()

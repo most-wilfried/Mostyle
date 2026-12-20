@@ -150,7 +150,7 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href={lien(langue, "/essai")}>
+              <Link href={lien(langue, `/essai?coiffure=${coiffure.slug}`)}>
                 <ScanFaceIcon aria-hidden="true" />
                 {f.essayer}
               </Link>

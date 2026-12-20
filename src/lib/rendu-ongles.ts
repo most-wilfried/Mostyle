@@ -60,7 +60,7 @@ type Pose = { nom: string; consigne: string; allonge: boolean }
 
 const CONSIGNES_DESCRIPTION = `You are an experienced nail technician. The image shows a manicure design the client wants to copy.
 Describe ONLY the nails, precisely enough for another technician to reproduce it on all ten fingers: colors, pattern or nail art, finish (glossy, matte, chrome, glitter), shape and length.
-Some nails may be hidden, cut off or blurry in the photo: do not leave them out. Infer them from the visible ones, as a technician completing the set would (same base, same style; an accent nail stays on the same finger, usually the ring finger).
+Some nails may be hidden, cut off or blurry in the photo, often the thumb: do not leave them out. Infer them from the visible ones, as a technician completing the set would (same base, same colors, same style; an accent nail stays on the same finger, usually the ring finger), choosing what looks the most harmonious, and describe the thumb too.
 Say which fingers carry an accent design if the nails are not all alike.
 Answer with ONLY a JSON object, no other text: {"design": "two to four sentences in English", "extended": true | false}
 - extended: true if the nails are clearly long extensions going well past the fingertips.`
@@ -91,6 +91,7 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
       prompt:
         `Close-up photo of the same hand with manicured fingernails: ${m.consigne}. ` +
         "Every visible fingernail receives the design, including any nail not shown in the reference: it is completed in the same style as the others. " +
+        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the visible part, as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. The result must look natural. " +
         (m.allonge
           ? "The design uses nail extensions: each nail starts at the real cuticle and may extend past the fingertip in the design's shape, whatever the length of the natural nail. "
           : "Each fingernail follows the shape and position of the real nail, with a natural cuticle line. ") +
@@ -121,6 +122,8 @@ async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zon
         "Image 1 is a photo of a client's hand. Image 2 shows the nail design the client wants. " +
         "Repaint ONLY the fingernails of image 1 with the nail design of image 2: same colors, finish, nail art, and accent nails on the same fingers. " +
         "A nail hidden or cut off in image 2 is completed in the same style as the others. " +
+        "The thumb is often hidden or blurry in design photos: if so, design the thumbnail yourself so it matches the other nails (same base, colors and style) and looks the most harmonious. " +
+        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the visible part, as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. The result must look natural. " +
         (m.allonge ? "The design uses nail extensions: nails may extend past the fingertips in the design's shape, whatever the natural nail length. " : "") +
         `Design notes: ${m.consigne}. ` +
         "Keep everything else exactly as in image 1: same hand, skin, fingers and their position, jewelry, watch, background, framing and lighting. Return the whole photo with the same framing.",
@@ -152,7 +155,8 @@ Image 1 is the client's original photo of their hand. Image 2 is the try-on resu
 Important: nail length and nail shape do NOT matter. Clients wear extensions (press-on or gel tips) that are glued and filed, so short natural nails can receive long or pointed designs, and long designs can appear shorter. Never reject a result because of nail length, shape, or a nail tip going past the fingertip.
 Answer with ONLY a JSON object, no other text: {"style_visible": true | false, "hand_intact": true | false, "reason": "one short sentence"}
 - style_visible: true if the nails in image 2 show the requested design (its colors and main details) on the visible nails. Small differences in the details are fine; answer false only if the design is clearly missing or is a different design.
-- hand_intact: true if the hand stays the same person's hand: same skin, same fingers in the same position, no extra, missing or badly deformed finger. Changes right around the nails and fingertips (where extensions are added) are fine.`
+- hand_intact: true if the hand stays the same person's hand: same skin, same fingers in the same position and angle (no finger rotated or moved), no extra, missing or badly deformed finger. Changes right around the nails and fingertips (where extensions are added) are fine.
+- A thumb seen from the side may show only part of its nail: that is fine. A thumbnail designed to match the others, when the design photo does not show it, is fine.`
 
 type EssaiOngles = Contexte & {
   /** Une ou deux photos (main gauche et main droite, ou les deux mains sur une photo). */

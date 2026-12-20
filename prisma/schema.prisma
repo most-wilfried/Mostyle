@@ -466,3 +466,25 @@ model AppelRendu {
   @@index([creeLe])
   @@map("appel_rendu")
 }
+
+/// Une page vue, pour les statistiques du tableau de bord. Sans cookie et sans adresse IP :
+/// « visiteur » est une empreinte qui change chaque jour (impossible de suivre quelqu'un d'un jour à l'autre).
+model Visite {
+  id        String   @id @default(cuid())
+  /// Chemin sans la langue ni les paramètres : "/coiffures", "/pro/[id]"
+  chemin    String
+  /// Empreinte du jour (16 caractères), pour compter les visiteurs uniques
+  visiteur  String
+  /// "mobile", "tablette" ou "ordinateur"
+  appareil  String
+  /// "fr" ou "en"
+  langue    String
+  /// Domaine du site d'où vient la personne (google.com, facebook.com…), vide si direct ou interne
+  source    String?
+  /// Vrai si la personne était connectée
+  connecte  Boolean  @default(false)
+  creeLe    DateTime @default(now())
+
+  @@index([creeLe])
+  @@map("visite")
+}

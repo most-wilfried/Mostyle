@@ -113,7 +113,12 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Gestion des travaux, des tarifs et des disponibilités
 
 ### 12. Espace administrateur
-- [ ] Vérification des professionnels, signalements, catalogue
+- [x] Tableau de bord : chiffres clés comparés à la période d'avant, courbes sur 7, 30, 90 jours ou 12 mois (visites, affluence par heure, inscriptions, essais, coût), pages vues, sources, appareils
+- [x] Mesure d'audience maison, sans cookie ni adresse IP
+- [x] Menu admin : vue d'ensemble, professionnel(le)s, utilisateurs (recherche), avis et signalements, notifications
+- [ ] Protection renforcée : code à 6 chiffres, session courte, journal des actions
+- [ ] Dossier de vérification des professionnel(le)s, messagerie avec l'équipe, attestation PDF
+- [ ] Catalogue
 
 ### 13. Finitions
 - [x] Pages légales, contact et erreur 404 (informations légales à fournir)

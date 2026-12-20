@@ -28,6 +28,9 @@
   --accent-strong: #3b6195;
   --destructive: #b42318;
   --border: #dde6ef;
+  /* Graphiques : couleurs validées (daltonisme, contraste) sur la surface des cartes */
+  --serie-1: #257de0;
+  --serie-2: #e24d8b;
   --input: #c9d6e3;
   --ring: #3b6195;
   --sky: #e1f0f9;
@@ -60,6 +63,8 @@
   --accent-strong: #9cc3ec;
   --destructive: #ff8a7a;
   --border: #263749;
+  --serie-1: #338ced;
+  --serie-2: #e24d8b;
   --input: #34485e;
   --ring: #9cc3ec;
   --sky: #17293c;
@@ -93,6 +98,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sky: var(--sky);

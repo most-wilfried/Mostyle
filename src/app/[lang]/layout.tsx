@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { Suspense } from "react"
 import { Plus_Jakarta_Sans } from "next/font/google"
 
 import { EnTete } from "@/components/site/en-tete"
@@ -10,6 +11,7 @@ import { LANGUES } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { ScriptEnLigne } from "@/components/site/script-en-ligne"
 import { GardienTheme } from "@/components/theme/gardien-theme"
+import { MesureAudience } from "@/components/site/mesure-audience"
 import { SCRIPT_THEME } from "@/components/theme/script-theme"
 
 import "../globals.css"
@@ -59,6 +61,9 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
       </head>
       <body className="flex min-h-full flex-col">
         <GardienTheme />
+        <Suspense fallback={null}>
+          <MesureAudience />
+        </Suspense>
         <FournisseurLangue langue={langue} t={t}>
           <FournisseurJaimes>
           <EnTete />

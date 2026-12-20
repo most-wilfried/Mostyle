@@ -84,14 +84,18 @@ async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, m: 
     {
       prompt:
         "Image 1 is a photo of a client's hand. Image 2 shows the nail design the client wants. " +
+        "This is a nail-only edit: change ONLY the fingernails of image 1. Every pixel outside the nails stays exactly as in image 1. " +
+        "Do not touch the hand itself: same hand size, same finger width and length, same knuckles, same skin tone, texture, wrinkles and hair, same masculine or feminine look. Never make the hand or the fingers slimmer, longer, smoother or more delicate. " +
+        "Every finger, the thumb included, stays exactly where it is in image 1, with the same angle and the same bend: never move, rotate, straighten or reshape a finger, never change the pose of the hand. " +
+        "Image 2 is only a reference for the nails: ignore the hand, skin, fingers and pose of image 2. " +
         "Give the client's fingernails exactly the nails of image 2: same length, same shape, same colors, finish and nail art, accent nails on the same fingers. " +
         "Ignore the length of the client's natural nails: even short nails receive the full length and shape of the design, as with professionally applied extensions. " +
         "The new nails must look real and worn by this person: each nail starts right at the cuticle, follows the curve of the fingertip, has natural thickness, side walls, gloss and reflections matching the light of image 1, and casts soft shadows. Never a sticker or a flat shape pasted on top. " +
         "A nail hidden or cut off in image 2 is completed in the same style as the others. " +
         "The thumb is often hidden or blurry in design photos: if so, design the thumbnail yourself so it matches the other nails (same base, colors and style) and looks the most harmonious. " +
-        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, show it as it is seen: never rotate, move or reshape a finger, never change the pose of the hand. " +
+        "If a nail of the client's hand (often the thumb) is seen from the side or only partly visible, paint only the part that is visible, as it is seen. " +
         `Design notes: ${m.consigne}. ` +
-        "Keep everything else as in image 1: same hand, skin, fingers and their position, jewelry, watch, background, framing and lighting.",
+        "Keep everything else as in image 1: jewelry, watch, sleeves, background, framing and lighting.",
       image_urls: [await enDataUri(photo), await enDataUri(reference)],
       num_images: 1,
       aspect_ratio: "auto",
@@ -109,7 +113,7 @@ Image 1 is the client's original photo of their hand. Image 2 is the try-on resu
 Nail length and shape do NOT matter (extensions are expected), and small differences in the design are fine: the client wants to see the design on their hand.
 Answer with ONLY a JSON object, no other text: {"nails_done": true | false, "hand_intact": true | false, "reason": "one short sentence"}
 - nails_done: true if the nails in image 2 clearly carry a manicure inspired by the requested design; false only if the nails look unchanged.
-- hand_intact: true if it is still the same hand: same skin, same fingers, no extra, missing or badly deformed finger. A slightly different framing is fine.`
+- hand_intact: true if it is still the same hand as image 1: same skin tone, same finger width (not visibly slimmer or more delicate), every finger and the thumb in the same place, no extra, missing or deformed finger. A slightly different framing is fine; judge the hand only, not the nails.`
 
 type EssaiOngles = Contexte & {
   /** Une ou deux photos (main gauche et main droite, ou les deux mains sur une photo). */

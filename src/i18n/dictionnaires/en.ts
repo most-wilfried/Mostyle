@@ -29,6 +29,7 @@ export const en: Dictionnaire = {
   },
   navigation: {
     accueil: "Home",
+    modeles: "Styles",
     coiffures: "Hairstyles",
     ongles: "Nails",
     prestations: "Services",
@@ -207,6 +208,18 @@ export const en: Dictionnaire = {
     ecrire: "Write to us",
   },
   pages: {
+    modeles: {
+      titreMeta: "Styles to try",
+      descriptionMeta: "Hairstyles, nails: pick a category, then a style to try on yourself.",
+      titre: "Styles",
+      intro: "Pick a category, then a style to try on your photo.",
+      coiffures: "Hairstyles",
+      coiffuresTexte: "Braids, fades, locs, afro, waves…",
+      ongles: "Nails",
+      onglesTexte: "Nude, chrome, French, nail art…",
+      nombre: "{n} styles",
+      bientot: "Coming soon: make-up, microblading and brows, lashes.",
+    },
     ongles: {
       titreMeta: "Nail designs",
       descriptionMeta: "Nail designs in photos: pick one and try it on your hand.",

@@ -35,8 +35,7 @@ export async function EnTete() {
 
         <nav aria-label={t.site.navPrincipale} className="hidden min-w-0 xl:block">
           <ul className="flex items-center gap-0.5">
-            {/* « Accueil » est déjà le logo : on gagne la place pour les boutons du compte. */}
-            {liens.filter((l) => l.href !== "/").map((l) => (
+            {liens.map((l) => (
               <li key={l.href}>
                 <Link
                   href={lien(langue, l.href)}

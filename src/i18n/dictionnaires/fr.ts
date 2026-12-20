@@ -30,6 +30,7 @@ export const fr = {
   },
   navigation: {
     accueil: "Accueil",
+    modeles: "Modèles",
     coiffures: "Coiffures",
     ongles: "Ongles",
     prestations: "Prestations",
@@ -209,6 +210,18 @@ export const fr = {
     ecrire: "Écrivez-nous",
   },
   pages: {
+    modeles: {
+      titreMeta: "Modèles à essayer",
+      descriptionMeta: "Coiffures, ongles : choisissez une catégorie, puis un modèle à essayer sur vous.",
+      titre: "Modèles",
+      intro: "Choisissez une catégorie, puis un modèle à essayer sur votre photo.",
+      coiffures: "Coiffures",
+      coiffuresTexte: "Tresses, dégradés, locks, afro, waves…",
+      ongles: "Ongles",
+      onglesTexte: "Nude, chrome, french, nail art…",
+      nombre: "{n} modèles",
+      bientot: "Bientôt : maquillage, microblading et sourcils, cils.",
+    },
     ongles: {
       titreMeta: "Modèles d'ongles",
       descriptionMeta: "Des modèles d'ongles en photo : choisissez-en un et essayez-le sur votre main.",

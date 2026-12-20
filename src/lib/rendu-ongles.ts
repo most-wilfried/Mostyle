@@ -1,6 +1,6 @@
 import "server-only"
 
-import { writeFile } from "node:fs/promises"
+import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import sharp from "sharp"
@@ -28,18 +28,22 @@ import {
  * 0. Modèle importé par la personne : il est d'abord décrit (Gemini 3.8 Flash), puis posé comme un modèle du catalogue.
  *    Couleur choisie : la couleur principale du modèle est remplacée, les autres restent.
  * 1. Repérage des ongles (SAM 3). Aucun ongle trouvé : la main n'est pas assez visible, pas de retouche.
- * 2. Retouche avec masque (FLUX Pro Fill) : le service ne repeint QUE les ongles (un peu plus long
- *    pour une pose d'ongles). La main ne peut ni bouger ni être recadrée.
+ * 2. Pose guidée par la photo du modèle (Nano Banana) : la main et la photo du modèle sont envoyées
+ *    ensemble, les ongles sont repeints d'après la photo. Si l'image rendue est décalée (recadrage),
+ *    retouche avec masque (FLUX Pro Fill) d'après la description seule : la main ne peut pas bouger.
  * 3. Assemblage : la photo d'origine pixel pour pixel, sauf sur les ongles (bords adoucis).
  * 4. Vérification (Gemini 3.8 Flash) : le modèle se reconnaît-il, la main est-elle intacte ?
  *    Sinon, aucune image n'est montrée.
  */
 
 const MODELE_RETOUCHE = "fal-ai/flux-pro/v1/fill"
+const MODELE_REFERENCE = "fal-ai/nano-banana/edit"
 /** Coûts estimés en millièmes de dollar (0,05 $ par mégapixel pour la retouche, envoyée à environ 1 Mpx). */
-const COUT = { retouche: 55, reperage: 5, verification: 12 }
-/** Pire cas : description d'un modèle importé, puis pour chaque photo retouche, repérage et vérification. */
-const coutMax = (photos: number) => COUT.verification + photos * (COUT.retouche + COUT.reperage + COUT.verification)
+const COUT = { retouche: 55, reference: 40, reperage: 5, verification: 12 }
+/** Pire cas : description d'un modèle importé, puis pour chaque photo repérage, pose guidée, retouche de secours et vérification. */
+const coutMax = (photos: number) => COUT.verification + photos * (COUT.reference + COUT.retouche + COUT.reperage + COUT.verification)
+/** Écart moyen (0-255) toléré hors des ongles entre la photo et l'image rendue : au-delà, l'image est décalée. */
+const ECART_MAX = 14
 
 type Statut = "pret" | "impossible" | "infidele" | "echec"
 /** Résultat de chaque photo (même ordre que les photos envoyées) ; `statut` : le meilleur des deux. */
@@ -104,6 +108,45 @@ async function repeindre(c: Contexte, photo: Buffer, zone: Buffer, m: Pose, larg
   return sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
 }
 
+/**
+ * Pose guidée par la photo du modèle : renvoie l'image rendue à la taille de la photo,
+ * ou null si elle est décalée par rapport à la photo (comparaison hors des ongles).
+ */
+async function poserAvecPhoto(c: Contexte, photo: Buffer, reference: Buffer, zone: Buffer, m: Pose, largeur: number, hauteur: number) {
+  const d = await appeler<{ images: { url: string }[] }>(
+    c,
+    MODELE_REFERENCE,
+    {
+      prompt:
+        "Image 1 is a photo of a client's hand. Image 2 shows the nail design the client wants. " +
+        "Repaint ONLY the fingernails of image 1 with the nail design of image 2: same colors, finish, nail art, and accent nails on the same fingers. " +
+        "A nail hidden or cut off in image 2 is completed in the same style as the others. " +
+        (m.allonge ? "The design uses nail extensions: nails may extend past the fingertips in the design's shape, whatever the natural nail length. " : "") +
+        `Design notes: ${m.consigne}. ` +
+        "Keep everything else exactly as in image 1: same hand, skin, fingers and their position, jewelry, watch, background, framing and lighting. Return the whole photo with the same framing.",
+      image_urls: [await enDataUri(photo), await enDataUri(reference)],
+      num_images: 1,
+      aspect_ratio: "auto",
+      output_format: "png",
+      sync_mode: true,
+    },
+    COUT.reference,
+  )
+  const rendu = await sharp(await lireImage(d.images?.[0]?.url)).resize(largeur, hauteur, { fit: "fill" }).removeAlpha().png().toBuffer()
+  // Décalage : écart moyen en niveaux de gris, hors des ongles (zone élargie), sur une image réduite.
+  const petit = (b: Buffer) => sharp(b).resize(160, 160, { fit: "fill" }).greyscale().raw().toBuffer()
+  const [a, b, z] = await Promise.all([petit(photo), petit(rendu), sharp(zone, brut(largeur, hauteur)).resize(160, 160, { fit: "fill" }).extractChannel(0).raw().toBuffer()])
+  let somme = 0
+  let n = 0
+  for (let i = 0; i < a.length; i++) {
+    if (z[i]) continue
+    somme += Math.abs(a[i] - b[i])
+    n++
+  }
+  const ecart = n ? somme / n : 255
+  return { rendu: ecart <= ECART_MAX ? rendu : null, ecart }
+}
+
 const CONSIGNES_VERIFICATION = `You are an experienced nail technician checking a virtual manicure try-on before it is shown to the client.
 Image 1 is the client's original photo of their hand. Image 2 is the try-on result.
 Important: nail length and nail shape do NOT matter. Clients wear extensions (press-on or gel tips) that are glued and filed, so short natural nails can receive long or pointed designs, and long designs can appear shorter. Never reject a result because of nail length, shape, or a nail tip going past the fingertip.
@@ -135,7 +178,9 @@ export async function rendreOngles(e: EssaiOngles): Promise<RenduOngles> {
     const pose: Pose = e.couleur
       ? { ...base, consigne: `${base.consigne}; with ${e.couleur} as the main color instead of the design's original main color, keeping any other colors and details` }
       : base
-    const photos = await Promise.all(e.photos.map((p, i) => rendrePhoto(e, p, pose, i === 0 ? `${e.essaiId}-resultat.webp` : `${e.essaiId}-main2-resultat.webp`, i)))
+    // Photo du modèle (catalogue ou importée) : la pose suit la photo, pas seulement la description.
+    const reference = e.modele === "perso" ? (e.referencePerso ?? null) : catalogue ? await readFile(path.join(process.cwd(), "public", "ongles", catalogue.photo.fichier)) : null
+    const photos = await Promise.all(e.photos.map((p, i) => rendrePhoto(e, p, pose, reference, i === 0 ? `${e.essaiId}-resultat.webp` : `${e.essaiId}-main2-resultat.webp`, i)))
     const ordre: Statut[] = ["pret", "infidele", "impossible", "echec"]
     const meilleur = photos.reduce<Statut>((m, p) => (ordre.indexOf(p.statut) < ordre.indexOf(m) ? p.statut : m), "echec")
     return { statut: meilleur, resultat: photos.find((p) => p.resultat)?.resultat ?? null, photos }
@@ -145,7 +190,7 @@ export async function rendreOngles(e: EssaiOngles): Promise<RenduOngles> {
   }
 }
 
-async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, fichier: string, rang: number): Promise<{ statut: Statut; resultat: string | null }> {
+async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, reference: Buffer | null, fichier: string, rang: number): Promise<{ statut: Statut; resultat: string | null }> {
   const etape = (nom: string) => `ongles${rang ? "-main2" : ""}-${nom}`
   try {
     const original = await sharp(photo).rotate().removeAlpha().png().toBuffer()
@@ -153,7 +198,8 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, fichier: stri
     const n = largeur * hauteur
     const cote = Math.min(largeur, hauteur)
 
-    const ongles = await reperer(e, original, "fingernail", largeur, hauteur)
+    // Jusqu'à 10 ongles (les deux mains sur une même photo) : chaque ongle est une zone.
+    const ongles = await reperer(e, original, "fingernail", largeur, hauteur, 12)
     let surface = 0
     for (let i = 0; i < n; i++) if (ongles[i]) surface++
     // Moins d'environ 0,05 % de la photo : pas d'ongle assez visible pour un essai fidèle.
@@ -161,7 +207,10 @@ async function rendrePhoto(e: EssaiOngles, photo: Buffer, m: Pose, fichier: stri
 
     // Zone repeinte : les ongles, un peu élargis (bord de l'ongle), bien plus pour une pose d'ongles allongés.
     const zone = await dilater(ongles, m.allonge ? cote / 45 : cote / 220, largeur, hauteur)
-    const retouche = await repeindre(e, original, zone, m, largeur, hauteur)
+    // Pose guidée par la photo du modèle ; si l'image rendue est décalée, retouche avec masque d'après la description.
+    const guidee = reference ? await poserAvecPhoto(e, original, reference, zone, m, largeur, hauteur) : null
+    if (guidee && !guidee.rendu) console.warn(`[rendu] essai d'ongles ${e.essaiId} : pose guidée décalée (écart ${guidee.ecart.toFixed(1)}), retouche avec masque`)
+    const retouche = guidee?.rendu ?? (await repeindre(e, original, zone, m, largeur, hauteur))
 
     const alpha = await sharp(zone, brut(largeur, hauteur)).blur(Math.max(0.6, cote / 900)).extractChannel(0).raw().toBuffer()
     const sansAlpha = await sharp(retouche).removeAlpha().png().toBuffer()

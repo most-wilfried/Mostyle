@@ -254,11 +254,12 @@ async function analyser(c: Contexte, photo: Buffer, coiffure: Cible, reference: 
 // ---------------------------------------------------------------- 2. Repérage
 
 /** Masque brut (1 canal, largeur × hauteur, 0 ou 255) de ce que décrit `cible`, vide si rien n'est trouvé. */
-export async function reperer(c: Contexte, image: Buffer, cible: string, largeur: number, hauteur: number) {
+/** `maxMasques` : nombre de zones gardées (4 suffit pour les cheveux ; jusqu'à 10 ongles sur une photo des deux mains). */
+export async function reperer(c: Contexte, image: Buffer, cible: string, largeur: number, hauteur: number, maxMasques = 4) {
   const d = await appeler<{ masks?: { url: string }[] }>(
     c,
     MODELE_REPERAGE,
-    { image_url: await enDataUri(image), prompt: cible, apply_mask: false, return_multiple_masks: true, max_masks: 4, output_format: "png", sync_mode: true },
+    { image_url: await enDataUri(image), prompt: cible, apply_mask: false, return_multiple_masks: true, max_masks: maxMasques, output_format: "png", sync_mode: true },
     COUT.reperage,
   )
   const sortie = Buffer.alloc(largeur * hauteur)

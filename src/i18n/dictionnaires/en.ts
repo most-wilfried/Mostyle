@@ -91,9 +91,9 @@ export const en: Dictionnaire = {
     etape2: "2. Pick a hairstyle",
     portrait: "Photo",
     avecMaPhoto: "Try with my photo",
-    bientot: "Coming soon, with your consent.",
+    bientot: "With your own photo, taken live. Free account, 2 try-ons included.",
     comparer: "Compare the before photo and the hairstyle",
-    note: "Demo using sample photos. The real try-on will be a simulation: the actual result depends on your hair and on the professional's skill.",
+    note: "Demo using sample photos. With your photo, the try-on is still a simulation: the actual result depends on your hair and on the professional's skill.",
   },
   coiffures: {
     surtitre: "Hairstyles to discover",
@@ -110,7 +110,7 @@ export const en: Dictionnaire = {
     aucunTitre: "No hairstyle matches yet.",
     aucunTexte: "Try another name, or let the try-on suggest styles for you.",
     voirToutes: "See all hairstyles",
-    essayerDemo: "Try the demo",
+    essayerDemo: "Try with my own style photo",
     catalogue: "See the full catalogue",
     mainOeuvreDes: "Labour from",
     illustration: "Photo coming soon:",
@@ -119,7 +119,7 @@ export const en: Dictionnaire = {
     surtitre: "Services",
     titre: "11 services, at the salon or at home",
     texte: "Hair, nails, make-up, brows, skincare: find the right person, at the salon or at home.",
-    essaiDemo: "Try-on: demo",
+    essaiDemo: "Photo try-on",
     essaiBientot: "Try-on soon",
     voir: "See professionals",
     noms: {
@@ -159,6 +159,7 @@ export const en: Dictionnaire = {
     vetements: "Clothing",
     vetementsTexte: "Shirts, dresses, T-shirts: the wardrobe is coming later.",
     bientot: "Coming soon",
+    enSavoirPlus: "Learn more",
   },
   etapes: {
     surtitre: "How it works",
@@ -481,7 +482,6 @@ export const en: Dictionnaire = {
     aucuneRealisation: "No work published yet.",
     essayerSurMoi: "Try on me",
     demander: "I want this style",
-    essaiBientot: "Soon, you will see this style on your own photo, from the front, the sides, the back and the top.",
     nonVisible: "This professional is not visible yet.",
     surMostyle: "Registered professionals",
     demande: {

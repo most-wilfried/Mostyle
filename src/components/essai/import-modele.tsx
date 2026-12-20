@@ -1,6 +1,6 @@
 "use client"
 
-import type { ChangeEvent } from "react"
+import { useEffect, type ChangeEvent } from "react"
 import { ImageUpIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -39,4 +39,29 @@ export function ImportModele({ photo, onChange }: { photo: PhotoLocale | null; o
       </label>
     </div>
   )
+}
+
+/**
+ * Modèle de départ venu d'une autre page (réalisation d'un(e) professionnel(le)) :
+ * la photo est chargée une fois et posée comme modèle importé.
+ */
+export function useModeleDepart(src: string | null | undefined, onChange: (p: PhotoLocale) => void) {
+  useEffect(() => {
+    if (!src) return
+    let annule = false
+    void (async () => {
+      try {
+        const r = await fetch(src)
+        if (!r.ok) return
+        const b = await r.blob()
+        const f = await reduirePhoto(new File([b], "modele.jpg", { type: b.type || "image/jpeg" }), 1280)
+        if (!annule) onChange({ fichier: f, apercu: URL.createObjectURL(f) })
+      } catch {
+        // Photo indisponible : la personne peut toujours importer la sienne.
+      }
+    })()
+    return () => {
+      annule = true
+    }
+  }, [src, onChange])
 }

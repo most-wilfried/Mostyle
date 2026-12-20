@@ -32,7 +32,7 @@ export async function Hero() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
-              <Link href={lien(langue, "/#essai")}>
+              <Link href={lien(langue, "/essai")}>
                 {h.essayer}
                 <ArrowRightIcon aria-hidden="true" />
               </Link>

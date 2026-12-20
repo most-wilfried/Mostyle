@@ -99,7 +99,7 @@ export function CoiffuresADecouvrir() {
                 {c.voirToutes}
               </Button>
               <Button asChild>
-                <LienLocal href="/#essai">{c.essayerDemo}</LienLocal>
+                <LienLocal href="/essai?coiffure=perso">{c.essayerDemo}</LienLocal>
               </Button>
             </div>
           </div>

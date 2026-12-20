@@ -93,9 +93,9 @@ export const fr = {
     etape2: "2. Choisissez une coiffure",
     portrait: "Photo",
     avecMaPhoto: "Essayer avec ma photo",
-    bientot: "Bientôt disponible, avec votre accord.",
+    bientot: "Avec votre photo, prise en direct. Compte gratuit, 2 essais offerts.",
     comparer: "Comparer la photo avant et la coiffure",
-    note: "Démonstration avec des photos d'exemple. Le vrai essai sera une simulation : le résultat réel dépend de vos cheveux et du savoir-faire de votre professionnel(le).",
+    note: "Démonstration avec des photos d'exemple. Avec votre photo, l'essai reste une simulation : le résultat réel dépend de vos cheveux et du savoir-faire de votre professionnel(le).",
   },
   coiffures: {
     surtitre: "Coiffures à découvrir",
@@ -112,7 +112,7 @@ export const fr = {
     aucunTitre: "Aucune coiffure ne correspond pour l'instant.",
     aucunTexte: "Essayez un autre nom, ou laissez l'essai vous proposer des modèles.",
     voirToutes: "Voir toutes les coiffures",
-    essayerDemo: "Essayer la démonstration",
+    essayerDemo: "Essayer avec mon propre modèle",
     catalogue: "Voir tout le catalogue",
     mainOeuvreDes: "Main-d'œuvre dès",
     illustration: "Photo à venir :",
@@ -121,7 +121,7 @@ export const fr = {
     surtitre: "Prestations",
     titre: "11 prestations, au salon ou à domicile",
     texte: "Coiffure, ongles, maquillage, sourcils, soins : trouvez la personne qu'il vous faut, au salon ou chez vous.",
-    essaiDemo: "Essai : démo",
+    essaiDemo: "Essai sur photo",
     essaiBientot: "Essai bientôt",
     voir: "Voir les professionnels",
     noms: {
@@ -161,6 +161,7 @@ export const fr = {
     vetements: "Vêtements",
     vetementsTexte: "Chemises, robes, t-shirts : le dressing arrive plus tard.",
     bientot: "Bientôt",
+    enSavoirPlus: "En savoir plus",
   },
   etapes: {
     surtitre: "Comment ça marche",
@@ -483,7 +484,6 @@ export const fr = {
     aucuneRealisation: "Aucune réalisation publiée pour l'instant.",
     essayerSurMoi: "Essayer sur moi",
     demander: "Je veux cette réalisation",
-    essaiBientot: "Bientôt, vous verrez cette réalisation sur votre propre photo, de face, de profil, de dos et de dessus.",
     nonVisible: "Ce profil n'est pas encore visible.",
     surMostyle: "Professionnels inscrits",
     demande: {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { MODELES_ONGLES } from "@/data/ongles"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
-import { essaisDe } from "@/lib/essais"
+import { essaisDe, modeleDeRealisation } from "@/lib/essais"
 import { utilisateurCourant } from "@/lib/session"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /* Essai d'ongles : un modèle posé sur la photo de la main, prise en direct. */
-export default async function PageEssaiOngles() {
+type Props = { searchParams: Promise<{ modele?: string; realisation?: string }> }
+
+export default async function PageEssaiOngles({ searchParams }: Props) {
   const t = await getDictionnaire()
   const o = t.essaiOngles
   return (
@@ -25,7 +27,7 @@ export default async function PageEssaiOngles() {
       <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         <section aria-label={o.formulaireTitre} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
           <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}>
-            <Essai />
+            <Essai searchParams={searchParams} />
           </Suspense>
         </section>
       </div>
@@ -33,11 +35,11 @@ export default async function PageEssaiOngles() {
   )
 }
 
-async function Essai() {
-  const [langue, t, u] = await Promise.all([getLangue(), getDictionnaire(), utilisateurCourant()])
+async function Essai({ searchParams }: Props) {
+  const [langue, t, u, { modele, realisation }] = await Promise.all([getLangue(), getDictionnaire(), utilisateurCourant(), searchParams])
   const e = t.essaiPhoto
   if (!u) {
-    const suite = encodeURIComponent("/essai/ongles")
+    const suite = encodeURIComponent(realisation ? `/essai/ongles?realisation=${realisation}` : modele ? `/essai/ongles?modele=${modele}` : "/essai/ongles")
     return (
       <div className="space-y-4">
         <h2 className="text-lg font-bold">{e.connexionTitre}</h2>
@@ -55,5 +57,18 @@ async function Essai() {
   }
   const { gratuitsRestants, test } = await essaisDe(u.id, u.email)
   const modeles: ModeleOnglesChoix[] = MODELES_ONGLES.map((m) => (langue === "fr" ? { slug: m.slug, nom: m.nom, resume: m.resume } : { slug: m.slug, nom: m.en.nom, resume: m.en.resume }))
-  return <FormulaireOngles modeles={modeles} gratuitsRestants={gratuitsRestants.ongles} test={test} />
+  // « Essayer sur moi » depuis une réalisation : sa photo (main) sert de modèle importé.
+  const depuis = await modeleDeRealisation(realisation, "ongles")
+  const modeleDepart = depuis?.photo ?? null
+  const initiale = modeleDepart ? "perso" : modele && modeles.some((m) => m.slug === modele) ? modele : null
+  return (
+    <FormulaireOngles
+      key={(initiale ?? "") + (modeleDepart ?? "")}
+      modeles={modeles}
+      initiale={initiale}
+      modeleDepart={modeleDepart}
+      gratuitsRestants={gratuitsRestants.ongles}
+      test={test}
+    />
+  )
 }

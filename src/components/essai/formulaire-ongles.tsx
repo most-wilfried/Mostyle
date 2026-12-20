@@ -7,7 +7,7 @@ import { creerEssaiOngles, type ResultatEssaiOngles } from "@/app/actions/essais
 import { AvantApres } from "@/components/accueil/avant-apres"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
-import { ImportModele, type PhotoLocale } from "@/components/essai/import-modele"
+import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
 import { Camera } from "@/components/essai/prise-de-vues"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,13 +25,27 @@ export type ModeleOnglesChoix = { slug: string; nom: string; resume: string }
  * puis le résultat : seuls les ongles changent. Mêmes règles de paiement que la coiffure,
  * avec des essais gratuits comptés à part.
  */
-export function FormulaireOngles({ modeles, gratuitsRestants, test = false }: { modeles: ModeleOnglesChoix[]; gratuitsRestants: number; test?: boolean }) {
+export function FormulaireOngles({
+  modeles,
+  gratuitsRestants,
+  test = false,
+  initiale = null,
+  modeleDepart = null,
+}: {
+  modeles: ModeleOnglesChoix[]
+  gratuitsRestants: number
+  test?: boolean
+  /** Modèle déjà choisi (slug, ou "perso" avec la photo d'une réalisation). */
+  initiale?: string | null
+  modeleDepart?: string | null
+}) {
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
   const o = t.essaiOngles
-  const [slug, setSlug] = useState("")
+  const [slug, setSlug] = useState(initiale ?? "")
   const [couleur, setCouleur] = useState("")
   const [modelePerso, setModelePerso] = useState<PhotoLocale | null>(null)
+  useModeleDepart(modeleDepart, setModelePerso)
   const [mains, setMains] = useState<[PhotoLocale | null, PhotoLocale | null]>([null, null])
   const [camera, setCamera] = useState<0 | 1 | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)

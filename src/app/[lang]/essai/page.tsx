@@ -12,7 +12,7 @@ import { coiffuresEn } from "@/data/coiffures"
 import { ESSAI_SERVICE, estService } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
-import { essaisDe } from "@/lib/essais"
+import { essaisDe, modeleDeRealisation } from "@/lib/essais"
 import { utilisateurCourant } from "@/lib/session"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const ICONES = [ShieldCheckIcon, ScanFaceIcon, TrashIcon]
 
-type Props = { searchParams: Promise<{ coiffure?: string }> }
+type Props = { searchParams: Promise<{ coiffure?: string; realisation?: string }> }
 
 export default async function PageEssai({ searchParams }: Props) {
   const [t, langue] = await Promise.all([getDictionnaire(), getLangue()])
@@ -95,10 +95,10 @@ export default async function PageEssai({ searchParams }: Props) {
 
 /** Formulaire pour une personne connectée, sinon invitation à se connecter. */
 async function Essai({ searchParams }: Props) {
-  const [langue, t, u, { coiffure }] = await Promise.all([getLangue(), getDictionnaire(), utilisateurCourant(), searchParams])
+  const [langue, t, u, { coiffure, realisation }] = await Promise.all([getLangue(), getDictionnaire(), utilisateurCourant(), searchParams])
   const e = t.essaiPhoto
   if (!u) {
-    const suite = encodeURIComponent(coiffure ? `/essai?coiffure=${coiffure}` : "/essai")
+    const suite = encodeURIComponent(realisation ? `/essai?realisation=${realisation}` : coiffure ? `/essai?coiffure=${coiffure}` : "/essai")
     return (
       <div className="space-y-4">
         <h2 className="text-lg font-bold">{e.connexionTitre}</h2>
@@ -123,6 +123,20 @@ async function Essai({ searchParams }: Props) {
       barbe: c.univers === "homme" || c.barbe === true,
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, langue))
-  const initiale = coiffure && coiffures.some((c) => c.slug === coiffure) ? coiffure : null
-  return <FormulaireEssai key={initiale ?? ""} coiffures={coiffures} initiale={initiale} gratuitsRestants={gratuitsRestants.coiffure} test={test} />
+  // « Essayer sur moi » depuis une réalisation : sa coiffure du catalogue, sinon sa photo comme modèle.
+  const depuis = await modeleDeRealisation(realisation, "coiffure")
+  const demandee = depuis?.coiffure ?? coiffure
+  const catalogue = demandee && coiffures.some((c) => c.slug === demandee) ? demandee : null
+  const modeleDepart = !catalogue && depuis?.photo ? depuis.photo : null
+  const initiale = catalogue ?? (modeleDepart || demandee === "perso" ? "perso" : null)
+  return (
+    <FormulaireEssai
+      key={(initiale ?? "") + (modeleDepart ?? "")}
+      coiffures={coiffures}
+      initiale={initiale}
+      modeleDepart={modeleDepart}
+      gratuitsRestants={gratuitsRestants.coiffure}
+      test={test}
+    />
+  )
 }

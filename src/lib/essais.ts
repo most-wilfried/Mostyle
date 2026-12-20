@@ -103,3 +103,22 @@ export async function essaisDe(userId: string, email: string) {
     gratuitsRestants: { coiffure: reste("coiffure", compte?.essaisGratuitsUtilises), ongles: reste("ongles", compte?.essaisOnglesGratuitsUtilises) },
   }
 }
+
+/** Domaine d'essai d'une prestation : coiffure (et barbe), ongles (mains), sinon aucun pour l'instant. */
+export function domaineDeService(service: string): DomaineEssai | null {
+  if (service === "coiffure" || service === "barbier") return "coiffure"
+  if (service === "ongles" || service === "manucure") return "ongles"
+  return null
+}
+
+/**
+ * Modèle de départ pris dans la réalisation d'un(e) professionnel(le) (« Essayer sur moi ») :
+ * la coiffure du catalogue si elle y correspond, sinon sa photo (face ou main) sert de modèle importé.
+ */
+export async function modeleDeRealisation(id: string | undefined, domaine: DomaineEssai) {
+  if (!id || !/^[a-z0-9]{10,40}$/i.test(id)) return null
+  const r = await prisma.realisation.findUnique({ where: { id }, select: { service: true, coiffure: true, vues: { select: { vue: true, fichier: true } } } })
+  if (!r || domaineDeService(r.service) !== domaine) return null
+  const vue = r.vues.find((v) => v.vue === (domaine === "ongles" ? "main" : "face")) ?? r.vues[0]
+  return { coiffure: r.coiffure, photo: vue?.fichier ?? null }
+}

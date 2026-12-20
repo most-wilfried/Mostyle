@@ -80,6 +80,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Changer la couleur du modèle (couleurs courantes ou palette), coiffure et ongles
 - [x] Importer son propre modèle (coiffure ou ongles) s'il n'est pas sur la plateforme
 - [x] « Mes essais » visible dans la barre, essais rangés par section (coiffure, ongles, maquillage)
+- [x] Liens vérifiés pour les visiteurs, client(e)s, professionnel(le)s et l'équipe ; « Essayer » mène au vrai essai, « Essayer sur moi » part de la réalisation choisie
+- [x] Cartes vides retirées (vues sans photo, tarifs et horaires vides, carte vêtements)
 - [ ] Galerie publique des essais partagés, avec l'accord de la personne
 - [ ] Paiement en ligne (Mobile Money), essais offerts par un(e) professionnel(le), primes
 - [ ] Cinq suggestions et « Voir d'autres modèles »

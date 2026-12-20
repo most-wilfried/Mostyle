@@ -11,7 +11,7 @@ import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { ExplicationRendu } from "@/components/essai/explication-rendu"
-import { ImportModele, type PhotoLocale } from "@/components/essai/import-modele"
+import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
 import { PriseDeVues, VUES, VUES_REQUISES, type Photos } from "@/components/essai/prise-de-vues"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
@@ -39,9 +39,12 @@ export function FormulaireEssai({
   initiale,
   gratuitsRestants,
   test = false,
+  modeleDepart = null,
 }: {
   coiffures: CoiffureChoix[]
   initiale: string | null
+  /** Photo d'une réalisation, posée comme modèle importé (coiffure "perso"). */
+  modeleDepart?: string | null
   gratuitsRestants: number
   /** Compte de test : la demande de paiement s'affiche, puis passe (paiement simulé). */
   test?: boolean
@@ -59,6 +62,7 @@ export function FormulaireEssai({
   const [couleur, setCouleur] = useState("")
   /** Modèle importé par la personne (coiffure "perso"). */
   const [modelePerso, setModelePerso] = useState<PhotoLocale | null>(null)
+  useModeleDepart(modeleDepart, setModelePerso)
   /** Étape de paiement ouverte (essai sur plusieurs vues, ou plus d'essai gratuit). */
   const [paiement, setPaiement] = useState(false)
   const formulaire = useRef<HTMLFormElement>(null)

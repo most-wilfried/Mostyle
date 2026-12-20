@@ -63,6 +63,11 @@ export function MenuMobile({ liens, compte }: { liens: Lien[]; compte?: { prenom
               </SheetClose>
               <SheetClose asChild>
                 <Button asChild variant="outline" size="lg">
+                  <LienLocal href="/essai/mes-essais">{t.site.mesEssais}</LienLocal>
+                </Button>
+              </SheetClose>
+              <SheetClose asChild>
+                <Button asChild variant="outline" size="lg">
                   <LienLocal href="/compte">{t.compte.titre}</LienLocal>
                 </Button>
               </SheetClose>

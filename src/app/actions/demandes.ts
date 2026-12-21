@@ -7,7 +7,7 @@ import { trouverCoiffure } from "@/data/coiffures"
 import { estService, estSpecialite, recoitAuSalon, seDeplace, SPECIALITES, type Deplacement } from "@/data/services"
 import { DEMANDE_OUVERTE, MOMENTS, type Moment } from "@/lib/demandes"
 import { estBloque, noterEssai } from "@/lib/limiteur"
-import { notifier, type ModeleNotification } from "@/lib/notifications"
+import { notifier, type DetailsNotification, type ModeleNotification } from "@/lib/notifications"
 import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
@@ -32,10 +32,13 @@ function rafraichir(conversationId?: string) {
   if (conversationId) revalidatePath(`/[lang]/messages/${conversationId}`, "page")
 }
 
-function prevenir(userId: string, modele: ModeleNotification, chemin: string) {
+/** Nom montré dans une notification : le nom du salon pour un(e) pro, sinon le prénom. */
+const nomAffiche = (u: { prenom: string; professionnel: { nomSalon: string | null } | null }) => u.professionnel?.nomSalon ?? u.prenom
+
+function prevenir(userId: string, modele: ModeleNotification, chemin: string, details?: DetailsNotification) {
   after(async () => {
     const u = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, prenom: true, email: true, telephone: true } })
-    if (u) await notifier(u, modele, chemin)
+    if (u) await notifier(u, modele, chemin, details)
   })
 }
 
@@ -102,7 +105,7 @@ export async function envoyerDemande(d: FormData): Promise<ResultatDemande> {
       prisma.demande.update({ where: { id: demande.id }, data: { photo: fichier } }),
     ])
   }
-  prevenir(proUserId, "nouvelle_demande", "/espace-pro/demandes")
+  prevenir(proUserId, "nouvelle_demande", "/espace-pro/demandes", { nom: u.prenom, prestation, date })
   rafraichir(conv.id)
   return { conversationId: conv.id }
 }
@@ -129,7 +132,7 @@ export async function fermerDemande(id: string): Promise<ResultatDemande> {
     prisma.message.create({ data: { conversationId: dem.conversationId, auteurId: u.id, type: "demande_etat", texte: `${statut}:${id}` } }),
     prisma.conversation.update({ where: { id: dem.conversationId }, data: { majLe: new Date() } }),
   ])
-  prevenir(u.id === dem.professionnelId ? dem.clientId : dem.professionnelId, "nouveau_message", `/messages/${dem.conversationId}`)
+  prevenir(u.id === dem.professionnelId ? dem.clientId : dem.professionnelId, "nouveau_message", `/messages/${dem.conversationId}`, { nom: nomAffiche(u) })
   rafraichir(dem.conversationId)
   return { conversationId: dem.conversationId }
 }

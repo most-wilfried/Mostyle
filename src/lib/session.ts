@@ -38,6 +38,8 @@ export async function utilisateurCourant() {
     espace,
     professionnel,
     deuxFacteurs: !!u.twoFactorEnabled,
+    /** Adresse e-mail confirmée par un code. Sinon, les espaces renvoient vers /verifier-email. */
+    emailVerifie: u.emailVerified,
     session: { id: session.session.id, majLe: session.session.updatedAt },
   }
 }
@@ -87,6 +89,7 @@ export type Utilisateur = NonNullable<Awaited<ReturnType<typeof utilisateurCoura
 export async function exigerUtilisateur(langue: Langue, chemin: string, espaces?: Espace[]): Promise<Utilisateur> {
   const u = await utilisateurCourant()
   if (!u) redirect(lien(langue, `/connexion?suite=${encodeURIComponent(chemin)}`))
+  if (!u.emailVerifie) redirect(lien(langue, `${CHEMIN_VERIFIER_EMAIL}?suite=${encodeURIComponent(chemin)}`))
   if (espaces && !espaces.includes(u.espace)) redirect(lien(langue, CHEMIN_ESPACE[u.espace]))
   if (u.espace === "admin" && espaces?.includes("admin")) {
     if (!(await sessionAdminActive(u))) redirect(lien(langue, `/connexion?expiree=1&suite=${encodeURIComponent(chemin)}`))
@@ -97,6 +100,7 @@ export async function exigerUtilisateur(langue: Langue, chemin: string, espaces?
 }
 
 export const CHEMIN_SECURITE_ADMIN = "/admin/securite"
+export const CHEMIN_VERIFIER_EMAIL = "/verifier-email"
 
 /** Chemin de retour sûr : seulement une adresse interne au site. */
 export function suiteSure(suite: unknown) {

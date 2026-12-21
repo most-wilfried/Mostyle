@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
-import { CHEMIN_ESPACE, journaliser, suiteSure } from "@/lib/session"
+import { CHEMIN_ESPACE, CHEMIN_VERIFIER_EMAIL, journaliser, suiteSure } from "@/lib/session"
 import { CLIENTELES, emailValide, GENRES, normaliserTelephone } from "@/lib/validation"
 
 /* Après une connexion, une inscription ou une déconnexion, le navigateur recharge
@@ -55,6 +55,7 @@ export async function seConnecter(d: FormData): Promise<ResultatAction> {
     return { erreur: e.identifiants } // même message, que l'adresse existe ou non
   }
   effacer(cleCompte)
+  await prisma.user.update({ where: { id: userId }, data: { langue } }).catch(() => {})
   return { cible: await cibleApresConnexion(userId, langue, d) }
 }
 
@@ -160,7 +161,16 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
       return { erreur: e.serveur }
     }
   }
-  return { cible: lien(langue, CHEMIN_ESPACE[pro ? "pro" : "client"]) }
+  await prisma.user.update({ where: { id: userId }, data: { langue } }).catch(() => {})
+  // Code à 6 chiffres envoyé tout de suite : l'espace s'ouvre une fois l'adresse confirmée.
+  let envoye = true
+  try {
+    await auth.api.sendVerificationOTP({ body: { email, type: "email-verification" } })
+  } catch {
+    envoye = false
+  }
+  const suite = encodeURIComponent(CHEMIN_ESPACE[pro ? "pro" : "client"])
+  return { cible: lien(langue, `${CHEMIN_VERIFIER_EMAIL}?suite=${suite}${envoye ? "&envoye=1" : ""}`) }
 }
 
 export async function seDeconnecter(langue: string): Promise<ResultatAction> {

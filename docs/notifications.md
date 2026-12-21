@@ -78,23 +78,28 @@ N'importe quel service SMTP convient : Brevo (gratuit jusqu'à 300 e-mails par j
 ```
 SMTP_HOTE=smtp-relay.brevo.com
 SMTP_PORT=587
-SMTP_UTILISATEUR=…
-SMTP_MOT_DE_PASSE=…
-SMTP_EXPEDITEUR=Mostyle <notifications@votre-domaine>
+SMTP_UTILISATEUR=…@smtp-brevo.com   (l'identifiant de l'onglet SMTP de Brevo)
+SMTP_MOT_DE_PASSE=xsmtpsib-…        (la clé SMTP, pas la clé API ni le mot de passe du compte)
+SMTP_EXPEDITEUR=Mostyle <adresse confirmée dans Brevo>
+EMAILS_TEST_AUTORISES=votre@adresse   (seules ces adresses reçoivent un vrai e-mail en local)
+MOSTYLE_EMAILS_REELS=                (1 sur le serveur public : envoi à tout le monde)
 ```
+
+Sans `MOSTYLE_EMAILS_REELS=1`, chaque e-mail est enregistré en aperçu dans `stockage/apercu-emails/` (fichier HTML à ouvrir dans le navigateur). Les comptes de démonstration ont des adresses qui peuvent appartenir à de vraies personnes : ils ne reçoivent jamais de vrai e-mail.
+
+Code : `src/lib/emails.ts` (mise en page, envoi, aperçu), textes dans `emails` des dictionnaires (`fr.ts`, `en.ts`).
+
+### Quels e-mails partent
+
+- **Codes de compte** (toujours) : confirmation de l'adresse à l'inscription, mot de passe oublié, changement d'adresse. Code à 6 chiffres, valable 10 minutes, 5 essais. Géré par le module `emailOTP` de Better Auth (`src/lib/auth.ts`), qui garde seulement une empreinte du code.
+- **Notifications importantes** : nouvelle demande, rendez-vous proposé ou confirmé, dossier envoyé, décision sur le dossier.
+- **Messages** : un e-mail seulement si aucune notification n'a pu s'afficher sur un appareil, et pas plus d'un toutes les 30 minutes.
+- Chaque personne peut refuser les e-mails de notification dans Mon compte → E-mails. Les codes partent quand même.
+
+Les messages sont des modèles écrits à l'avance. Seuls changent le prénom de la personne, le nom de qui écrit (le nom du salon pour un(e) pro), la prestation, la date et le prix.
 
 ## Plus tard : codes de vérification par WhatsApp
 
 Le même numéro servira à envoyer des **codes de vérification**, à la connexion ou pour retrouver un mot de passe. Meta prévoit une catégorie de modèles **« Authentification »**, avec un bouton « Copier le code ». Ces codes s'ajouteront à Better Auth (connexion par code à usage unique) une fois WhatsApp activé. Voir le backlog (P1-08.2).
 
 Quand le nom de domaine existera, remplacer `MOSTYLE_URL_PUBLIQUE` par l'adresse du site. Les liens des messages suivront.
-
-## Code de vérification à 6 chiffres (prêt, pas encore branché)
-
-Servira à confirmer la création d'un compte, à changer un mot de passe oublié et à confirmer l'identité d'un professionnel. Le code partira par e-mail (puis WhatsApp).
-
-- Serveur : `src/lib/code-verification.ts`. `creerCode(identifiant, objet)` renvoie le code à envoyer ; `verifierCode(identifiant, objet, saisie)` répond `ok`, `invalide`, `expire` ou `bloque`.
-- Tiré au hasard avec `crypto.randomInt`. Seule une empreinte HMAC est gardée (table `verification` de Better Auth), jamais le code.
-- Valable 10 minutes, une seule utilisation, un nouveau code remplace l'ancien. 3 envois et 5 essais faux au plus par quart d'heure.
-- Interface : `SaisieCode` et `ChampCode` dans `src/components/formulaires/champ-code.tsx` (six cases, collage, remplissage automatique du téléphone, renvoi avec compte à rebours). Démonstration sur `/guide-de-style`.
-- Le limiteur est en mémoire : suffisant sur un seul serveur, à passer en base ou dans Redis sur plusieurs.

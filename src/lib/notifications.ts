@@ -1,8 +1,10 @@
 import "server-only"
 
-import nodemailer, { type Transporter } from "nodemailer"
 import { sendNotification, setVapidDetails, WebPushError } from "web-push"
 
+import { lien, type Langue } from "@/i18n/config"
+import { dictionnaire } from "@/i18n/serveur"
+import { composerEmail, envoyerEmail } from "@/lib/emails"
 import { prisma } from "@/lib/prisma"
 
 /*
@@ -24,42 +26,38 @@ export type ModeleNotification = "nouvelle_demande" | "rdv_propose" | "rdv_confi
 
 type Destinataire = { id: string; prenom: string; email: string; telephone: string | null }
 
-const TEXTES: Record<ModeleNotification, { sujet: string; court: string; texte: (prenom: string, lien: string) => string }> = {
-  nouvelle_demande: {
-    sujet: "Nouvelle demande sur Mostyle",
-    court: "Un(e) client(e) vous fait une demande. Touchez pour la voir.",
-    texte: (p, l) => `Bonjour ${p}, vous avez reçu une nouvelle demande sur Mostyle. Voir la demande : ${l}`,
-  },
-  rdv_propose: {
-    sujet: "Un rendez-vous vous est proposé sur Mostyle",
-    court: "Touchez pour le voir et le confirmer.",
-    texte: (p, l) => `Bonjour ${p}, un rendez-vous vous est proposé sur Mostyle. Consultez votre messagerie pour le confirmer : ${l}`,
-  },
-  rdv_confirme: {
-    sujet: "Votre rendez-vous Mostyle est confirmé",
-    court: "Touchez pour voir les détails.",
-    texte: (p, l) => `Bonjour ${p}, votre rendez-vous a été confirmé sur Mostyle. Détails dans votre messagerie : ${l}`,
-  },
-  dossier_envoye: {
-    sujet: "Nouveau dossier de vérification sur Mostyle",
-    court: "Un(e) professionnel(le) a envoyé son dossier. Touchez pour le voir.",
-    texte: (p, l) => `Bonjour ${p}, un dossier de vérification attend l'équipe sur Mostyle : ${l}`,
-  },
-  dossier_message: {
-    sujet: "Votre dossier Mostyle : nouveau message",
-    court: "Un message à propos du dossier de vérification. Touchez pour le lire.",
-    texte: (p, l) => `Bonjour ${p}, vous avez un nouveau message à propos du dossier de vérification sur Mostyle : ${l}`,
-  },
-  dossier_decision: {
-    sujet: "Votre dossier Mostyle a été examiné",
-    court: "L'équipe a examiné votre dossier. Touchez pour voir la réponse.",
-    texte: (p, l) => `Bonjour ${p}, l'équipe Mostyle a examiné votre dossier de vérification. Voir la réponse : ${l}`,
-  },
-  nouveau_message: {
-    sujet: "Nouveau message sur Mostyle",
-    court: "Touchez pour lire le message.",
-    texte: (p, l) => `Bonjour ${p}, vous avez un nouveau message sur Mostyle. Consultez votre messagerie : ${l}`,
-  },
+/** Ce qui personnalise le message : qui écrit, quelle prestation, quand, pour combien. */
+export type DetailsNotification = { nom?: string; prestation?: string; date?: Date; avecHeure?: boolean; prix?: number | null }
+
+/**
+ * Modèles importants : e-mail envoyé à chaque fois (si la personne les accepte).
+ * Les autres (messages) : e-mail seulement si aucune notification n'a pu s'afficher sur un appareil.
+ */
+const IMPORTANTS: ModeleNotification[] = ["nouvelle_demande", "rdv_propose", "rdv_confirme", "dossier_envoye", "dossier_decision"]
+
+const formaterPrix = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n).replace(/\u202f|\u00a0/g, " ")} FCFA`
+
+/** Texte du modèle, avec le nom, la prestation et la date à la place des repères {nom}, {prestation}, {date}. */
+export function textesNotification(modele: ModeleNotification, langue: Langue, d: DetailsNotification = {}) {
+  const t = dictionnaire(langue)
+  const m = t.emails.notifications[modele]
+  const noms = t.services.noms as Record<string, string>
+  const date = d.date
+    ? new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        ...(d.avecHeure ? { hour: "2-digit", minute: "2-digit" } : {}),
+        timeZone: "Africa/Douala",
+      }).format(d.date)
+    : "—"
+  const remplir = (x: string) =>
+    x
+      .replaceAll("{nom}", d.nom ?? t.emails.equipe)
+      .replaceAll("{prestation}", d.prestation ? (noms[d.prestation] ?? d.prestation).toLowerCase() : "—")
+      .replaceAll("{date}", date)
+  const prix = d.prix != null ? t.emails.prix.replace("{prix}", formaterPrix(d.prix)) : null
+  return { sujet: remplir(m.sujet), titre: remplir(m.titre), texte: remplir(m.texte), court: remplir(m.court), bouton: m.bouton, prix }
 }
 
 /** Pas plus d'une notification du même modèle au même compte dans cet intervalle (anti-spam, coût). */
@@ -110,7 +108,7 @@ async function envoyerWhatsApp(telephone: string, modele: ModeleNotification, pr
 /* ------------------------------------------------- Notifications du navigateur */
 
 let vapidPret = false
-async function envoyerPush(userId: string, modele: ModeleNotification, chemin: string) {
+async function envoyerPush(userId: string, titre: string, texte: string, chemin: string) {
   const publique = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
   const privee = process.env.VAPID_PRIVATE_KEY
   if (!publique || !privee) return []
@@ -119,7 +117,7 @@ async function envoyerPush(userId: string, modele: ModeleNotification, chemin: s
     vapidPret = true
   }
   const abonnements = await prisma.abonnementPush.findMany({ where: { userId } })
-  const charge = JSON.stringify({ titre: TEXTES[modele].sujet, texte: TEXTES[modele].court, url: chemin, tag: chemin })
+  const charge = JSON.stringify({ titre, texte, url: chemin, tag: chemin })
   return Promise.all(
     abonnements.map(async (a) => {
       const destination = a.appareil ?? "appareil"
@@ -135,42 +133,13 @@ async function envoyerPush(userId: string, modele: ModeleNotification, chemin: s
   )
 }
 
-/* -------------------------------------------------------------------- E-mail */
-
-let transport: Transporter | null = null
-function transporteur() {
-  if (!process.env.SMTP_HOTE || !process.env.SMTP_UTILISATEUR || !process.env.SMTP_MOT_DE_PASSE) return null
-  transport ??= nodemailer.createTransport({
-    host: process.env.SMTP_HOTE,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    secure: Number(process.env.SMTP_PORT ?? 587) === 465,
-    auth: { user: process.env.SMTP_UTILISATEUR, pass: process.env.SMTP_MOT_DE_PASSE },
-  })
-  return transport
-}
-
-async function envoyerEmail(email: string, modele: ModeleNotification, prenom: string, lien: string) {
-  const t = transporteur()
-  if (!t) return { statut: "simule" as const }
-  const { sujet, texte } = TEXTES[modele]
-  const info = await t.sendMail({
-    from: process.env.SMTP_EXPEDITEUR ?? `Mostyle <${process.env.SMTP_UTILISATEUR}>`,
-    to: email,
-    subject: sujet,
-    text: texte(prenom, lien),
-    html: `<p>${texte(prenom, `<a href="${lien}">${lien}</a>`)}</p><p style="color:#536477;font-size:13px">Mostyle — ce message est automatique.</p>`,
-  })
-  return { statut: "envoye" as const, reference: info.messageId }
-}
-
 /* ---------------------------------------------------------------- Point d'entrée */
 
 /**
  * Prévient une personne par WhatsApp (sur le numéro donné à l'inscription) et par e-mail.
  * N'interrompt jamais l'action en cours : une erreur d'envoi est seulement enregistrée.
  */
-export async function notifier(destinataire: Destinataire, modele: ModeleNotification, chemin: string) {
-  const lien = `${urlPublique()}${chemin}`
+export async function notifier(destinataire: Destinataire, modele: ModeleNotification, chemin: string, details: DetailsNotification = {}) {
   const intervalle = INTERVALLE_MINIMUM_MS[modele]
   if (intervalle) {
     const recent = await prisma.notification.findFirst({
@@ -178,16 +147,21 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
     })
     if (recent) return
   }
+  const reglages = await prisma.user.findUnique({ where: { id: destinataire.id }, select: { langue: true, emailsNotifications: true } })
+  const langue: Langue = reglages?.langue === "en" ? "en" : "fr"
+  const cheminLocal = lien(langue, chemin)
+  const adresse = `${urlPublique()}${cheminLocal}`
+  const x = textesNotification(modele, langue, details)
 
   const traces: { canal: string; destination: string; statut: string; erreur?: string; reference?: string }[] = []
   try {
-    traces.push(...(await envoyerPush(destinataire.id, modele, chemin)))
+    traces.push(...(await envoyerPush(destinataire.id, x.sujet, x.court, cheminLocal)))
   } catch (e) {
     traces.push({ canal: "push", destination: "—", statut: "echec", erreur: String(e).slice(0, 300) })
   }
   if (destinataire.telephone) {
     try {
-      const r = await envoyerWhatsApp(destinataire.telephone, modele, destinataire.prenom, lien)
+      const r = await envoyerWhatsApp(destinataire.telephone, modele, destinataire.prenom, adresse)
       traces.push({ canal: "whatsapp", destination: masquerTelephone(destinataire.telephone), ...r })
     } catch (e) {
       traces.push({ canal: "whatsapp", destination: masquerTelephone(destinataire.telephone), statut: "echec", erreur: String(e).slice(0, 300) })
@@ -195,14 +169,25 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
   } else {
     traces.push({ canal: "whatsapp", destination: "—", statut: "ignore", erreur: "Aucun numéro enregistré" })
   }
-  try {
-    const r = await envoyerEmail(destinataire.email, modele, destinataire.prenom, lien)
-    traces.push({ canal: "email", destination: masquerEmail(destinataire.email), ...r })
-  } catch (e) {
-    traces.push({ canal: "email", destination: masquerEmail(destinataire.email), statut: "echec", erreur: String(e).slice(0, 300) })
-  }
-  await prisma.notification.createMany({ data: traces.map((t) => ({ ...t, userId: destinataire.id, modele, lien })) })
-}
 
-/** Texte exact du message, pour l'aperçu dans l'administration et la documentation. */
-export const texteNotification = (modele: ModeleNotification, prenom: string, lien: string) => TEXTES[modele].texte(prenom, lien)
+  const pushAffiche = traces.some((t) => t.canal === "push" && t.statut === "envoye")
+  const destinationEmail = masquerEmail(destinataire.email)
+  if (reglages && !reglages.emailsNotifications) {
+    traces.push({ canal: "email", destination: destinationEmail, statut: "ignore", erreur: "E-mails de notification refusés par la personne" })
+  } else if (!IMPORTANTS.includes(modele) && pushAffiche) {
+    traces.push({ canal: "email", destination: destinationEmail, statut: "ignore", erreur: "Notification déjà affichée sur un appareil" })
+  } else {
+    const contenu = composerEmail({
+      langue,
+      prenom: destinataire.prenom,
+      titre: x.titre,
+      paragraphes: [x.texte, ...(x.prix ? [x.prix] : [])],
+      bouton: { texte: x.bouton, lien: adresse },
+      raison: "notification",
+      lienReglages: `${urlPublique()}${lien(langue, "/compte#emails")}`,
+    })
+    const r = await envoyerEmail(destinataire.email, x.sujet, contenu, modele)
+    traces.push({ canal: "email", destination: destinationEmail, ...r })
+  }
+  await prisma.notification.createMany({ data: traces.map((t) => ({ ...t, userId: destinataire.id, modele, lien: adresse })) })
+}

@@ -19,11 +19,14 @@ export function ChoixPrestations({
   specialites: specialitesInitiales = [],
   aide,
   erreur,
+  modification = false,
 }: {
   services?: Service[]
   specialites?: string[]
   aide?: string
   erreur?: string
+  /** Dans le profil : rappelle qu'on peut ajouter ou retirer une spécialité à tout moment. */
+  modification?: boolean
 }) {
   const { t } = useLangue()
   const fi = t.formulaires.inscription
@@ -76,7 +79,7 @@ export function ChoixPrestations({
         <div className="animate-in space-y-4 border-l-2 border-sky pl-4 duration-300 fade-in-0 motion-reduce:animate-none">
           <div>
             <p className="text-[0.9375rem] font-semibold">{sp.legende}</p>
-            <p className="text-[0.8125rem] text-muted-foreground">{sp.aide}</p>
+            <p className="text-[0.8125rem] text-muted-foreground">{modification ? sp.aideProfil : sp.aide}</p>
           </div>
           {avecSpecialites.map((service) => (
             <fieldset key={service} className="animate-in duration-300 fade-in-0 motion-reduce:animate-none">

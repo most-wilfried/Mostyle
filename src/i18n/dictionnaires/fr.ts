@@ -163,6 +163,7 @@ export const fr = {
   specialites: {
     legende: "Vos spécialités",
     aide: "Facultatif. Cochez ce que vous faites le mieux : les demandes qui y correspondent vous arrivent en premier.",
+    aideProfil: "Une nouvelle formation ? Cochez la nouvelle spécialité. Vous ne faites plus une prestation ? Décochez-la. Le changement compte dès que vous enregistrez.",
     pour: "En {prestation}",
     titre: "Spécialités",
     filtre: "Spécialistes : {specialite}",

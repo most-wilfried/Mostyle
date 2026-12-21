@@ -161,7 +161,7 @@ function Informations({ profil }: { profil: Profil }) {
             className="w-full rounded-lg border border-input bg-card px-4 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20"
           />
         </Champ>
-        <ChoixPrestations services={profil.services} specialites={profil.specialites} />
+        <ChoixPrestations services={profil.services} specialites={profil.specialites} modification />
         <ChoixSegmente<Deplacement>
           name="deplacement"
           legende={fi.deplacement}

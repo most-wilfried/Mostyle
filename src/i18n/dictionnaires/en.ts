@@ -161,6 +161,7 @@ export const en: Dictionnaire = {
   specialites: {
     legende: "Your specialities",
     aide: "Optional. Tick what you do best: matching requests reach you first.",
+    aideProfil: "New training? Tick the new speciality. No longer doing one? Untick it. Changes apply as soon as you save.",
     pour: "In {prestation}",
     titre: "Specialities",
     filtre: "Specialists: {specialite}",

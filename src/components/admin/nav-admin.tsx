@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { BellIcon, LayoutDashboardIcon, MessageSquareWarningIcon, ScissorsIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
+import { BadgeCheckIcon, BellIcon, LayoutDashboardIcon, MessageSquareWarningIcon, ScissorsIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
 
 import { LienLocal, useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
@@ -14,6 +14,7 @@ export function NavAdmin() {
   const liens = [
     { href: "/admin", nom: m.vue, Icone: LayoutDashboardIcon },
     { href: "/admin/professionnels", nom: m.pros, Icone: ScissorsIcon },
+    { href: "/admin/verifications", nom: m.verifications, Icone: BadgeCheckIcon },
     { href: "/admin/utilisateurs", nom: m.utilisateurs, Icone: UsersIcon },
     { href: "/admin/avis", nom: m.avis, Icone: MessageSquareWarningIcon },
     { href: "/admin/notifications", nom: m.notifications, Icone: BellIcon },

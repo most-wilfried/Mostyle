@@ -20,7 +20,7 @@ import { prisma } from "@/lib/prisma"
  * Le message ne contient jamais le numéro ni les données du client, seulement un lien.
  */
 
-export type ModeleNotification = "nouvelle_demande" | "rdv_propose" | "rdv_confirme" | "nouveau_message"
+export type ModeleNotification = "nouvelle_demande" | "rdv_propose" | "rdv_confirme" | "nouveau_message" | "dossier_envoye" | "dossier_message" | "dossier_decision"
 
 type Destinataire = { id: string; prenom: string; email: string; telephone: string | null }
 
@@ -40,6 +40,21 @@ const TEXTES: Record<ModeleNotification, { sujet: string; court: string; texte: 
     court: "Touchez pour voir les détails.",
     texte: (p, l) => `Bonjour ${p}, votre rendez-vous a été confirmé sur Mostyle. Détails dans votre messagerie : ${l}`,
   },
+  dossier_envoye: {
+    sujet: "Nouveau dossier de vérification sur Mostyle",
+    court: "Un(e) professionnel(le) a envoyé son dossier. Touchez pour le voir.",
+    texte: (p, l) => `Bonjour ${p}, un dossier de vérification attend l'équipe sur Mostyle : ${l}`,
+  },
+  dossier_message: {
+    sujet: "Votre dossier Mostyle : nouveau message",
+    court: "Un message à propos du dossier de vérification. Touchez pour le lire.",
+    texte: (p, l) => `Bonjour ${p}, vous avez un nouveau message à propos du dossier de vérification sur Mostyle : ${l}`,
+  },
+  dossier_decision: {
+    sujet: "Votre dossier Mostyle a été examiné",
+    court: "L'équipe a examiné votre dossier. Touchez pour voir la réponse.",
+    texte: (p, l) => `Bonjour ${p}, l'équipe Mostyle a examiné votre dossier de vérification. Voir la réponse : ${l}`,
+  },
   nouveau_message: {
     sujet: "Nouveau message sur Mostyle",
     court: "Touchez pour lire le message.",
@@ -53,6 +68,9 @@ const INTERVALLE_MINIMUM_MS: Record<ModeleNotification, number> = {
   rdv_propose: 0,
   rdv_confirme: 0,
   nouveau_message: 30 * 60 * 1000,
+  dossier_envoye: 0,
+  dossier_message: 10 * 60 * 1000,
+  dossier_decision: 0,
 }
 
 export const urlPublique = () => (process.env.MOSTYLE_URL_PUBLIQUE ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")

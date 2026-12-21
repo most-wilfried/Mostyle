@@ -120,7 +120,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Menu admin : vue d'ensemble, professionnel(le)s, utilisateurs (recherche), avis et signalements, notifications
 - [x] Protection renforcée : code à 6 chiffres (Google Authenticator) obligatoire, 10 codes de secours, session coupée après 2 h d'inactivité, journal des actions
 - [x] Gestion des comptes : liste par section (administrateurs, professionnel(le)s, client(e)s), ajout, modification sans voir le mot de passe, changement du mot de passe d'un administrateur, suppression confirmée
-- [ ] Dossier de vérification des professionnel(le)s, messagerie avec l'équipe, attestation PDF
+- [x] Dossier de vérification des professionnel(le)s (pièce, verso, photo tenant la pièce, accord, effacement 30 jours après la décision), discussion avec l'équipe, complément, validation ou refus, attestation PDF avec code QR et page publique de vérification
 - [ ] Catalogue
 
 ### 13. Finitions

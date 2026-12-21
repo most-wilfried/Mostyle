@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { CheckIcon, CircleIcon, EyeIcon, ImagesIcon, ShieldCheckIcon, UserRoundPenIcon } from "lucide-react"
+import { CheckIcon, CircleIcon, ClipboardListIcon, EyeIcon, ImagesIcon, ShieldCheckIcon, UserRoundPenIcon } from "lucide-react"
 
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import type { Deplacement, Service } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { nombreDemandesNouvelles } from "@/lib/demandes"
 import { conversationsDe, rendezVousAVenir } from "@/lib/messagerie"
 import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
@@ -34,12 +35,13 @@ async function Contenu() {
   const e = t.espace
   const u = await exigerUtilisateur(langue, "/espace-pro", ["pro"])
   const pro = u.professionnel!
-  const [convs, rdvs, nbRealisations, nbTarifs, nbHoraires] = await Promise.all([
+  const [convs, rdvs, nbRealisations, nbTarifs, nbHoraires, nbNouvelles] = await Promise.all([
     conversationsDe(u.id),
     rendezVousAVenir(u.id, 8),
     prisma.realisation.count({ where: { professionnelId: pro.id } }),
     prisma.tarif.count({ where: { professionnelId: pro.id } }),
     prisma.horaire.count({ where: { professionnelId: pro.id } }),
+    nombreDemandesNouvelles(u.id),
   ])
   const p = t.profilPro
   const etapes = [
@@ -56,6 +58,13 @@ async function Contenu() {
       <EnTetePage surtitre={pro.nomSalon ?? e.pro.titre} titre={e.bonjour.replace("{prenom}", u.prenom)} intro={e.pro.intro}>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button asChild>
+            <Link href={lien(langue, "/espace-pro/demandes")}>
+              <ClipboardListIcon aria-hidden="true" />
+              {t.demande.recuesTitre}
+              {nbNouvelles > 0 && <span className="rounded-full bg-rose-soft px-2 text-[0.8125rem] font-bold text-foreground">{nbNouvelles}</span>}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href={lien(langue, "/espace-pro/profil")}>
               <UserRoundPenIcon aria-hidden="true" />
               {p.titre}

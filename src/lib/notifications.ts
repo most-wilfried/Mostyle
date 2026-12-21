@@ -26,9 +26,9 @@ type Destinataire = { id: string; prenom: string; email: string; telephone: stri
 
 const TEXTES: Record<ModeleNotification, { sujet: string; court: string; texte: (prenom: string, lien: string) => string }> = {
   nouvelle_demande: {
-    sujet: "Nouvelle demande de rendez-vous sur Mostyle",
-    court: "Un(e) client(e) vous demande un rendez-vous. Touchez pour voir la demande.",
-    texte: (p, l) => `Bonjour ${p}, vous avez reçu une nouvelle demande de rendez-vous sur Mostyle. Consultez votre messagerie : ${l}`,
+    sujet: "Nouvelle demande sur Mostyle",
+    court: "Un(e) client(e) vous fait une demande. Touchez pour la voir.",
+    texte: (p, l) => `Bonjour ${p}, vous avez reçu une nouvelle demande sur Mostyle. Voir la demande : ${l}`,
   },
   rdv_propose: {
     sujet: "Un rendez-vous vous est proposé sur Mostyle",

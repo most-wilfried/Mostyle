@@ -10,6 +10,7 @@ import { estService, recoitAuSalon, seDeplace, type Deplacement } from "@/data/s
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { conversationDetail } from "@/lib/messagerie"
+import { versFil } from "@/lib/demandes"
 import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
 
@@ -78,6 +79,8 @@ async function Contenu({ params, searchParams }: Props) {
     }),
   )
   const servicesPro = (profil?.services ?? ["coiffure"]).filter(estService)
+  const listeDemandes = await prisma.demande.findMany({ where: { conversationId: c.id } })
+  const demandes = Object.fromEntries(listeDemandes.map((d) => [d.id, versFil(d, langue)]))
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
@@ -106,6 +109,8 @@ async function Contenu({ params, searchParams }: Props) {
         lienPro={lien(langue, `/pro/${c.professionnelId}`)}
         proposerInitial={estService(proposer) && servicesPro.includes(proposer) ? proposer : undefined}
         lieux={lieux.length ? lieux : ["salon"]}
+        demandes={demandes}
+        estPro={!estClient}
       />
     </div>
   )

@@ -45,6 +45,8 @@ model User {
   messages            Message[]
   rendezVousClient    RendezVous[]   @relation("RendezVousClient")
   rendezVousPro       RendezVous[]   @relation("RendezVousPro")
+  demandesClient      Demande[]      @relation("DemandeClient")
+  demandesPro         Demande[]      @relation("DemandePro")
   notifications       Notification[]
   abonnementsPush     AbonnementPush[]
   jaimes              JaimeCoiffure[]
@@ -155,6 +157,7 @@ model Conversation {
   majLe           DateTime     @updatedAt
   messages        Message[]
   rendezVous      RendezVous[]
+  demandes        Demande[]
 
   @@unique([clientId, professionnelId])
   @@index([professionnelId])
@@ -181,6 +184,41 @@ model Message {
 
   @@index([conversationId, creeLe])
   @@map("message")
+}
+
+/// Demande d'un(e) client(e) à un(e) professionnel(le), envoyée depuis sa page. Elle arrive aussi dans la conversation.
+model Demande {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  clientId        String
+  client          User         @relation("DemandeClient", fields: [clientId], references: [id], onDelete: Cascade)
+  professionnelId String
+  professionnel   User         @relation("DemandePro", fields: [professionnelId], references: [id], onDelete: Cascade)
+  /// Prestation (src/data/services.ts), spécialité et coiffure du catalogue, facultatives
+  prestation      String
+  specialite      String?
+  coiffure        String?
+  /// Jour souhaité (midi, heure du Cameroun) et moment : "matin", "apres-midi", "soir" ou "indifferent"
+  jour            DateTime
+  moment          String       @default("indifferent")
+  /// "salon" ou "domicile" ; quartier demandé pour le domicile (l'adresse précise se donne dans la discussion)
+  lieu            String
+  quartier        String?
+  /// Budget de main-d'œuvre, en FCFA, facultatif
+  budget          Int?
+  message         String?
+  /// Photo du modèle : chemin /medias/messages/<conversation>/<message>.jpg, visible des deux seules personnes
+  photo           String?
+  /// "nouvelle", "en_discussion", "confirmee", "refusee" ou "annulee"
+  statut          String       @default("nouvelle")
+  creeLe          DateTime     @default(now())
+  majLe           DateTime     @updatedAt
+
+  @@index([professionnelId, statut])
+  @@index([clientId, creeLe])
+  @@index([conversationId])
+  @@map("demande")
 }
 
 model RendezVous {

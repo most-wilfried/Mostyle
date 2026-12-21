@@ -6,7 +6,7 @@ import type { Service } from "@/data/services"
 import type { Langue } from "@/i18n/config"
 import { lien } from "@/i18n/config"
 import type { Dictionnaire } from "@/i18n/dictionnaires/fr"
-import { cn } from "@/lib/utils"
+import { accorderVous, cn } from "@/lib/utils"
 
 /* Briques communes aux espaces client, professionnel et administrateur. */
 
@@ -20,9 +20,9 @@ export function Chargement() {
   )
 }
 
-export function Bloc({ titre, action, children, className }: { titre: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Bloc({ titre, action, children, className, id }: { titre: string; action?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={cn("rounded-2xl border border-border bg-card p-5 sm:p-6", className)}>
+    <section id={id} className={cn("scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{titre}</h2>
         {action}
@@ -50,10 +50,17 @@ export function ListeConversations({ convs, langue, t, moiId }: { convs: (Conv &
   const apercu = (c: Conv & { dernier: (Conv["dernier"] & { auteurId: string }) | null }) => {
     if (!c.dernier) return ""
     const qui = c.dernier.auteurId === moiId ? `${t.messagerie.vous} : ` : ""
+    const parMoi = c.dernier.auteurId === moiId
+    const evenement = (phrase: string) => (parMoi ? `${t.messagerie.vous} ${accorderVous(phrase, t.messagerie.accordVous)}` : `${c.nomAutre} ${phrase}`)
     if (c.dernier.type === "texte") return qui + c.dernier.texte
     if (c.dernier.type === "image") return `${qui}📷 ${t.messagerieImages.photo}`
-    if (c.dernier.type === "realisation") return `${c.dernier.auteurId === moiId ? t.messagerie.vous : c.nomAutre} ${t.messagerie.realisationDemandee}`
-    return `${c.dernier.auteurId === moiId ? t.messagerie.vous : c.nomAutre} ${t.messagerie.evenements[c.dernier.texte as keyof typeof t.messagerie.evenements] ?? ""}`
+    if (c.dernier.type === "demande") return `${c.dernier.auteurId === moiId ? t.messagerie.vous : c.nomAutre} · ${t.demande.carteTitre}`
+    if (c.dernier.type === "demande_etat") {
+      const etat = c.dernier.texte.split(":")[0] as keyof typeof t.demande.evenements
+      return evenement(t.demande.evenements[etat] ?? "")
+    }
+    if (c.dernier.type === "realisation") return evenement(t.messagerie.realisationDemandee)
+    return evenement(t.messagerie.evenements[c.dernier.texte as keyof typeof t.messagerie.evenements] ?? "")
   }
   return (
     <ul className="divide-y divide-border">

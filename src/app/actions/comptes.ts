@@ -5,11 +5,11 @@ import { headers } from "next/headers"
 import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
-import { auth } from "@/lib/auth"
+import { auth, googleActif } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
-import { CHEMIN_ESPACE, CHEMIN_VERIFIER_EMAIL, journaliser, suiteSure } from "@/lib/session"
+import { CHEMIN_ESPACE, CHEMIN_VERIFIER_EMAIL, journaliser, suiteSure, utilisateurCourant } from "@/lib/session"
 import { CLIENTELES, emailValide, GENRES, normaliserTelephone } from "@/lib/validation"
 
 /* Après une connexion, une inscription ou une déconnexion, le navigateur recharge
@@ -176,4 +176,43 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
 export async function seDeconnecter(langue: string): Promise<ResultatAction> {
   await auth.api.signOut({ headers: await headers() })
   return { cible: lien(estLangue(langue) ? langue : "fr", "/") }
+}
+
+/* ------------------------------------------------------- Connexion avec Google */
+
+/** Prépare la connexion avec Google et renvoie l'adresse de la page Google. */
+export async function connexionGoogle(langue: string, suite?: string | null): Promise<{ url?: string; erreur?: "indisponible" | "serveur" }> {
+  if (!googleActif()) return { erreur: "indisponible" }
+  const l: Langue = estLangue(langue) ? langue : "fr"
+  const retour = lien(l, `/apres-connexion${suiteSure(suite) ? `?suite=${encodeURIComponent(suite as string)}` : ""}`)
+  try {
+    const r = await auth.api.signInSocial({
+      body: { provider: "google", callbackURL: retour, newUserCallbackURL: retour, errorCallbackURL: lien(l, "/connexion?erreur=google"), disableRedirect: true },
+      headers: await headers(),
+    })
+    return r.url ? { url: r.url } : { erreur: "serveur" }
+  } catch {
+    return { erreur: "serveur" }
+  }
+}
+
+/** Après Google : téléphone (obligatoire), prénom, nom et accord des conditions. */
+export async function completerProfil(d: FormData): Promise<ResultatAction> {
+  const langue = langueDe(d)
+  const e = dictionnaire(langue).formulaires.erreurs
+  const u = await utilisateurCourant()
+  if (!u) return { erreur: e.formulaire }
+  const prenom = texte(d, "prenom", 60)
+  const nom = texte(d, "nom", 60)
+  const telephone = normaliserTelephone(texte(d, "telephone", 30))
+  const genreBrut = String(d.get("genre") ?? "")
+  const genre = (GENRES as readonly string[]).includes(genreBrut) ? genreBrut : null
+  if (prenom.length < 1 || nom.length < 2 || !d.get("conditions")) return { erreur: e.formulaire }
+  if (!telephone) return { erreur: e.telephone }
+  try {
+    await prisma.user.update({ where: { id: u.id }, data: { prenom, nom, name: `${prenom} ${nom}`, telephone, genre, langue } })
+  } catch {
+    return { erreur: e.inscriptionImpossible } // numéro déjà utilisé : message neutre
+  }
+  return { cible: lien(langue, suiteSure(d.get("suite")) ?? CHEMIN_ESPACE[u.espace]) }
 }

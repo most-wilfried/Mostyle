@@ -1233,7 +1233,10 @@ export const en: Dictionnaire = {
       ou: "or",
       continuer: "Continue with {nom}",
       bientot: "Sign-in with {nom} is coming soon. For now, please use the form.",
-      completer: "With Google, Apple or Facebook, you will then complete your profile: phone and, for professionals, services and neighbourhood.",
+      completer: "With Google, you create a client account and add your phone number next. For a professional account, use the form.",
+      enCours: "Opening Google…",
+      erreur: "Signing in with Google did not work. Try again, or use your email address and password.",
+      admin: "Team accounts sign in with their password and two-factor code.",
     },
     regles: {
       titre: "Your password must contain:",
@@ -1778,5 +1781,13 @@ export const en: Dictionnaire = {
       notificationsAide: "New requests, proposed or confirmed appointments, decision on your file. For messages, an email is sent only if no notification could appear on your device.",
       enregistre: "Setting saved.",
     },
+  },
+  completerProfil: {
+    titreMeta: "Complete my profile",
+    titre: "Welcome to Mostyle",
+    intro: "One more step: your phone number, so professionals can reach you.",
+    texte: "You are signed in with Google ({email}). Check your name and add your phone number.",
+    bouton: "Save and continue",
+    enCours: "Saving…",
   },
 }

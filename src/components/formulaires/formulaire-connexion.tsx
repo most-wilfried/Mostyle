@@ -16,7 +16,7 @@ import { ConnexionSociale } from "./connexion-sociale"
 
 type Erreurs = { email?: string; motDePasse?: string }
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ google = false }: { google?: boolean }) {
   const [erreurs, setErreurs] = useState<Erreurs>({})
   const { langue, t } = useLangue()
   const f = t.formulaires
@@ -58,6 +58,11 @@ export function FormulaireConnexion() {
           {f.connexion.expiree}
         </p>
       )}
+      {params.get("erreur") === "google" && (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive">
+          {t.formulaires.social.erreur} {t.formulaires.social.admin}
+        </p>
+      )}
       {params.get("motDePasse") === "change" && (
         <p role="status" className="rounded-xl border border-mint-strong/30 bg-mint px-4 py-3 text-[0.9375rem] font-medium text-foreground">
           {t.codesEmail.motDePasse.reussi}
@@ -82,7 +87,7 @@ export function FormulaireConnexion() {
         {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
         {enCours ? f.connexion.enCours : f.connexion.bouton}
       </Button>
-      <ConnexionSociale />
+      <ConnexionSociale google={google} suite={params.get("suite")} />
       <p className="text-center text-[0.9375rem] text-muted-foreground">
         {f.connexion.pasDeCompte}{" "}
         <LienLocal href="/inscription" className="font-semibold text-accent-strong underline underline-offset-4">

@@ -1048,6 +1048,30 @@ export const fr = {
       bloque: "Trop d'essais. Réessayez dans un quart d'heure.",
     },
   },
+  installation: {
+    bouton: "Installer l'application",
+    texte: "Mostyle sur l'écran d'accueil de votre téléphone, comme une application.",
+    iosTitre: "Installer Mostyle sur l'iPhone",
+    iosEtapes: [
+      "Dans Safari, touchez le bouton Partager : le carré avec une flèche vers le haut.",
+      "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+    ],
+    iosNote: "Ouvrez le site dans Safari : sur iPhone, les autres navigateurs ne permettent pas toujours l'installation.",
+    compris: "Compris",
+    raccourcis: {
+      essai: "Essayer une coiffure",
+      ongles: "Modèles d'ongles",
+      pros: "Trouver un(e) professionnel(le)",
+      messages: "Mes messages",
+    },
+    description: "Essayez une coiffure ou des ongles sur votre photo, puis trouvez le ou la professionnel(le) qui saura le faire.",
+  },
+  horsLigne: {
+    titreMeta: "Hors connexion",
+    titre: "Pas de connexion internet",
+    texte: "Vérifiez votre réseau mobile ou votre Wi-Fi, puis réessayez.",
+    reessayer: "Réessayer",
+  },
   tableauDeBord: {
     titre: "Tableau de bord",
     intro: "Ce qui se passe sur Mostyle : visites, inscriptions, demandes et essais.",

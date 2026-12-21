@@ -12,6 +12,7 @@ import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { ScriptEnLigne } from "@/components/site/script-en-ligne"
 import { GardienTheme } from "@/components/theme/gardien-theme"
 import { MesureAudience } from "@/components/site/mesure-audience"
+import { EnregistrementPwa } from "@/components/pwa/enregistrement"
 import { SCRIPT_THEME } from "@/components/theme/script-theme"
 
 import "../globals.css"
@@ -33,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: t.meta.titre, template: "%s · Mostyle" },
     description: t.meta.description,
     applicationName: "Mostyle",
+    appleWebApp: { capable: true, title: "Mostyle", statusBarStyle: "default" },
     openGraph: {
       type: "website",
       locale: t.meta.locale,
@@ -61,6 +63,7 @@ export default async function RacineLangue({ children }: LayoutProps<"/[lang]">)
       </head>
       <body className="flex min-h-full flex-col">
         <GardienTheme />
+        <EnregistrementPwa />
         <Suspense fallback={null}>
           <MesureAudience />
         </Suspense>

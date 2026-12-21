@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import Image from "next/image"
-import { ClockIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
+import { CalendarPlusIcon, ClockIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
 
 import { demarrerConversation } from "@/app/actions/messagerie"
 import { SectionCommentaires } from "@/components/commentaires/section-commentaires"
@@ -114,22 +114,32 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
           </div>
           {soi ? (
             <p className="rounded-xl bg-card px-4 py-3 text-[0.9375rem] font-medium shadow-soft">{p.soi}</p>
-          ) : moi ? (
-            <form action={demarrerConversation}>
-              <input type="hidden" name="pro" value={id} />
-              <input type="hidden" name="langue" value={langue} />
-              <Button type="submit" size="lg" className="w-full sm:w-auto">
-                <MessageCircleIcon aria-hidden="true" />
-                {p.contacter}
-              </Button>
-            </form>
           ) : (
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href={lien(langue, `/connexion?suite=${encodeURIComponent(`/pro/${id}`)}`)}>
-                <MessageCircleIcon aria-hidden="true" />
-                {p.seConnecter}
-              </Link>
-            </Button>
+            <div className="flex flex-col gap-2.5 sm:flex-row-reverse sm:items-center">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href={lien(langue, `/pro/${id}/demande`)}>
+                  <CalendarPlusIcon aria-hidden="true" />
+                  {t.demande.bouton}
+                </Link>
+              </Button>
+              {moi ? (
+                <form action={demarrerConversation}>
+                  <input type="hidden" name="pro" value={id} />
+                  <input type="hidden" name="langue" value={langue} />
+                  <Button type="submit" size="lg" variant="outline" className="w-full bg-card sm:w-auto">
+                    <MessageCircleIcon aria-hidden="true" />
+                    {p.contacter}
+                  </Button>
+                </form>
+              ) : (
+                <Button asChild size="lg" variant="outline" className="w-full bg-card sm:w-auto">
+                  <Link href={lien(langue, `/connexion?suite=${encodeURIComponent(`/pro/${id}`)}`)}>
+                    <MessageCircleIcon aria-hidden="true" />
+                    {p.seConnecter}
+                  </Link>
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>

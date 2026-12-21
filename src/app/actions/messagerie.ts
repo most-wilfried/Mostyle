@@ -1,16 +1,14 @@
 "use server"
 
-import { mkdir, writeFile } from "node:fs/promises"
-import path from "node:path"
-
 import { revalidatePath } from "next/cache"
 import { after } from "next/server"
-import sharp, { type OutputInfo } from "sharp"
 import { redirect } from "next/navigation"
 
 import { estService } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { notifier, type ModeleNotification } from "@/lib/notifications"
+import { demandesConfirmees, demandesEnDiscussion } from "@/lib/demandes"
+import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 
@@ -46,6 +44,7 @@ function prevenir(userId: string, modele: ModeleNotification, conversationId: st
 function rafraichir(conversationId: string) {
   revalidatePath(`/[lang]/messages/${conversationId}`, "page")
   revalidatePath("/[lang]/messages", "page")
+  revalidatePath("/[lang]/espace-pro/demandes", "page")
 }
 
 /** Ouvre (ou retrouve) la conversation d'un client avec un professionnel actif. */
@@ -95,6 +94,7 @@ export async function envoyerMessage(conversationId: string, texte: string): Pro
     prisma.message.create({ data: { conversationId, auteurId: p.u.id, texte: propre } }),
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
   ])
+  await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   prevenir(autre(p), "nouveau_message", conversationId)
   rafraichir(conversationId)
   return { ok: true }
@@ -107,28 +107,16 @@ export async function envoyerMessage(conversationId: string, texte: string): Pro
 export async function envoyerImage(conversationId: string, d: FormData): Promise<{ erreur?: "acces" | "photo" | "format"; ok?: boolean }> {
   const p = await participant(conversationId)
   if (!p) return { erreur: "acces" }
-  const f = d.get("image")
-  if (!(f instanceof File) || !f.size || f.size > 8 * 1024 * 1024) return { erreur: "photo" }
-  if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) return { erreur: "format" }
-  let image: { data: Buffer; info: OutputInfo }
-  try {
-    image = await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 40_000_000 })
-      .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 80, mozjpeg: true })
-      .toBuffer({ resolveWithObject: true })
-  } catch {
-    return { erreur: "format" }
-  }
+  const image = await preparerImage(d.get("image"))
+  if (typeof image === "string") return { erreur: image }
   const legende = String(d.get("legende") ?? "").trim().slice(0, 300)
   const message = await prisma.message.create({ data: { conversationId, auteurId: p.u.id, type: "image", texte: legende, largeur: image.info.width, hauteur: image.info.height } })
-  const dossier = path.join(process.cwd(), "stockage", "messages", conversationId)
-  await mkdir(dossier, { recursive: true })
-  await writeFile(path.join(dossier, `${message.id}.jpg`), image.data, { mode: 0o640 })
+  const fichier = await ecrireImageMessage(conversationId, message.id, image)
   await prisma.$transaction([
-    prisma.message.update({ where: { id: message.id }, data: { fichier: `/medias/messages/${conversationId}/${message.id}.jpg` } }),
+    prisma.message.update({ where: { id: message.id }, data: { fichier } }),
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
   ])
+  await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   prevenir(autre(p), "nouveau_message", conversationId)
   rafraichir(conversationId)
   return { ok: true }
@@ -165,6 +153,7 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
     await tx.message.create({ data: { conversationId, auteurId: p.u.id, type: "rendez_vous", texte: "propose", rendezVousId: rdv.id } })
     await tx.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } })
   })
+  await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   // Client → professionnel : « nouvelle demande ». Professionnel → client : « rendez-vous proposé ».
   prevenir(autre(p), p.u.id === p.conv.clientId ? "nouvelle_demande" : "rdv_propose", conversationId)
   rafraichir(conversationId)
@@ -192,7 +181,10 @@ export async function repondreRendezVous(rendezVousId: string, decision: Decisio
     prisma.message.create({ data: { conversationId: rdv.conversationId, auteurId: p.u.id, type: "rendez_vous", texte: TEXTES[decision], rendezVousId: rdv.id } }),
     prisma.conversation.update({ where: { id: rdv.conversationId }, data: { majLe: new Date() } }),
   ])
-  if (decision === "confirmer") prevenir(rdv.proposePar, "rdv_confirme", rdv.conversationId)
+  if (decision === "confirmer") {
+    await demandesConfirmees(rdv.conversationId)
+    prevenir(rdv.proposePar, "rdv_confirme", rdv.conversationId)
+  }
   rafraichir(rdv.conversationId)
   return { ok: true }
 }

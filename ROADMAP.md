@@ -93,24 +93,25 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Profil : travaux, tarifs de main-d'œuvre, critères, avis
 
 ### 7. Demande de prestation
-- [ ] Formulaire : prestation, date, budget, chez le professionnel ou à domicile
-- [ ] Écran « message envoyé » qui annonce la notification WhatsApp et e-mail
-- [ ] Récapitulatif et confirmation
+- [x] Formulaire depuis la page du ou de la pro : prestation, type, modèle du catalogue, jour et moment, salon ou domicile (quartier), budget, photo du modèle, message
+- [x] Écran « Demande envoyée », la personne pro est prévenue ; la demande arrive aussi dans la discussion
+- [x] Récapitulatif à vérifier avant l'envoi
 
 ### 8. Compléter les comptes
 - [ ] Améliorer les écrans créés à l'étape 2 bis
 - [ ] Vérification de l'adresse et mot de passe oublié, avec un service d'e-mail
 
 ### 9. Espace client
-- [ ] Essais enregistrés (fait : « Mes essais »), favoris, demandes, profil
+- [x] « Mes demandes » : statut de chaque demande, annulation
+- [ ] Essais enregistrés (fait : « Mes essais »), favoris, profil
 
 ### 10. Chat et négociation, simulés
-- [ ] Liste des discussions et conversation
+- [x] Liste des discussions et conversation
 - [ ] « Proposer un prix », accepter, refuser, contre-proposer
-- [ ] Message d'information sur la conservation des échanges
+- [x] Message d'information sur la conservation des échanges
 
 ### 11. Espace professionnel
-- [ ] Demandes reçues
+- [x] Demandes reçues : nouvelles, en discussion, confirmées, fermées ; répondre ou refuser
 - [ ] Gestion des travaux, des tarifs et des disponibilités
 
 ### 12. Espace administrateur

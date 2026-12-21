@@ -7,6 +7,8 @@ import { CarteProInscrit } from "@/components/professionnels/carte-pro-inscrit"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { MesDemandes } from "@/components/demandes/mes-demandes"
+import { demandesEnvoyees } from "@/lib/demandes"
 import { conversationsDe, rendezVousAVenir } from "@/lib/messagerie"
 import { prosActifs } from "@/lib/pros"
 import { exigerUtilisateur } from "@/lib/session"
@@ -29,7 +31,7 @@ async function Contenu() {
   const t = await getDictionnaire()
   const e = t.espace
   const u = await exigerUtilisateur(langue, "/espace-client", ["client"])
-  const [convs, rdvs, pros] = await Promise.all([conversationsDe(u.id), rendezVousAVenir(u.id), prosActifs()])
+  const [convs, rdvs, pros, demandes] = await Promise.all([conversationsDe(u.id), rendezVousAVenir(u.id), prosActifs(), demandesEnvoyees(u.id, 10)])
   const suggestions = trierPourGenre(pros, u.genre).slice(0, 6)
   const genre = u.genre === "homme" || u.genre === "femme" ? u.genre : "aucun"
   return (
@@ -44,6 +46,9 @@ async function Contenu() {
         </Bloc>
         <Bloc titre={e.messages} action={<LienFleche href={lien(langue, "/messages")}>{e.voirMessages}</LienFleche>}>
           <ListeConversations convs={convs.slice(0, 4)} langue={langue} t={t} moiId={u.id} />
+        </Bloc>
+        <Bloc id="demandes" titre={t.demande.mesDemandes} className="lg:col-span-2">
+          <MesDemandes demandes={demandes} langue={langue} t={t} />
         </Bloc>
         <Bloc titre={t.essaiPhoto.mesEssais} className="lg:col-span-2" action={<LienFleche href={lien(langue, "/essai/mes-essais")}>{t.essaiPhoto.mesEssais}</LienFleche>}>
           <p className="-mt-2 text-[0.9375rem] text-muted-foreground">{t.essaiPhoto.mesEssaisIntro}</p>

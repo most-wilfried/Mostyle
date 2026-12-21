@@ -4,16 +4,19 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, HeartHandshakeIcon, ImagePlusIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
+import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, ClipboardListIcon, HeartHandshakeIcon, ImagePlusIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
 
 import { envoyerImage, envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
+import { BoutonFermer } from "@/components/demandes/actions-demande"
+import { PastilleStatut, ResumeDemande } from "@/components/demandes/resume-demande"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
+import type { DemandeFil } from "@/lib/demandes"
 import { reduirePhoto } from "@/lib/image-navigateur"
 import { fcfa } from "@/lib/site"
-import { cn } from "@/lib/utils"
+import { accorderVous, cn } from "@/lib/utils"
 
 export type RdvFil = {
   id: string
@@ -71,12 +74,16 @@ type Props = {
   lienPro: string
   /** Prestation à présélectionner : ouvre directement le formulaire de rendez-vous. */
   proposerInitial?: Service
+  /** Demandes envoyées dans cette conversation, par identifiant. */
+  demandes: Record<string, DemandeFil>
+  /** Vrai pour le ou la professionnel(le) de la conversation. */
+  estPro: boolean
 }
 
 const FUSEAU = "Africa/Douala"
 const INTERVALLE = 5000
 
-export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux, realisations, lienPro, proposerInitial }: Props) {
+export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux, realisations, lienPro, proposerInitial, demandes, estPro }: Props) {
   const { langue, t } = useLangue()
   const m = t.messagerie
   const router = useRouter()
@@ -85,6 +92,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
   const [erreur, setErreur] = useState<string | null>(null)
   const [enCours, demarrer] = useTransition()
   const [formRdv, setFormRdv] = useState(!!proposerInitial)
+  const [prestationRdv, setPrestationRdv] = useState<Service | undefined>(proposerInitial)
   const [notifie, setNotifie] = useState(false)
   const locale = langue === "fr" ? "fr-FR" : "en-GB"
   const dateHeure = (iso: string) =>
@@ -145,6 +153,55 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
               </li>
             )
           }
+          if (msg.type === "demande") {
+            const dem = demandes[msg.texte]
+            if (!dem) return null
+            const ouverte = dem.statut === "nouvelle" || dem.statut === "en_discussion"
+            return (
+              <li key={msg.id} className={cn("flex animate-in duration-300 fade-in-0", moi ? "justify-end" : "justify-start")}>
+                <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-4 shadow-soft">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                      <ClipboardListIcon aria-hidden="true" className="size-3.5" />
+                      {t.demande.carteTitre} · {heure(msg.creeLe)}
+                    </p>
+                    <PastilleStatut statut={dem.statut} />
+                  </div>
+                  <ResumeDemande demande={dem} photo={false} />
+                  {ouverte && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {estPro && services.includes(dem.prestation as Service) && (
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            setPrestationRdv(dem.prestation as Service)
+                            setFormRdv(true)
+                          }}
+                        >
+                          <CalendarPlusIcon aria-hidden="true" />
+                          {m.proposerRdv}
+                        </Button>
+                      )}
+                      <BoutonFermer id={dem.id} role={estPro ? "pro" : "client"} nom={nomAutre} />
+                    </div>
+                  )}
+                </div>
+              </li>
+            )
+          }
+          if (msg.type === "demande_etat") {
+            const [etat] = msg.texte.split(":")
+            const evenement = t.demande.evenements[etat as keyof typeof t.demande.evenements]
+            if (!evenement) return null
+            return (
+              <li key={msg.id} className="animate-in duration-300 fade-in-0">
+                <p className="text-center text-[0.8125rem] text-muted-foreground">
+                  <ClipboardListIcon aria-hidden="true" className="mr-1 inline size-3.5" />
+                  <span className="font-semibold">{moi ? m.vous : nomAutre}</span> {moi ? accorderVous(evenement, m.accordVous) : evenement} · {heure(msg.creeLe)}
+                </p>
+              </li>
+            )
+          }
           if (msg.type === "realisation") {
             const r = realisations[msg.texte]
             if (!r) return null
@@ -155,7 +212,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                   <div className="p-3">
                     <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
                       <HeartHandshakeIcon aria-hidden="true" className="size-3.5" />
-                      {moi ? m.vous : nomAutre} {m.realisationDemandee}
+                      {moi ? m.vous : nomAutre} {moi ? accorderVous(m.realisationDemandee, m.accordVous) : m.realisationDemandee}
                     </p>
                     <p className="font-bold">{r.titre}</p>
                     <p className="text-[0.8125rem] text-muted-foreground">
@@ -172,7 +229,8 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
           }
           if (msg.type !== "texte" && msg.rdv) {
             const auteur = moi ? m.vous : nomAutre
-            const evenement = m.evenements[msg.texte as keyof typeof m.evenements] ?? msg.texte
+            const brut = m.evenements[msg.texte as keyof typeof m.evenements] ?? msg.texte
+            const evenement = moi ? accorderVous(brut, m.accordVous) : brut
             // La carte complète n'est montrée que sur le dernier événement du rendez-vous.
             const derniereCarte = [...messages].reverse().find((x) => x.rdv?.id === msg.rdv!.id)?.id === msg.id
             return (
@@ -215,7 +273,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
       )}
       {formRdv ? (
         <FormulaireRdv
-          initial={proposerInitial}
+          initial={prestationRdv}
           services={services}
           lieux={lieux}
           enCours={enCours}

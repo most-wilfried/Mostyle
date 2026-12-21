@@ -6,6 +6,7 @@ import { BellOffIcon, BellRingIcon, LoaderCircleIcon } from "lucide-react"
 import { enregistrerAbonnement, supprimerAbonnement } from "@/app/actions/push"
 import { Button } from "@/components/ui/button"
 import { useLangue } from "@/i18n/client"
+import { ADRESSE_SW } from "@/lib/installation"
 
 type Etat = "chargement" | "non-supporte" | "non-securise" | "refuse" | "inactif" | "actif"
 
@@ -31,7 +32,7 @@ export function ActiverNotifications() {
       if (!window.isSecureContext) return "non-securise"
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "non-supporte"
       if (Notification.permission === "denied") return "refuse"
-      const enregistrement = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+      const enregistrement = await navigator.serviceWorker.register(ADRESSE_SW, { scope: "/", updateViaCache: "none" })
       return (await enregistrement.pushManager.getSubscription()) ? "actif" : "inactif"
     }
     lire()

@@ -123,7 +123,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 ### 13. Finitions
 - [x] Pages légales, contact et erreur 404 (informations légales à fournir)
-- [ ] Installation sur le téléphone (PWA)
+- [x] Installation sur le téléphone (PWA) : bouton « Installer l'application » (Android, ordinateur, explication sur iPhone), raccourcis, page hors connexion, cache des seuls fichiers publics
 - [ ] Contrôle complet : mobile, accessibilité, vitesse
 
 ## En parallèle de la phase 1

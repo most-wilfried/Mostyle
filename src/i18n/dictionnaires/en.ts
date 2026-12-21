@@ -1060,6 +1060,30 @@ export const en: Dictionnaire = {
       bloque: "Too many attempts. Try again in a quarter of an hour.",
     },
   },
+  installation: {
+    bouton: "Install the app",
+    texte: "Mostyle on your phone's home screen, like an app.",
+    iosTitre: "Install Mostyle on your iPhone",
+    iosEtapes: [
+      "In Safari, tap the Share button: the square with an arrow pointing up.",
+      "Choose “Add to Home Screen”, then “Add”.",
+    ],
+    iosNote: "Open the site in Safari: on iPhone, other browsers do not always allow installing.",
+    compris: "Got it",
+    raccourcis: {
+      essai: "Try a hairstyle",
+      ongles: "Nail designs",
+      pros: "Find a professional",
+      messages: "My messages",
+    },
+    description: "Try a hairstyle or nails on your photo, then find the professional who can do it.",
+  },
+  horsLigne: {
+    titreMeta: "Offline",
+    titre: "No internet connection",
+    texte: "Check your mobile data or Wi-Fi, then try again.",
+    reessayer: "Try again",
+  },
   securiteAdmin: {
     titre: "Admin security",
     intro: "On top of the password, a 6-digit code from an app on your phone protects the admin area.",

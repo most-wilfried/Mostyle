@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { Logo } from "@/components/marque/logo"
+import { BoutonInstaller } from "@/components/pwa/bouton-installer"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { piedDePage } from "@/lib/site"
@@ -16,6 +17,7 @@ export async function PiedDePage() {
             <Logo />
           </Link>
           <p className="mt-3 text-[0.9375rem] text-muted-foreground">{t.site.phrase}</p>
+          <BoutonInstaller className="mt-4" />
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
           {piedDePage(t).map((colonne) => (

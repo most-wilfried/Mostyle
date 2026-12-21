@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { ArrowRightIcon, MenuIcon } from "lucide-react"
 
 import { Logo } from "@/components/marque/logo"
+import { BoutonInstaller } from "@/components/pwa/bouton-installer"
 import { BoutonTheme } from "@/components/theme/bouton-theme"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -49,6 +50,7 @@ export function MenuMobile({ liens, compte }: { liens: Lien[]; compte?: { prenom
           <div className={cn("mt-1 flex flex-col", ENTREE, SORTIE)} style={delai(liens.length + 1)}>
             <ChoixLangue avecTexte className="h-12 px-4 font-medium" />
             <BoutonTheme avecTexte className="h-12 px-4 font-medium" />
+            <BoutonInstaller variant="ghost" className="h-12 justify-start px-4 font-medium" />
           </div>
         </nav>
         <div className={cn("flex flex-col gap-2 border-t border-border p-4", ENTREE, SORTIE)} style={delai(liens.length + 2)}>

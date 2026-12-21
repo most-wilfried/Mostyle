@@ -6,7 +6,7 @@ import path from "node:path"
 import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
-import { DEPLACEMENTS, estService } from "@/data/services"
+import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 import { CLIENTELES } from "@/lib/validation"
@@ -54,6 +54,7 @@ export async function enregistrerInformations(d: FormData): Promise<ResultatProf
       nomSalon: String(d.get("nomSalon") ?? "").trim().slice(0, 80) || null,
       presentation: String(d.get("presentation") ?? "").trim().slice(0, 800) || null,
       services,
+      specialites: specialitesValides(d.getAll("specialites").map(String), services),
       deplacement,
       clientele,
       ville,

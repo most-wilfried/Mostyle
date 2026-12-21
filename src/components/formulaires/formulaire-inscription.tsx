@@ -2,14 +2,14 @@
 
 import { useState, useTransition, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
-import { CheckIcon, HouseIcon, LoaderCircleIcon, ScissorsIcon, StoreIcon, UserIcon, UsersIcon } from "lucide-react"
+import { HouseIcon, LoaderCircleIcon, ScissorsIcon, StoreIcon, UserIcon, UsersIcon } from "lucide-react"
 
 import { sInscrire } from "@/app/actions/comptes"
 
-import { ICONES_SERVICES } from "@/components/services/icone-service"
+import { ChoixPrestations } from "@/components/professionnels/choix-prestations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SERVICES, type Deplacement } from "@/data/services"
+import type { Deplacement } from "@/data/services"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { emailValide, normaliserTelephone, type Clientele } from "@/lib/validation"
@@ -137,33 +137,7 @@ export function FormulaireInscription() {
 
       {role === "professionnel" && (
         <div className="animate-in space-y-6 duration-300 fade-in-0 slide-in-from-top-2">
-          <fieldset aria-describedby={erreurs.prestations ? "prestations-erreur" : "prestations-aide"}>
-            <legend className="text-[0.9375rem] font-semibold">{fi.prestations}</legend>
-            <p id="prestations-aide" className="text-[0.8125rem] text-muted-foreground">
-              {fi.aidePrestations}
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {SERVICES.map((service) => {
-                const Icone = ICONES_SERVICES[service]
-                return (
-                  <label
-                    key={service}
-                    className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.875rem] font-medium transition-colors duration-200 hover:border-input has-[:checked]:border-accent-strong has-[:checked]:bg-sky has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20"
-                  >
-                    <input type="checkbox" name="prestations" value={service} className="peer sr-only" />
-                    <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground peer-checked:hidden" />
-                    <CheckIcon aria-hidden="true" className="hidden size-4 shrink-0 animate-in text-accent-strong duration-200 zoom-in-50 peer-checked:block" />
-                    {t.services.noms[service]}
-                  </label>
-                )
-              })}
-            </div>
-            {erreurs.prestations && (
-              <p id="prestations-erreur" className="mt-1.5 text-[0.875rem] font-medium text-destructive">
-                {erreurs.prestations}
-              </p>
-            )}
-          </fieldset>
+          <ChoixPrestations aide={fi.aidePrestations} erreur={erreurs.prestations} />
 
           <ChoixSegmente<Deplacement>
             name="deplacement"

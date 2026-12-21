@@ -42,6 +42,7 @@ async function Contenu() {
         presentation: pro.presentation,
         photo: pro.photo,
         services: pro.services.filter(estService),
+        specialites: pro.specialites,
         deplacement: pro.deplacement as Deplacement,
         clientele: pro.clientele as Clientele,
         ville: pro.ville,

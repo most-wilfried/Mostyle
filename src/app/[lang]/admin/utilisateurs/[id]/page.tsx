@@ -7,7 +7,7 @@ import { ArrowLeftIcon, CheckIcon } from "lucide-react"
 import { FormulaireModifierCompte, FormulaireMotDePasseCompte, SupprimerCompte } from "@/components/admin/comptes"
 import { Bloc, Chargement, LienFleche } from "@/components/espace/blocs"
 import { StatutPro } from "@/components/espace/statut-pro"
-import type { Service } from "@/data/services"
+import { specialitesOrdonnees, type Service } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { prisma } from "@/lib/prisma"
@@ -56,7 +56,7 @@ async function Contenu({ params, searchParams }: Props) {
       role: true,
       createdAt: true,
       twoFactorEnabled: true,
-      professionnel: { select: { id: true, nomSalon: true, services: true, deplacement: true, clientele: true, ville: true, quartier: true, statut: true } },
+      professionnel: { select: { id: true, nomSalon: true, services: true, specialites: true, deplacement: true, clientele: true, ville: true, quartier: true, statut: true } },
       sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
       _count: { select: { essais: true, conversationsClient: true, conversationsPro: true, rendezVousClient: true, rendezVousPro: true, commentairesEcrits: true, commentairesRecus: true } },
     },
@@ -113,6 +113,7 @@ async function Contenu({ params, searchParams }: Props) {
           <dl className="-mt-2 divide-y divide-border">
             <Ligne nom={f.salon}>{p.nomSalon ?? vide}</Ligne>
             <Ligne nom={f.prestations}>{p.services.map((s) => t.services.noms[s as Service] ?? s).join(", ")}</Ligne>
+            {p.specialites.length > 0 && <Ligne nom={t.specialites.titre}>{specialitesOrdonnees(p.specialites).map((s) => t.specialites.noms[s]).join(", ")}</Ligne>}
             <Ligne nom={f.deplacement}>{t.pros.deplacements[p.deplacement as "salon" | "domicile" | "les-deux"] ?? p.deplacement}</Ligne>
             <Ligne nom={f.clientele}>{t.formulaires.inscription.clienteles[p.clientele as "hommes" | "femmes" | "tous"] ?? p.clientele}</Ligne>
             <Ligne nom={f.quartier}>

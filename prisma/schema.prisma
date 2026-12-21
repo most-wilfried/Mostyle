@@ -119,6 +119,8 @@ model Professionnel {
   nomSalon    String?
   /// Prestations proposées (liste de src/data/services.ts), au moins une.
   services    String[]
+  /// Spécialités choisies (SPECIALITES de src/data/services.ts), facultatives
+  specialites String[] @default([])
   /// "salon", "domicile" ou "les-deux"
   deplacement String
   /// "hommes", "femmes" ou "tous"

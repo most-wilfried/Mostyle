@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers"
 
-import { DEPLACEMENTS, estService } from "@/data/services"
+import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
 import { auth } from "@/lib/auth"
@@ -121,7 +121,7 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
   if (prenom.length < 1 || nom.length < 2 || !telephone || !emailValide(email) || !d.get("conditions")) return { erreur: e.formulaire }
   if (!motDePasseValide(motDePasse) || motDePasse !== String(d.get("confirmation") ?? "")) return { erreur: e.motDePasseRegles }
 
-  let pro: { nomSalon: string | null; services: string[]; deplacement: string; clientele: string; ville: string; quartier: string } | null = null
+  let pro: { nomSalon: string | null; services: string[]; specialites: string[]; deplacement: string; clientele: string; ville: string; quartier: string } | null = null
   if (role === "professionnel") {
     const services = [...new Set(d.getAll("prestations").map(String))].filter(estService)
     const deplacement = String(d.get("deplacement") ?? "")
@@ -133,6 +133,7 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
     pro = {
       nomSalon: texte(d, "nomSalon", 80) || null,
       services,
+      specialites: specialitesValides(d.getAll("specialites").map(String), services),
       deplacement,
       clientele: (CLIENTELES as readonly string[]).includes(clienteleBrute) ? clienteleBrute : "tous",
       ville,

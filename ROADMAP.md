@@ -49,6 +49,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Visionneuse multi-vues sur les fiches (vues manquantes annoncées pour l'IA, voir `docs/vues-et-ia.md`)
 - [x] Notifications gratuites : navigateur (Web Push), cloche des non-lus ; WhatsApp simulé (payant), e-mail à configurer
 - [x] Profil professionnel : photo, présentation, tarifs par prestation (fixe ou discutable, critères, mèches à part), horaires, frais de déplacement, complétude
+- [x] Spécialités par prestation (tresses, locks, dégradés, gel, microblading…), à l'inscription et dans le profil ; « Trouver un(e) professionnel(le) » depuis une coiffure montre d'abord les spécialistes
 - [x] Page « Mon compte » (tous les rôles) : informations modifiables, mot de passe, accès rapides
 - [x] Assistant d'aide sur toutes les pages (base de questions, sans IA payante)
 - [x] « J'aime » sur les coiffures : les plus aimées en premier (accueil et catalogue)

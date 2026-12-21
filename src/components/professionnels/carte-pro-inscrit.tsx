@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { HouseIcon, ImagesIcon, MapPinIcon, StoreIcon } from "lucide-react"
 
-import { recoitAuSalon, seDeplace, type Deplacement, type Service } from "@/data/services"
+import { recoitAuSalon, seDeplace, specialitesOrdonnees, type Deplacement, type Service } from "@/data/services"
 import { lien, type Langue } from "@/i18n/config"
 import { fcfa } from "@/lib/site"
 import type { Dictionnaire } from "@/i18n/dictionnaires/fr"
@@ -11,6 +11,7 @@ type Pro = {
   userId: string
   nom: string
   services: string[]
+  specialites?: string[]
   deplacement: string
   ville: string
   quartier: string
@@ -23,6 +24,7 @@ type Pro = {
 /* Carte d'un professionnel inscrit (compte réel), qui mène à sa page publique. */
 export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; t: Dictionnaire }) {
   const d = pro.deplacement as Deplacement
+  const specialites = specialitesOrdonnees(pro.specialites ?? [])
   return (
     <Link
       href={lien(langue, `/pro/${pro.userId}`)}
@@ -59,6 +61,12 @@ export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; 
             </li>
           ))}
         </ul>
+        {specialites.length > 0 && (
+          <p className="text-[0.875rem] text-muted-foreground">
+            {specialites.slice(0, 3).map((s) => t.specialites.noms[s]).join(" · ")}
+            {specialites.length > 3 ? ` · +${specialites.length - 3}` : ""}
+          </p>
+        )}
         <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-2 text-[0.8125rem] font-semibold text-muted-foreground">
           {recoitAuSalon(d) && (
             <span className="inline-flex items-center gap-1">

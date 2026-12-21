@@ -20,6 +20,7 @@ export async function prosActifs() {
     genre: p.user.genre,
     clientele: p.clientele,
     services: p.services,
+    specialites: p.specialites,
     deplacement: p.deplacement,
     ville: p.ville,
     quartier: p.quartier,

@@ -20,13 +20,16 @@ export async function envoyerCodeCompte(email: string, code: string, type: TypeC
   const langue: Langue = langueBrute === "en" ? "en" : "fr"
   const e = dictionnaire(langue).emails
   const m = e.codes[type]
+  const quand = new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Douala" }).format(new Date())
   const contenu = composerEmail({
     langue,
     prenom: compte?.prenom ?? demandeur?.prenom,
     titre: m.titre,
+    apercu: e.codes.apercu.replace("{code}", code),
     paragraphes: [m.texte],
     code,
-    notes: [e.codes.validite, e.codes.pasVous],
+    securite: e.codes.securite,
+    notes: [e.codes.validite, e.codes.demandeLe.replace("{date}", quand), e.codes.pasVous],
     raison: "compte",
   })
   const r = await envoyerEmail(email, m.sujet.replace("{code}", code), contenu, `code-${type}`)

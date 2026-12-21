@@ -6,6 +6,7 @@ import { lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
 import { composerEmail, envoyerEmail } from "@/lib/emails"
 import { prisma } from "@/lib/prisma"
+import { urlPublique } from "@/lib/url"
 
 /*
  * Notifications sortantes : WhatsApp (canal principal au Cameroun) et e-mail (secours).
@@ -51,13 +52,20 @@ export function textesNotification(modele: ModeleNotification, langue: Langue, d
         timeZone: "Africa/Douala",
       }).format(d.date)
     : "—"
+  const prestation = d.prestation ? (noms[d.prestation] ?? d.prestation) : null
   const remplir = (x: string) =>
     x
       .replaceAll("{nom}", d.nom ?? t.emails.equipe)
-      .replaceAll("{prestation}", d.prestation ? (noms[d.prestation] ?? d.prestation).toLowerCase() : "—")
+      .replaceAll("{prestation}", prestation ? prestation.toLowerCase() : "—")
       .replaceAll("{date}", date)
-  const prix = d.prix != null ? t.emails.prix.replace("{prix}", formaterPrix(d.prix)) : null
-  return { sujet: remplir(m.sujet), titre: remplir(m.titre), texte: remplir(m.texte), court: remplir(m.court), bouton: m.bouton, prix }
+  const e = t.emails.details
+  const details = [
+    ...(d.nom ? [{ libelle: e.de, valeur: d.nom }] : []),
+    ...(prestation ? [{ libelle: e.prestation, valeur: prestation }] : []),
+    ...(d.date ? [{ libelle: e.date, valeur: date.charAt(0).toUpperCase() + date.slice(1) }] : []),
+    ...(d.prix != null ? [{ libelle: e.prix, valeur: formaterPrix(d.prix) }] : []),
+  ]
+  return { sujet: remplir(m.sujet), titre: remplir(m.titre), texte: remplir(m.texte), court: remplir(m.court), bouton: m.bouton, details }
 }
 
 /** Pas plus d'une notification du même modèle au même compte dans cet intervalle (anti-spam, coût). */
@@ -71,7 +79,7 @@ const INTERVALLE_MINIMUM_MS: Record<ModeleNotification, number> = {
   dossier_decision: 0,
 }
 
-export const urlPublique = () => (process.env.MOSTYLE_URL_PUBLIQUE ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")
+export { urlPublique }
 
 const masquerTelephone = (t: string) => t.replace(/^(\+\d{4})\d+(\d{3})$/, "$1•••••$2")
 const masquerEmail = (e: string) => e.replace(/^(.)[^@]*(@.*)$/, "$1•••$2")
@@ -181,10 +189,11 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
       langue,
       prenom: destinataire.prenom,
       titre: x.titre,
-      paragraphes: [x.texte, ...(x.prix ? [x.prix] : [])],
+      apercu: x.texte,
+      paragraphes: [x.texte],
+      details: x.details,
       bouton: { texte: x.bouton, lien: adresse },
       raison: "notification",
-      lienReglages: `${urlPublique()}${lien(langue, "/compte#emails")}`,
     })
     const r = await envoyerEmail(destinataire.email, x.sujet, contenu, modele)
     traces.push({ canal: "email", destination: destinationEmail, ...r })

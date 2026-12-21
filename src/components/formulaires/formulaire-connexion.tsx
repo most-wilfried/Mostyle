@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition, type FormEvent } from "react"
+import { useRef, useState, useTransition, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
 import { LoaderCircleIcon } from "lucide-react"
 
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LienLocal, useLangue } from "@/i18n/client"
 
+import { AntiRobot, type AntiRobotRef } from "./anti-robot"
 import { AvisDemonstration, Champ } from "./champ"
 import { ChampMotDePasse } from "./champ-mot-de-passe"
 import { ConnexionSociale } from "./connexion-sociale"
@@ -25,6 +26,7 @@ export function FormulaireConnexion({ google = false }: { google?: boolean }) {
   const [erreurServeur, setErreurServeur] = useState<string | null>(null)
   const [motDePasse, setMotDePasse] = useState("")
   const [deuxFacteurs, setDeuxFacteurs] = useState(false)
+  const robot = useRef<AntiRobotRef>(null)
 
   function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -39,11 +41,15 @@ export function FormulaireConnexion({ google = false }: { google?: boolean }) {
     if (Object.keys(nouvelles).length) return
     donnees.set("motDePasse", motDePasse)
     donnees.set("langue", langue)
+    donnees.set("antiRobot", robot.current?.jeton() ?? "")
     const suite = params.get("suite")
     if (suite) donnees.set("suite", suite)
     demarrer(async () => {
       const r = await seConnecter(donnees)
-      if (r.erreur) setErreurServeur(r.erreur)
+      if (r.erreur) {
+        setErreurServeur(r.erreur)
+        robot.current?.reinitialiser()
+      }
       else if (r.deuxFacteurs) setDeuxFacteurs(true)
       else if (r.cible) window.location.assign(r.cible)
     })
@@ -78,6 +84,7 @@ export function FormulaireConnexion({ google = false }: { google?: boolean }) {
           {t.codesEmail.motDePasse.lien}
         </LienLocal>
       </div>
+      <AntiRobot ref={robot} action="connexion" />
       {erreurServeur && (
         <p role="alert" className="animate-in rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive duration-300 fade-in-0">
           {erreurServeur}

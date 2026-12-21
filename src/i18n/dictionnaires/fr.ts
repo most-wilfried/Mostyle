@@ -1232,6 +1232,7 @@ export const fr = {
     confirmation: "Confirmez le mot de passe",
     afficherMotDePasse: "Afficher le mot de passe",
     masquerMotDePasse: "Masquer le mot de passe",
+    antiRobot: { libelle: "Vérification anti-robot", echec: "La vérification n'a pas pu se charger. Vérifiez votre connexion, puis rechargez la page." },
     social: {
       ou: "ou",
       continuer: "Continuer avec {nom}",
@@ -1253,6 +1254,7 @@ export const fr = {
       nonRespectee: "Règle non respectée :",
     },
     erreurs: {
+      robot: "Confirmez que vous n'êtes pas un robot (case de vérification ci-dessus), puis réessayez.",
       emailVide: "Indiquez votre adresse e-mail.",
       emailInvalide: "Cette adresse e-mail ne semble pas valide.",
       emailRequis: "Indiquez une adresse e-mail valide.",
@@ -1733,6 +1735,7 @@ export const fr = {
   },
   codesEmail: {
     erreurs: {
+      robot: "Confirmez que vous n'êtes pas un robot (case de vérification ci-dessus), puis réessayez.",
       code: "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu, ou demandez un nouveau code.",
       tropDeTentatives: "Trop de tentatives. Patientez une minute, puis réessayez.",
       envoi: "L'e-mail n'a pas pu partir. Réessayez dans un instant.",

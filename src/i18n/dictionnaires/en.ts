@@ -1229,6 +1229,7 @@ export const en: Dictionnaire = {
     confirmation: "Confirm the password",
     afficherMotDePasse: "Show password",
     masquerMotDePasse: "Hide password",
+    antiRobot: { libelle: "Anti-robot check", echec: "The check could not load. Check your connection, then reload the page." },
     social: {
       ou: "or",
       continuer: "Continue with {nom}",
@@ -1250,6 +1251,7 @@ export const en: Dictionnaire = {
       nonRespectee: "Rule not met:",
     },
     erreurs: {
+      robot: "Confirm you are not a robot (check box above), then try again.",
       emailVide: "Enter your email address.",
       emailInvalide: "This email address does not look valid.",
       emailRequis: "Enter a valid email address.",
@@ -1730,6 +1732,7 @@ export const en: Dictionnaire = {
   },
   codesEmail: {
     erreurs: {
+      robot: "Confirm you are not a robot (check box above), then try again.",
       code: "Wrong or expired code. Check the latest email, or ask for a new code.",
       tropDeTentatives: "Too many attempts. Wait a minute, then try again.",
       envoi: "The email could not be sent. Try again in a moment.",

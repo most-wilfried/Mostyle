@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useTransition, type FormEvent } from "react"
+import { useRef, useState, useTransition, type FormEvent } from "react"
 import { LoaderCircleIcon } from "lucide-react"
 
 import { changerMotDePasseAvecCode, demanderCodeMotDePasse, type ErreurCode } from "@/app/actions/codes-email"
+import { AntiRobot, type AntiRobotRef } from "@/components/formulaires/anti-robot"
 import { Champ } from "@/components/formulaires/champ"
 import { ChampCode } from "@/components/formulaires/champ-code"
 import { ChampMotDePasse, ReglesMotDePasse } from "@/components/formulaires/champ-mot-de-passe"
@@ -23,6 +24,7 @@ export function MotDePasseOublie() {
   const [regles, setRegles] = useState(false)
   const [erreur, setErreur] = useState<ErreurCode | null>(null)
   const [enCours, demarrer] = useTransition()
+  const robot = useRef<AntiRobotRef>(null)
 
   const message = (e: ErreurCode) =>
     e === "regles" ? t.formulaires.erreurs.motDePasseRegles : e === "confirmation" ? t.formulaires.erreurs.confirmation : t.codesEmail.erreurs[e]
@@ -34,7 +36,9 @@ export function MotDePasseOublie() {
     demarrer(async () => {
       const d = new FormData()
       d.set("email", email)
+      d.set("antiRobot", robot.current?.jeton() ?? "")
       const r = await demanderCodeMotDePasse(d)
+      robot.current?.reinitialiser()
       if (r.erreur) return setErreur(r.erreur)
       setEtape("code")
       setCode("")
@@ -75,6 +79,7 @@ export function MotDePasseOublie() {
         <Champ id="email-oubli" label={t.formulaires.email}>
           <Input id="email-oubli" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={erreur === "email"} />
         </Champ>
+        <AntiRobot ref={robot} action="mot-de-passe" />
         {alerte}
         <Button type="submit" size="lg" className="w-full" disabled={enCours}>
           {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
@@ -114,6 +119,8 @@ export function MotDePasseOublie() {
         {regles && <ReglesMotDePasse id="oubli-regles" motDePasse={motDePasse} envoye={erreur === "regles"} />}
       </div>
       <ChampMotDePasse id="confirmation-oubli" name="confirmation" label={m.confirmation} autoComplete="new-password" valeur={confirmation} onChange={setConfirmation} />
+      {/* Pour « Renvoyer le code », qui refait une demande. */}
+      <AntiRobot ref={robot} action="mot-de-passe" />
       {alerte}
       <Button type="submit" size="lg" className="w-full" disabled={enCours || code.length !== 6}>
         {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}

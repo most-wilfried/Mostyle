@@ -101,6 +101,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Améliorer les écrans créés à l'étape 2 bis
 - [x] Vérification de l'adresse par un code à 6 chiffres, mot de passe oublié, changement d'adresse, e-mails de notification (Brevo) avec nom, prestation et date, réglage des e-mails dans Mon compte
 - [x] Connexion avec Google (compte client(e), téléphone et accord demandés ensuite ; refusée pour les administrateurs) — branchée dès que les clés Google sont dans .env.local
+- [x] « Je ne suis pas un robot » (Cloudflare Turnstile) sur la connexion, l'inscription et le mot de passe oublié — actif dès que les clés sont dans .env.local
 
 ### 9. Espace client
 - [x] « Mes demandes » : statut de chaque demande, annulation

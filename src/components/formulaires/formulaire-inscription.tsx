@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition, type FormEvent } from "react"
+import { useRef, useState, useTransition, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
 import { HouseIcon, LoaderCircleIcon, ScissorsIcon, StoreIcon, UserIcon, UsersIcon } from "lucide-react"
 
@@ -14,6 +14,7 @@ import { LienLocal, useLangue } from "@/i18n/client"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { emailValide, normaliserTelephone, type Clientele } from "@/lib/validation"
 
+import { AntiRobot, type AntiRobotRef } from "./anti-robot"
 import { AvisDemonstration, Champ } from "./champ"
 import { ChampMotDePasse, ReglesMotDePasse } from "./champ-mot-de-passe"
 import { ChoixSegmente } from "./choix-segmente"
@@ -43,6 +44,7 @@ export function FormulaireInscription({ google = false }: { google?: boolean }) 
   const [clientele, setClientele] = useState<Clientele>("tous")
   const [enCours, demarrer] = useTransition()
   const [erreurServeur, setErreurServeur] = useState<string | null>(null)
+  const robot = useRef<AntiRobotRef>(null)
 
   function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -68,8 +70,12 @@ export function FormulaireInscription({ google = false }: { google?: boolean }) 
     if (Object.keys(nouvelles).length) return
     d.set("langue", langue)
     demarrer(async () => {
+      d.set("antiRobot", robot.current?.jeton() ?? "")
       const r = await sInscrire(d)
-      if (r.erreur) setErreurServeur(r.erreur)
+      if (r.erreur) {
+        setErreurServeur(r.erreur)
+        robot.current?.reinitialiser()
+      }
       else if (r.cible) window.location.assign(r.cible)
     })
   }
@@ -242,6 +248,7 @@ export function FormulaireInscription({ google = false }: { google?: boolean }) 
         </label>
         {erreurs.conditions && <p className="text-[0.875rem] font-medium text-destructive">{erreurs.conditions}</p>}
       </div>
+      <AntiRobot ref={robot} action="inscription" />
       {erreurServeur && (
         <p role="alert" className="animate-in rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive duration-300 fade-in-0">
           {erreurServeur}

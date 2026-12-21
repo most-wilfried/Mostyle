@@ -116,7 +116,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Tableau de bord : chiffres clés comparés à la période d'avant, courbes sur 7, 30, 90 jours ou 12 mois (visites, affluence par heure, inscriptions, essais, coût), pages vues, sources, appareils
 - [x] Mesure d'audience maison, sans cookie ni adresse IP
 - [x] Menu admin : vue d'ensemble, professionnel(le)s, utilisateurs (recherche), avis et signalements, notifications
-- [ ] Protection renforcée : code à 6 chiffres, session courte, journal des actions
+- [x] Protection renforcée : code à 6 chiffres (Google Authenticator) obligatoire, 10 codes de secours, session coupée après 2 h d'inactivité, journal des actions
+- [x] Gestion des comptes : liste par section (administrateurs, professionnel(le)s, client(e)s), ajout, modification sans voir le mot de passe, changement du mot de passe d'un administrateur, suppression confirmée
 - [ ] Dossier de vérification des professionnel(le)s, messagerie avec l'équipe, attestation PDF
 - [ ] Catalogue
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { SearchIcon } from "lucide-react"
+import { ChevronRightIcon, PlusIcon, SearchIcon } from "lucide-react"
 
 import { Bloc, Chargement } from "@/components/espace/blocs"
 import { Button } from "@/components/ui/button"
@@ -10,17 +10,14 @@ import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
-import { cn } from "@/lib/utils"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getDictionnaire()).tableauDeBord.menu.utilisateurs, robots: { index: false } }
+  return { title: (await getDictionnaire()).comptesAdmin.titre, robots: { index: false } }
 }
 
-const FILTRES = ["tous", "clients", "pros", "admins"] as const
-type Filtre = (typeof FILTRES)[number]
-type Props = { searchParams: Promise<{ q?: string; filtre?: string }> }
+type Props = { searchParams: Promise<{ q?: string }> }
 
-export default function AdminUtilisateurs({ searchParams }: Props) {
+export default function AdminComptes({ searchParams }: Props) {
   return (
     <Suspense fallback={<Chargement />}>
       <Contenu searchParams={searchParams} />
@@ -28,51 +25,62 @@ export default function AdminUtilisateurs({ searchParams }: Props) {
   )
 }
 
+const CHAMPS = {
+  id: true,
+  prenom: true,
+  nom: true,
+  email: true,
+  telephone: true,
+  ville: true,
+  createdAt: true,
+  twoFactorEnabled: true,
+  professionnel: { select: { statut: true, nomSalon: true } },
+} satisfies Prisma.UserSelect
+
 async function Contenu({ searchParams }: Props) {
   const [langue, t, sp] = await Promise.all([getLangue(), getDictionnaire(), searchParams])
-  await exigerUtilisateur(langue, "/admin/utilisateurs", ["admin"])
+  const moi = await exigerUtilisateur(langue, "/admin/utilisateurs", ["admin"])
+  const c = t.comptesAdmin
   const u = t.tableauDeBord.utilisateurs
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : ""
-  const filtre: Filtre = (FILTRES as readonly string[]).includes(sp.filtre ?? "") ? (sp.filtre as Filtre) : "tous"
-  const where: Prisma.UserWhereInput = {
-    ...(q
-      ? {
-          OR: [
-            { prenom: { contains: q, mode: "insensitive" } },
-            { nom: { contains: q, mode: "insensitive" } },
-            { email: { contains: q, mode: "insensitive" } },
-            { telephone: { contains: q.replace(/\s/g, "") } },
-          ],
-        }
-      : {}),
-    ...(filtre === "clients" ? { professionnel: null, role: { not: "administrateur" } } : {}),
-    ...(filtre === "pros" ? { professionnel: { isNot: null } } : {}),
-    ...(filtre === "admins" ? { role: "administrateur" } : {}),
-  }
-  const comptes = await prisma.user.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 100,
-    select: {
-      id: true,
-      prenom: true,
-      nom: true,
-      email: true,
-      telephone: true,
-      role: true,
-      ville: true,
-      createdAt: true,
-      professionnel: { select: { statut: true } },
-      _count: { select: { essais: true } },
-    },
-  })
+  const recherche: Prisma.UserWhereInput = q
+    ? {
+        OR: [
+          { prenom: { contains: q, mode: "insensitive" } },
+          { nom: { contains: q, mode: "insensitive" } },
+          { email: { contains: q, mode: "insensitive" } },
+          { telephone: { contains: q.replace(/\s/g, "") } },
+          { professionnel: { nomSalon: { contains: q, mode: "insensitive" } } },
+        ],
+      }
+    : {}
+  const liste = (where: Prisma.UserWhereInput) => prisma.user.findMany({ where: { AND: [recherche, where] }, orderBy: { createdAt: "desc" }, take: 100, select: CHAMPS })
+  const [admins, pros, clients] = await Promise.all([
+    liste({ role: "administrateur" }),
+    liste({ role: { not: "administrateur" }, professionnel: { isNot: null } }),
+    liste({ role: { not: "administrateur" }, professionnel: null }),
+  ])
   const date = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "medium" }).format(d)
-  const adresse = (f: Filtre) => lien(langue, `/admin/utilisateurs?${new URLSearchParams({ ...(q ? { q } : {}), ...(f !== "tous" ? { filtre: f } : {}) })}`)
+  const sections = [
+    { cle: "admins", titre: c.sections.admins, comptes: admins },
+    { cle: "pros", titre: c.sections.pros, comptes: pros },
+    { cle: "clients", titre: c.sections.clients, comptes: clients },
+  ] as const
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold">{u.titre}</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{c.titre}</h1>
+          <p className="mt-1 text-muted-foreground">{c.intro}</p>
+        </div>
+        <Button asChild size="lg">
+          <Link href={lien(langue, "/admin/utilisateurs/nouveau")}>
+            <PlusIcon aria-hidden="true" />
+            {c.ajouter}
+          </Link>
+        </Button>
+      </div>
       <form action={lien(langue, "/admin/utilisateurs")} className="flex flex-col gap-2 sm:flex-row">
-        {filtre !== "tous" && <input type="hidden" name="filtre" value={filtre} />}
         <label className="sr-only" htmlFor="recherche-comptes">
           {u.recherche}
         </label>
@@ -89,59 +97,53 @@ async function Contenu({ searchParams }: Props) {
           {u.rechercher}
         </Button>
       </form>
-      <ul className="flex flex-wrap gap-2">
-        {FILTRES.map((f) => (
-          <li key={f}>
-            <Link
-              href={adresse(f)}
-              aria-current={f === filtre ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9375rem] font-semibold",
-                f === filtre ? "border-accent-strong bg-sky text-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {u.filtres[f]}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Bloc titre={`${u.titre} (${comptes.length})`}>
-        {comptes.length ? (
-          <ul className="divide-y divide-border">
-            {comptes.map((c) => (
-              <li key={c.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <span className="min-w-0">
-                  <span className="block font-semibold">
-                    {c.professionnel ? (
-                      <Link href={lien(langue, `/pro/${c.id}`)} className="hover:underline">
-                        {c.prenom} {c.nom}
-                      </Link>
-                    ) : (
-                      `${c.prenom} ${c.nom}`
-                    )}
-                  </span>
-                  <span className="block text-[0.875rem] break-all text-muted-foreground">
-                    {c.email}
-                    {c.telephone ? ` · ${c.telephone}` : ""}
-                    {c.ville ? ` · ${c.ville}` : ""}
-                  </span>
-                </span>
-                <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted-foreground">
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-foreground">
-                    {c.role === "administrateur" ? t.espace.roles.administrateur : c.professionnel ? t.formulaires.inscription.pro : t.formulaires.inscription.client}
-                  </span>
-                  {c.professionnel && <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-foreground">{t.espace.statut[c.professionnel.statut as keyof typeof t.espace.statut]}</span>}
-                  <span>{u.essais.replace("{n}", String(c._count.essais))}</span>
-                  <span>· {u.inscritLe.replace("{date}", date(c.createdAt))}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">{u.aucun}</p>
-        )}
-        {comptes.length === 100 && <p className="mt-3 text-[0.875rem] text-muted-foreground">{u.plus}</p>}
-      </Bloc>
+      {q && !admins.length && !pros.length && !clients.length && <p className="text-muted-foreground">{c.rechercheVide}</p>}
+      {sections.map((s) => (
+        <Bloc key={s.cle} titre={`${s.titre} (${s.comptes.length})`}>
+          {s.comptes.length ? (
+            <ul className="divide-y divide-border">
+              {s.comptes.map((x) => (
+                <li key={x.id}>
+                  <Link
+                    href={lien(langue, `/admin/utilisateurs/${x.id}`)}
+                    aria-label={c.voirFiche.replace("{nom}", `${x.prenom} ${x.nom}`)}
+                    className="-mx-2 flex min-h-16 items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-muted"
+                  >
+                    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sky font-bold">
+                      {x.prenom.slice(0, 1)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {x.professionnel?.nomSalon ?? `${x.prenom} ${x.nom}`}
+                        {x.id === moi.id && <span className="font-normal text-muted-foreground"> ({c.vous})</span>}
+                      </span>
+                      <span className="block text-[0.875rem] break-all text-muted-foreground">
+                        {x.email}
+                        {x.telephone ? ` · ${x.telephone}` : ""}
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 flex-col items-end gap-1 text-[0.8125rem] text-muted-foreground sm:flex">
+                      {x.professionnel && (
+                        <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-foreground">{t.espace.statut[x.professionnel.statut as keyof typeof t.espace.statut]}</span>
+                      )}
+                      {s.cle === "admins" && (
+                        <span className={x.twoFactorEnabled ? "rounded-full bg-mint px-2.5 py-0.5 font-semibold text-foreground" : "rounded-full bg-rose-soft px-2.5 py-0.5 font-semibold text-foreground"}>
+                          {c.fiche.deuxFacteurs} : {x.twoFactorEnabled ? c.fiche.deuxFacteursOui : c.fiche.deuxFacteursNon}
+                        </span>
+                      )}
+                      <span>{u.inscritLe.replace("{date}", date(x.createdAt))}</span>
+                    </span>
+                    <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">{c.aucun}</p>
+          )}
+          {s.comptes.length === 100 && <p className="mt-3 text-[0.875rem] text-muted-foreground">{u.plus}</p>}
+        </Bloc>
+      ))}
     </div>
   )
 }

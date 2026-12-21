@@ -28,6 +28,8 @@ model User {
   telephone     String?   @unique // +237XXXXXXXXX
   /// "utilisateur" ou "administrateur". Jamais modifiable depuis un formulaire.
   role          String    @default("utilisateur")
+  /// Code à deux facteurs (application d'authentification) activé. Obligatoire pour les administrateurs.
+  twoFactorEnabled Boolean? @default(false)
   /// "homme", "femme" ou vide (non précisé). Sert aux suggestions.
   genre         String?
   ville         String?
@@ -35,6 +37,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
   professionnel Professionnel?
+  twoFactors    TwoFactor[]
+  journalAdmin  JournalAdmin[]
 
   conversationsClient Conversation[] @relation("ConversationClient")
   conversationsPro    Conversation[] @relation("ConversationPro")
@@ -487,4 +491,41 @@ model Visite {
 
   @@index([creeLe])
   @@map("visite")
+}
+
+/// Secret du code à deux facteurs et codes de secours (chiffrés), géré par Better Auth.
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
+}
+
+/// Journal des actions de l'équipe : qui, quoi, quand. Jamais de mot de passe ni de contenu privé.
+model JournalAdmin {
+  id        String   @id @default(cuid())
+  /// Compte de l'administrateur (vide si son compte a été supprimé depuis)
+  auteurId  String?
+  auteur    User?    @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  /// Nom de l'auteur au moment de l'action, gardé même si le compte disparaît
+  auteurNom String
+  /// "statut_pro", "signalement", "compte_cree", "compte_modifie", "compte_supprime", "mot_de_passe", "deux_facteurs", "connexion"…
+  action    String
+  /// Compte ou élément concerné, et son nom lisible au moment de l'action
+  cibleId   String?
+  cibleNom  String?
+  /// Précision courte : nouveau statut, champs modifiés…
+  detail    String?
+  creeLe    DateTime @default(now())
+
+  @@index([creeLe])
+  @@map("journal_admin")
 }

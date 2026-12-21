@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { BellIcon, LayoutDashboardIcon, MessageSquareWarningIcon, ScissorsIcon, UsersIcon } from "lucide-react"
+import { BellIcon, LayoutDashboardIcon, MessageSquareWarningIcon, ScissorsIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
 
 import { LienLocal, useLangue } from "@/i18n/client"
 import { cn } from "@/lib/utils"
@@ -17,6 +17,8 @@ export function NavAdmin() {
     { href: "/admin/utilisateurs", nom: m.utilisateurs, Icone: UsersIcon },
     { href: "/admin/avis", nom: m.avis, Icone: MessageSquareWarningIcon },
     { href: "/admin/notifications", nom: m.notifications, Icone: BellIcon },
+    { href: "/admin/journal", nom: m.journal, Icone: ScrollTextIcon },
+    { href: "/admin/securite", nom: m.securite, Icone: ShieldCheckIcon },
   ]
   return (
     <nav aria-label={t.tableauDeBord.menuAria} className="border-b border-border bg-card">

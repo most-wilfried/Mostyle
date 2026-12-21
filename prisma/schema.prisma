@@ -39,6 +39,7 @@ model User {
   professionnel Professionnel?
   twoFactors    TwoFactor[]
   journalAdmin  JournalAdmin[]
+  messagesDossier MessageDossier[]
 
   conversationsClient Conversation[] @relation("ConversationClient")
   conversationsPro    Conversation[] @relation("ConversationPro")
@@ -142,6 +143,7 @@ model Professionnel {
   tarifs       Tarif[]
   horaires     Horaire[]
   absences     Absence[]
+  dossier      DossierVerification?
 
   @@index([statut])
   @@map("professionnel")
@@ -369,6 +371,58 @@ model Horaire {
 
   @@unique([professionnelId, jour])
   @@map("horaire")
+}
+
+/// Dossier de vérification d'un(e) professionnel(le) : pièce d'identité, photo avec la pièce, diplôme facultatif.
+/// Les photos sont dans stockage/dossiers/<id>/, visibles seulement par la personne et l'équipe,
+/// et effacées 30 jours après la décision (seule l'attestation reste).
+model DossierVerification {
+  id                 String           @id @default(cuid())
+  professionnelId    String           @unique
+  professionnel      Professionnel    @relation(fields: [professionnelId], references: [id], onDelete: Cascade)
+  /// "brouillon", "envoye", "a_completer", "valide" ou "refuse"
+  statut             String           @default("brouillon")
+  /// "cni", "passeport", "recepisse" ou "carte_sejour"
+  typePiece          String?
+  /// Photos présentes : "recto", "verso", "selfie", "diplome"
+  pieces             String[]         @default([])
+  envoyeLe           DateTime?
+  decideLe           DateTime?
+  /// Administrateur qui a décidé (nom gardé même si le compte disparaît)
+  decideurNom        String?
+  motifRefus         String?
+  /// Effacement prévu des photos (30 jours après la décision)
+  supprimerPiecesLe  DateTime?
+  piecesSupprimees   Boolean          @default(false)
+  /// Attestation : numéro public (MOS-AAAA-XXXXXX) et fichier PDF archivé (stockage/attestations/)
+  attestationNumero  String?          @unique
+  attestationLe      DateTime?
+  creeLe             DateTime         @default(now())
+  majLe              DateTime         @updatedAt
+  messages           MessageDossier[]
+
+  @@index([statut, envoyeLe])
+  @@map("dossier_verification")
+}
+
+/// Échange entre le ou la professionnel(le) et l'équipe, à propos du dossier.
+model MessageDossier {
+  id        String              @id @default(cuid())
+  dossierId String
+  dossier   DossierVerification @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  auteurId  String?
+  auteur    User?               @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  /// Nom affiché : « L'équipe Mostyle » pour l'équipe
+  auteurNom String
+  equipe    Boolean             @default(false)
+  /// "texte", "complement" (demande de pièces), "valide", "refuse" ou "envoye" (dossier envoyé)
+  type      String              @default("texte")
+  texte     String
+  creeLe    DateTime            @default(now())
+  luLe      DateTime?
+
+  @@index([dossierId, creeLe])
+  @@map("message_dossier")
 }
 
 /// Absence du ou de la professionnel(le) : congés, formation… Aucun rendez-vous ne peut y être proposé.

@@ -6,7 +6,6 @@ import { CheckIcon, CircleIcon, ClipboardListIcon, EyeIcon, ImagesIcon, ShieldCh
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
 import { EnTetePage } from "@/components/site/en-tete-page"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { Deplacement, Service } from "@/data/services"
 import { lien } from "@/i18n/config"
@@ -98,7 +97,16 @@ async function Contenu() {
             </p>
             {statut !== "actif" && <p className="text-[0.875rem] text-muted-foreground">{e.verifierIdentiteTexte}</p>}
           </div>
-          {statut !== "actif" && <Badge variant="bientot">{e.verifierIdentite} · {e.bientot}</Badge>}
+          {statut !== "actif" ? (
+            <Button asChild className="shrink-0">
+              <Link href={lien(langue, "/espace-pro/verification")}>
+                <ShieldCheckIcon aria-hidden="true" />
+                {e.verifierIdentite}
+              </Link>
+            </Button>
+          ) : (
+            <LienFleche href={lien(langue, "/espace-pro/verification")}>{t.verification.attestation}</LienFleche>
+          )}
         </section>
         {pourcentage < 100 && (
           <section className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">

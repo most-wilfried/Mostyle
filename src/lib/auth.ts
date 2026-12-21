@@ -3,6 +3,7 @@ import "server-only"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { nextCookies } from "better-auth/next-js"
+import { twoFactor } from "better-auth/plugins"
 
 import { LONGUEUR_MAX } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
@@ -41,9 +42,21 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60, max: 5 },
+      "/two-factor/verify-totp": { window: 60, max: 5 },
+      "/two-factor/verify-backup-code": { window: 60, max: 5 },
     },
   },
-  plugins: [nextCookies()], // toujours en dernier
+  plugins: [
+    // Code à 6 chiffres d'une application d'authentification (Google Authenticator…), gratuit (norme TOTP).
+    // Demandé seulement aux comptes qui l'ont activé : obligatoire pour les administrateurs (voir src/lib/session.ts).
+    twoFactor({
+      issuer: "Mostyle",
+      skipVerificationOnEnable: false,
+      backupCodeOptions: { amount: 10, length: 10 },
+      twoFactorCookieMaxAge: 600,
+    }),
+    nextCookies(), // toujours en dernier
+  ],
 })
 
 export type SessionMostyle = typeof auth.$Infer.Session

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { ontEchange } from "@/lib/commentaires"
 import { MOTIFS } from "@/lib/motifs"
 import { prisma } from "@/lib/prisma"
-import { utilisateurCourant } from "@/lib/session"
+import { adminVerifie, journaliser, utilisateurCourant } from "@/lib/session"
 
 /*
  * Commentaires sur les profils (professionnels et clients) et signalements.
@@ -62,15 +62,17 @@ export async function signalerCommentaire(id: string, motif: string): Promise<Re
 
 /** Décision de l'administrateur : masquer le commentaire, ou le conserver. */
 export async function traiterSignalement(id: string, decision: "supprimer" | "conserver"): Promise<ResultatCommentaire> {
-  const u = await utilisateurCourant()
-  if (u?.role !== "administrateur") return { erreur: "acces" }
-  const s = await prisma.signalement.findUnique({ where: { id } })
+  const u = await adminVerifie()
+  if (!u) return { erreur: "acces" }
+  const s = await prisma.signalement.findUnique({ where: { id }, include: { commentaire: { select: { cible: { select: { id: true, prenom: true, nom: true } } } } } })
   if (!s) return { erreur: "acces" }
   const statut = decision === "supprimer" ? "supprime" : "conserve"
   await prisma.$transaction([
     ...(decision === "supprimer" ? [prisma.commentaire.update({ where: { id: s.commentaireId }, data: { masque: true } })] : []),
     prisma.signalement.updateMany({ where: { commentaireId: s.commentaireId, statut: "en_attente" }, data: { statut, traiteLe: new Date() } }),
   ])
+  const cible = s.commentaire.cible
+  await journaliser(u, "signalement", { id: cible.id, nom: `${cible.prenom} ${cible.nom}` }, statut)
   rafraichir()
   return { ok: true }
 }

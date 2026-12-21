@@ -13,6 +13,9 @@ const MODELES_SERVICE: Partial<Record<Service, string>> = {
   barbier: "/coiffures?univers=homme",
   ongles: "/ongles",
   manucure: "/ongles",
+  maquillage: "/maquillage",
+  microblading: "/sourcils",
+  cils: "/cils",
 }
 
 export async function Prestations() {

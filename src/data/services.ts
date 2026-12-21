@@ -32,6 +32,7 @@ export const ESSAI_SERVICE: Partial<Record<Service, "demonstration" | "a-venir">
   manucure: "demonstration",
   maquillage: "a-venir",
   microblading: "a-venir",
+  cils: "a-venir",
 }
 
 /** Où le professionnel travaille. */

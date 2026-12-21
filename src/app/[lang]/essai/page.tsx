@@ -9,11 +9,14 @@ import { EnTetePage } from "@/components/site/en-tete-page"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { coiffuresEn } from "@/data/coiffures"
-import { ESSAI_SERVICE, estService } from "@/data/services"
+import { ESSAI_SERVICE, estService, type Service } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { essaisDe, modeleDeRealisation } from "@/lib/essais"
 import { utilisateurCourant } from "@/lib/session"
+
+/** Essais à venir qui ont déjà un catalogue de modèles en photo. */
+const CATALOGUE_SERVICE: Partial<Record<Service, string>> = { maquillage: "/maquillage", microblading: "/sourcils", cils: "/cils" }
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).pages.essai.titreMeta }
@@ -82,6 +85,11 @@ export default async function PageEssai({ searchParams }: Props) {
                 {dispo && (service === "ongles" || service === "manucure") && (
                   <Button asChild variant="outline" className="mt-auto self-start">
                     <Link href={lien(langue, "/essai/ongles")}>{t.essaiOngles.essayer}</Link>
+                  </Button>
+                )}
+                {!dispo && CATALOGUE_SERVICE[service] && (
+                  <Button asChild variant="outline" className="mt-auto self-start">
+                    <Link href={lien(langue, CATALOGUE_SERVICE[service])}>{t.services.voirModeles}</Link>
                   </Button>
                 )}
               </li>

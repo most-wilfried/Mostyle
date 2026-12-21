@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import Image from "next/image"
-import { CalendarPlusIcon, ClockIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
+import { CalendarOffIcon, CalendarPlusIcon, ClockIcon, HouseIcon, MapPinIcon, MessageCircleIcon, StoreIcon } from "lucide-react"
 
 import { demarrerConversation } from "@/app/actions/messagerie"
 import { SectionCommentaires } from "@/components/commentaires/section-commentaires"
@@ -18,9 +18,10 @@ import { estService, recoitAuSalon, seDeplace, specialitesOrdonnees, vuesPour, t
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { commentairesDe, ontEchange } from "@/lib/commentaires"
+import { absencesAVenir } from "@/lib/disponibilites"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
-import { estOuvert, ORDRE_JOURS } from "@/lib/horaires"
+import { estOuvert, jourCameroun, ORDRE_JOURS } from "@/lib/horaires"
 import { fcfa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -56,7 +57,16 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   const soi = moi?.id === id
   // Un profil non actif n'est visible que par son propriétaire et l'équipe.
   if (!pro || (pro.statut !== "actif" && !soi && moi?.role !== "administrateur")) notFound()
-  const [commentaires, aEchange] = await Promise.all([commentairesDe(id, moi?.id ?? null), moi && !soi ? ontEchange(moi.id, id) : Promise.resolve(false)])
+  const [commentaires, aEchange, absences] = await Promise.all([
+    commentairesDe(id, moi?.id ?? null),
+    moi && !soi ? ontEchange(moi.id, id) : Promise.resolve(false),
+    absencesAVenir(pro.id),
+  ])
+  // Absence en cours, ou prochaine absence dans les 30 jours.
+  const aujourdhui = jourCameroun()
+  const dans30 = jourCameroun(30)
+  const absence = absences.find((a) => a.debut <= aujourdhui && aujourdhui <= a.fin) ?? absences.find((a) => a.debut <= dans30)
+  const jourCourt = (j: string) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${j}T12:00:00Z`))
   const nom = pro.nomSalon ?? `${pro.user.prenom} ${pro.user.nom}`
   const d = pro.deplacement as Deplacement
   const pp = t.profilPro
@@ -103,7 +113,17 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
                   {t.pros.seDeplace}
                 </span>
               )}
-              {ouvert !== null && (
+              {absence && (
+                <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                  <CalendarOffIcon aria-hidden="true" className="size-4" />
+                  {absence.debut <= aujourdhui
+                    ? t.profilPro.absentJusquau.replace("{fin}", jourCourt(absence.fin))
+                    : absence.debut === absence.fin
+                      ? t.profilPro.absenceProchaineJour.replace("{debut}", jourCourt(absence.debut))
+                      : t.profilPro.absenceProchaine.replace("{debut}", jourCourt(absence.debut)).replace("{fin}", jourCourt(absence.fin))}
+                </span>
+              )}
+              {ouvert !== null && !(absence && absence.debut <= aujourdhui) && (
                 <span className={cn("inline-flex items-center gap-1 font-semibold", ouvert ? "text-mint-strong" : "text-muted-foreground")}>
                   <ClockIcon aria-hidden="true" className="size-4" />
                   {ouvert ? pp.ouvertMaintenant : pp.fermeMaintenant}

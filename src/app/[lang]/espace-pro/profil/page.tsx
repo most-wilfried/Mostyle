@@ -3,6 +3,7 @@ import { Suspense } from "react"
 
 import { Chargement } from "@/components/espace/blocs"
 import { EditeurProfil, type TarifEdition } from "@/components/profil-pro/editeur-profil"
+import { absencesAVenir } from "@/lib/disponibilites"
 import { EnTetePage } from "@/components/site/en-tete-page"
 import { estService, type Deplacement } from "@/data/services"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
@@ -36,6 +37,7 @@ async function Contenu() {
   ])
   return (
     <EditeurProfil
+      absences={await absencesAVenir(pro.id)}
       nom={pro.nomSalon ?? `${u.prenom} ${u.nom}`}
       profil={{
         nomSalon: pro.nomSalon,

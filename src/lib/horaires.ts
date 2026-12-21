@@ -17,3 +17,8 @@ export function estOuvert(plages: Plage[], date: Date) {
   const { jour, heure } = maintenantCameroun(date)
   return plages.some((p) => p.jour === jour && p.debut <= heure && heure < p.fin)
 }
+
+/** Date du jour au Cameroun (« AAAA-MM-JJ »), éventuellement décalée de quelques jours. */
+export function jourCameroun(decalageJours = 0) {
+  return new Date(Date.now() + 60 * 60 * 1000 + decalageJours * 86400_000).toISOString().slice(0, 10)
+}

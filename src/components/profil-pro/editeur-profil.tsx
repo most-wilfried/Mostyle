@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { CameraIcon, CheckCircle2Icon, HouseIcon, LoaderCircleIcon, PencilIcon, PlusIcon, StoreIcon, Trash2Icon, UsersIcon } from "lucide-react"
 
-import { enregistrerHoraires, enregistrerInformations, enregistrerTarif, envoyerPhotoProfil, supprimerTarif, type JourHoraire, type ResultatProfil } from "@/app/actions/profil-pro"
+import { ajouterAbsence, enregistrerHoraires, enregistrerInformations, enregistrerTarif, envoyerPhotoProfil, supprimerAbsence, supprimerTarif, type JourHoraire, type ResultatProfil } from "@/app/actions/profil-pro"
 import { Champ } from "@/components/formulaires/champ"
 import { ChoixSegmente } from "@/components/formulaires/choix-segmente"
 import { ChoixPrestations } from "@/components/professionnels/choix-prestations"
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { type Deplacement, type Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
-import { ORDRE_JOURS } from "@/lib/horaires"
+import { jourCameroun, ORDRE_JOURS } from "@/lib/horaires"
 import { reduirePhoto } from "@/lib/image-navigateur"
 import { fcfa } from "@/lib/site"
 import type { Clientele } from "@/lib/validation"
@@ -380,13 +380,84 @@ function Horaires({ initiaux }: { initiaux: JourHoraire[] }) {
   )
 }
 
-export function EditeurProfil({ nom, profil, tarifs, horaires }: { nom: string; profil: Profil; tarifs: TarifEdition[]; horaires: JourHoraire[] }) {
+/* ---------------------------------------------------------------- Absences */
+export type AbsenceEdition = { id: string; debut: string; fin: string; motif: string | null }
+
+function Absences({ absences }: { absences: AbsenceEdition[] }) {
+  const { langue, t } = useLangue()
+  const p = t.profilPro
+  const { enCours, etat, envoyer } = useEnvoi()
+  const [debut, setDebut] = useState("")
+  const aujourdhui = jourCameroun()
+  const jour = (j: string) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${j}T12:00:00Z`))
+  return (
+    <Section id="absences" titre={p.absences} aide={p.absencesAide}>
+      {absences.length === 0 ? (
+        <p className="text-[0.9375rem] text-muted-foreground">{p.absenceAucune}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {absences.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+              <div className="min-w-0">
+                <p className="font-semibold first-letter:uppercase">
+                  {a.debut === a.fin ? p.absenceJour.replace("{debut}", jour(a.debut)) : p.absencePeriode.replace("{debut}", jour(a.debut)).replace("{fin}", jour(a.fin))}
+                </p>
+                {a.motif && <p className="text-[0.875rem] text-muted-foreground">{a.motif}</p>}
+              </div>
+              <Button type="button" variant="ghost" disabled={enCours} onClick={() => envoyer(() => supprimerAbsence(a.id))}>
+                <Trash2Icon aria-hidden="true" />
+                {p.absenceSupprimer}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          const formulaire = e.currentTarget
+          const d = new FormData(formulaire)
+          envoyer(
+            () => ajouterAbsence(d),
+            () => {
+              formulaire.reset()
+              setDebut("")
+            },
+          )
+        }}
+        className="mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2"
+      >
+        <Champ id="absence-debut" label={p.absenceDu}>
+          <Input id="absence-debut" name="debut" type="date" required min={aujourdhui} value={debut} onChange={(e) => setDebut(e.target.value)} />
+        </Champ>
+        <Champ id="absence-fin" label={p.absenceAu}>
+          <Input id="absence-fin" name="fin" type="date" min={debut || aujourdhui} />
+        </Champ>
+        <div className="sm:col-span-2">
+          <Champ id="absence-motif" label={p.absenceMotif}>
+            <Input id="absence-motif" name="motif" maxLength={80} />
+          </Champ>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <Button type="submit" variant="outline" disabled={enCours}>
+            {enCours ? <LoaderCircleIcon aria-hidden="true" className="animate-spin" /> : <PlusIcon aria-hidden="true" />}
+            {p.absenceAjouter}
+          </Button>
+          <Retour etat={etat} />
+        </div>
+      </form>
+    </Section>
+  )
+}
+
+export function EditeurProfil({ nom, profil, tarifs, horaires, absences }: { nom: string; profil: Profil; tarifs: TarifEdition[]; horaires: JourHoraire[]; absences: AbsenceEdition[] }) {
   return (
     <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-5 px-4 py-8 sm:px-6">
       <PhotoProfil photo={profil.photo} nom={nom} />
       <Informations profil={profil} />
       <Tarifs services={profil.services} tarifs={tarifs} />
       <Horaires initiaux={horaires} />
+      <Absences absences={absences} />
     </div>
   )
 }

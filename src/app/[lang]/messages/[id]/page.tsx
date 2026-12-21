@@ -11,6 +11,7 @@ import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { conversationDetail } from "@/lib/messagerie"
 import { versFil } from "@/lib/demandes"
+import { absencesAVenir } from "@/lib/disponibilites"
 import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
 
@@ -81,6 +82,13 @@ async function Contenu({ params, searchParams }: Props) {
   const servicesPro = (profil?.services ?? ["coiffure"]).filter(estService)
   const listeDemandes = await prisma.demande.findMany({ where: { conversationId: c.id } })
   const demandes = Object.fromEntries(listeDemandes.map((d) => [d.id, versFil(d, langue)]))
+  // Repères pour la proposition de prix : tarifs, horaires et absences du ou de la pro, budget de la dernière demande ouverte.
+  const fichePro = await prisma.professionnel.findUnique({
+    where: { userId: c.professionnelId },
+    select: { id: true, tarifs: { select: { service: true, libelle: true, prixMin: true, prixMax: true, type: true }, orderBy: { prixMin: "asc" } }, horaires: { select: { jour: true, debut: true, fin: true } } },
+  })
+  const absences = fichePro ? (await absencesAVenir(fichePro.id)).map(({ debut, fin }) => ({ debut, fin })) : []
+  const derniereOuverte = [...listeDemandes].sort((a, b) => b.creeLe.getTime() - a.creeLe.getTime()).find((d) => d.statut === "nouvelle" || d.statut === "en_discussion")
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
@@ -111,6 +119,9 @@ async function Contenu({ params, searchParams }: Props) {
         lieux={lieux.length ? lieux : ["salon"]}
         demandes={demandes}
         estPro={!estClient}
+        reperes={{ tarifs: fichePro?.tarifs ?? [], budget: derniereOuverte?.budget ?? null }}
+        horaires={fichePro?.horaires ?? []}
+        absences={absences}
       />
     </div>
   )

@@ -26,6 +26,8 @@ type Props = {
   specialites: Record<Service, string[]>
   coiffures: { slug: string; nom: string }[]
   initial: { prestation: Service; coiffure: string; specialite: string }
+  /** Absences du ou de la pro (jours inclus), pour prévenir avant l'envoi. */
+  absences: { debut: string; fin: string }[]
 }
 
 const PILULE =
@@ -39,7 +41,7 @@ const jourCameroun = (decalageJours = 0) => new Date(Date.now() + 60 * 60 * 1000
  * Demande en trois temps : le formulaire, la vérification, puis « Demande envoyée ».
  * Rien n'est envoyé avant le bouton « Envoyer la demande » ; le serveur revérifie tout.
  */
-export function FormulaireDemande({ pro, services, specialites, coiffures, initial }: Props) {
+export function FormulaireDemande({ pro, services, specialites, coiffures, initial, absences }: Props) {
   const { langue, t } = useLangue()
   const dm = t.demande
   const avecNom = (texte: string) => texte.replaceAll("{nom}", pro.nom)
@@ -226,6 +228,11 @@ export function FormulaireDemande({ pro, services, specialites, coiffures, initi
                   aria-describedby={erreurs.jour ? "jour-erreur" : undefined}
                 />
               </Champ>
+              {jour && absences.some((a) => a.debut <= jour && jour <= a.fin) && (
+                <p role="status" className="rounded-xl bg-rose-soft px-3.5 py-2.5 text-[0.875rem] sm:col-span-2 sm:row-start-2">
+                  {t.messagerie.absentCeJour}
+                </p>
+              )}
               <fieldset>
                 <legend className="text-[0.9375rem] font-semibold">{dm.moment}</legend>
                 <div className="mt-2 flex flex-wrap gap-2">

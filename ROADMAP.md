@@ -159,6 +159,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Ongles : une main, les deux mains sur une photo, ou deux prises (gauche et droite)
 - [x] Photos sous licence des modèles d'ongles (15 modèles, Unsplash)
 - [x] Page publique « Ongles » et carte Ongles sur l'accueil ; prestations reliées à leurs modèles
+- [x] Pages publiques Maquillage (8 modèles), Sourcils (6) et Cils (5), photos Pixabay sous licence ; chaque modèle mène aux spécialistes, essai annoncé « bientôt »
 - [ ] Essai de maquillage, puis de microblading
 - [ ] Dressing virtuel (en attente)
 

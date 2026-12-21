@@ -44,8 +44,8 @@ const LISTES: Record<CategorieBeaute, SansPhoto[]> = {
     {
       slug: "levres-rouges",
       nom: "Lèvres rouges",
-      resume: "Bouche rouge franche, teint mat, regard discret.",
-      en: { nom: "Red lips", resume: "Bold red mouth, matte skin, subtle eyes." },
+      resume: "Bouche rouge franche, teint lumineux, fin trait d'eye-liner.",
+      en: { nom: "Red lips", resume: "Bold red mouth, glowing skin, a fine eyeliner flick." },
       specialite: "maquillage-soiree",
     },
     {

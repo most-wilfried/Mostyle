@@ -61,7 +61,7 @@ export async function CatalogueBeaute({ categorie }: { categorie: CategorieBeaut
                         rel="noopener noreferrer"
                         className="absolute right-1.5 bottom-1.5 z-10 max-w-[90%] truncate rounded-full bg-foreground/65 px-2 py-0.5 text-[0.8125rem] text-background hover:underline"
                       >
-                        {m.photo.auteur} · {m.photo.source}
+                        {m.photo.auteur ? `${m.photo.auteur} · ${m.photo.source}` : m.photo.source}
                       </a>
                     </div>
                     <h2 className="mt-2.5 font-bold leading-snug">
@@ -74,9 +74,9 @@ export async function CatalogueBeaute({ categorie }: { categorie: CategorieBeaut
                       </Link>
                     </h2>
                     <p className="mt-0.5 text-[0.875rem] text-muted-foreground">{langue === "fr" ? m.resume : m.en.resume}</p>
-                    <p className="mt-1.5 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-accent-strong group-hover:underline">
+                    <p className="mt-1.5 text-[0.9375rem] font-semibold text-accent-strong group-hover:underline">
                       {b.trouverModele}
-                      <ArrowRightIcon aria-hidden="true" className="size-4" />
+                      <ArrowRightIcon aria-hidden="true" className="ml-1 inline size-4 align-[-0.2em]" />
                     </p>
                   </li>
                 )

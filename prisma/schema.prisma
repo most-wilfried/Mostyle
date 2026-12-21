@@ -33,6 +33,10 @@ model User {
   /// "homme", "femme" ou vide (non précisé). Sert aux suggestions.
   genre         String?
   ville         String?
+  /// Langue des e-mails et des notifications : "fr" ou "en" (celle de l'inscription, puis celle du site).
+  langue        String    @default("fr")
+  /// E-mails de notification (demandes, rendez-vous…). Les codes de compte partent toujours.
+  emailsNotifications Boolean @default(true)
 
   sessions      Session[]
   accounts      Account[]

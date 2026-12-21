@@ -40,9 +40,9 @@ function rafraichir(dossierId?: string) {
   if (dossierId) revalidatePath(`/[lang]/admin/verifications/${dossierId}`, "page")
 }
 
-function prevenir(destinataires: { id: string; prenom: string; email: string; telephone: string | null }[], modele: ModeleNotification, chemin: string) {
+function prevenir(destinataires: { id: string; prenom: string; email: string; telephone: string | null }[], modele: ModeleNotification, chemin: string, nom?: string) {
   after(async () => {
-    for (const d of destinataires) await notifier(d, modele, chemin)
+    for (const d of destinataires) await notifier(d, modele, chemin, { nom })
   })
 }
 
@@ -109,7 +109,7 @@ export async function envoyerDossier(d: FormData): Promise<ResultatVerification>
     prisma.dossierVerification.update({ where: { id: c.dossier.id }, data: { statut: "envoye", envoyeLe: new Date() } }),
     prisma.messageDossier.create({ data: { dossierId: c.dossier.id, auteurId: c.u.id, auteurNom: nom, type: "envoye", texte: "" } }),
   ])
-  prevenir(await equipe(), "dossier_envoye", `/admin/verifications/${c.dossier.id}`)
+  prevenir(await equipe(), "dossier_envoye", `/admin/verifications/${c.dossier.id}`, nom)
   rafraichir(c.dossier.id)
   return { ok: true }
 }
@@ -121,7 +121,7 @@ export async function ecrireEquipe(texte: string): Promise<ResultatVerification>
   if (!propre) return { erreur: "vide" }
   const nom = c.u.professionnel?.nomSalon ?? `${c.u.prenom} ${c.u.nom}`
   await prisma.messageDossier.create({ data: { dossierId: c.dossier.id, auteurId: c.u.id, auteurNom: nom, texte: propre } })
-  prevenir(await equipe(), "dossier_message", `/admin/verifications/${c.dossier.id}`)
+  prevenir(await equipe(), "dossier_message", `/admin/verifications/${c.dossier.id}`, nom)
   rafraichir(c.dossier.id)
   return { ok: true }
 }

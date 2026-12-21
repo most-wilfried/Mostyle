@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 
 import { estService } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
-import { notifier, type ModeleNotification } from "@/lib/notifications"
+import { notifier, type DetailsNotification, type ModeleNotification } from "@/lib/notifications"
 import { demandesConfirmees, demandesEnDiscussion } from "@/lib/demandes"
 import { indisponibilite } from "@/lib/disponibilites"
 import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
@@ -35,10 +35,13 @@ async function participant(conversationId: string) {
 }
 
 /** Prévient l'autre personne (WhatsApp + e-mail) après la réponse, sans la ralentir. */
-function prevenir(userId: string, modele: ModeleNotification, conversationId: string) {
+/** Nom montré dans une notification : le nom du salon pour un(e) pro, sinon le prénom. */
+const nomAffiche = (u: { prenom: string; professionnel: { nomSalon: string | null } | null }) => u.professionnel?.nomSalon ?? u.prenom
+
+function prevenir(userId: string, modele: ModeleNotification, conversationId: string, details?: DetailsNotification) {
   after(async () => {
     const u = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, prenom: true, email: true, telephone: true } })
-    if (u) await notifier(u, modele, `/messages/${conversationId}`)
+    if (u) await notifier(u, modele, `/messages/${conversationId}`, details)
   })
 }
 
@@ -82,7 +85,7 @@ export async function demanderRealisation(d: FormData) {
     update: { majLe: new Date() },
   })
   await prisma.message.create({ data: { conversationId: conv.id, auteurId: u.id, type: "realisation", texte: r.id } })
-  prevenir(r.professionnel.userId, "nouveau_message", conv.id)
+  prevenir(r.professionnel.userId, "nouveau_message", conv.id, { nom: nomAffiche(u) })
   redirect(lien(langue, `/messages/${conv.id}?proposer=${encodeURIComponent(r.service)}`))
 }
 
@@ -96,7 +99,7 @@ export async function envoyerMessage(conversationId: string, texte: string): Pro
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
   ])
   await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
-  prevenir(autre(p), "nouveau_message", conversationId)
+  prevenir(autre(p), "nouveau_message", conversationId, { nom: nomAffiche(p.u) })
   rafraichir(conversationId)
   return { ok: true }
 }
@@ -118,7 +121,7 @@ export async function envoyerImage(conversationId: string, d: FormData): Promise
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
   ])
   await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
-  prevenir(autre(p), "nouveau_message", conversationId)
+  prevenir(autre(p), "nouveau_message", conversationId, { nom: nomAffiche(p.u) })
   rafraichir(conversationId)
   return { ok: true }
 }
@@ -167,7 +170,7 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
   })
   await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   // Client → professionnel : « nouvelle demande ». Professionnel → client : « rendez-vous proposé ».
-  prevenir(autre(p), p.u.id === p.conv.clientId ? "nouvelle_demande" : "rdv_propose", conversationId)
+  prevenir(autre(p), p.u.id === p.conv.clientId ? "nouvelle_demande" : "rdv_propose", conversationId, { nom: nomAffiche(p.u), prestation: v.prestation, date: v.debut, avecHeure: true, prix: v.prix })
   rafraichir(conversationId)
   return { ok: true }
 }
@@ -208,7 +211,7 @@ export async function contreProposer(rendezVousId: string, r: Proposition): Prom
   })
   if (!fait) return { erreur: "interdit" }
   await demandesEnDiscussion(rdv.conversationId, p.u.id, rdv.professionnelId)
-  prevenir(autre(p), "rdv_propose", rdv.conversationId)
+  prevenir(autre(p), "rdv_propose", rdv.conversationId, { nom: nomAffiche(p.u), prestation: v.prestation, date: v.debut, avecHeure: true, prix: v.prix })
   rafraichir(rdv.conversationId)
   return { ok: true }
 }
@@ -241,7 +244,7 @@ export async function repondreRendezVous(rendezVousId: string, decision: Decisio
   ])
   if (decision === "confirmer") {
     await demandesConfirmees(rdv.conversationId)
-    prevenir(rdv.proposePar, "rdv_confirme", rdv.conversationId)
+    prevenir(rdv.proposePar, "rdv_confirme", rdv.conversationId, { nom: nomAffiche(p.u), prestation: rdv.prestation, date: rdv.debut, avecHeure: true, prix: rdv.prix })
   }
   rafraichir(rdv.conversationId)
   return { ok: true }

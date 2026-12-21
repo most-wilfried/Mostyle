@@ -12,7 +12,7 @@ import { GENRES, normaliserTelephone } from "@/lib/validation"
 
 /*
  * Compte de la personne connectée. Modifiables : prénom, nom, téléphone, genre, ville,
- * mot de passe. Non modifiables ici : l'adresse e-mail (il faudra la revérifier) et le rôle.
+ * mot de passe. L'adresse e-mail se change avec un code (src/app/actions/codes-email.ts) ; le rôle, jamais ici.
  */
 
 export type ResultatCompte = { ok?: boolean; erreur?: "acces" | "formulaire" | "telephone" | "motDePasseActuel" | "regles" | "confirmation" | "tropDeTentatives" }

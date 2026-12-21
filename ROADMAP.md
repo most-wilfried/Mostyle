@@ -99,7 +99,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 ### 8. Compléter les comptes
 - [ ] Améliorer les écrans créés à l'étape 2 bis
-- [ ] Vérification de l'adresse et mot de passe oublié, avec un service d'e-mail
+- [x] Vérification de l'adresse par un code à 6 chiffres, mot de passe oublié, changement d'adresse, e-mails de notification (Brevo) avec nom, prestation et date, réglage des e-mails dans Mon compte
 
 ### 9. Espace client
 - [x] « Mes demandes » : statut de chaque demande, annulation

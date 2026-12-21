@@ -58,11 +58,21 @@ export function FormulaireConnexion() {
           {f.connexion.expiree}
         </p>
       )}
+      {params.get("motDePasse") === "change" && (
+        <p role="status" className="rounded-xl border border-mint-strong/30 bg-mint px-4 py-3 text-[0.9375rem] font-medium text-foreground">
+          {t.codesEmail.motDePasse.reussi}
+        </p>
+      )}
       <AvisDemonstration>{f.connexion.avis}</AvisDemonstration>
       <Champ id="email" label={f.email} erreur={erreurs.email}>
         <Input id="email" name="email" type="email" autoComplete="email" aria-invalid={!!erreurs.email} aria-describedby={erreurs.email ? "email-erreur" : undefined} />
       </Champ>
-      <ChampMotDePasse id="motDePasse" name="motDePasse" label={f.motDePasse} autoComplete="current-password" valeur={motDePasse} onChange={setMotDePasse} erreur={erreurs.motDePasse} />
+      <div className="space-y-1">
+        <ChampMotDePasse id="motDePasse" name="motDePasse" label={f.motDePasse} autoComplete="current-password" valeur={motDePasse} onChange={setMotDePasse} erreur={erreurs.motDePasse} />
+        <LienLocal href="/mot-de-passe-oublie" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-accent-strong underline-offset-4 hover:underline">
+          {t.codesEmail.motDePasse.lien}
+        </LienLocal>
+      </div>
       {erreurServeur && (
         <p role="alert" className="animate-in rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[0.9375rem] font-medium text-destructive duration-300 fade-in-0">
           {erreurServeur}

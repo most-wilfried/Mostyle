@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { EyeIcon, ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon } from "lucide-react"
 
+import { ChangementEmail, ReglageEmails } from "@/components/comptes-codes/reglages-email"
 import { FormulaireInformations, FormulaireMotDePasse } from "@/components/compte/formulaires-compte"
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement } from "@/components/espace/blocs"
@@ -35,7 +36,7 @@ async function Contenu() {
   const t = await getDictionnaire()
   const c = t.compte
   const u = await exigerUtilisateur(langue, "/compte")
-  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true } })])
+  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true, emailsNotifications: true } })])
   const depuis = cree ? new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "long" }).format(cree.createdAt) : ""
 
   const raccourcis = [
@@ -87,6 +88,7 @@ async function Contenu() {
           <p className="text-[0.875rem] text-muted-foreground">{c.email}</p>
           <p className="font-semibold break-all">{u.email}</p>
           <p className="mt-1 text-[0.8125rem] text-muted-foreground">{c.emailNonModifiable}</p>
+          <ChangementEmail />
         </div>
         <FormulaireInformations infos={{ prenom: u.prenom, nom: u.nom, telephone: u.telephone, genre: u.genre, ville: u.ville }} />
       </Bloc>
@@ -96,6 +98,10 @@ async function Contenu() {
       </Bloc>
 
       <ActiverNotifications />
+
+      <Bloc id="emails" titre={t.codesEmail.reglages.titre}>
+        <ReglageEmails actif={cree?.emailsNotifications ?? true} />
+      </Bloc>
 
       <Bloc titre={c.donnees}>
         <p className="text-[0.9375rem] text-muted-foreground">{c.donneesTexte}</p>

@@ -8,6 +8,7 @@ import { coiffuresEn } from "@/data/coiffures"
 import { estService, estSpecialite, SPECIALITES, type Deplacement, type Service } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
+import { absencesAVenir } from "@/lib/disponibilites"
 import { prisma } from "@/lib/prisma"
 import { exigerUtilisateur } from "@/lib/session"
 
@@ -60,6 +61,7 @@ async function Contenu({ params, searchParams }: Props) {
       services={services}
       specialites={specialites}
       coiffures={coiffures}
+      absences={(await absencesAVenir(pro.id)).map(({ debut, fin }) => ({ debut, fin }))}
       initial={{
         prestation: prestationInitiale,
         coiffure: coiffureInitiale,

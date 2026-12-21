@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
 import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
+import { minuitCameroun } from "@/lib/disponibilites"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 import { CLIENTELES } from "@/lib/validation"
@@ -16,7 +17,7 @@ import { CLIENTELES } from "@/lib/validation"
  * Chaque action relit la session : on ne modifie jamais un profil désigné par le navigateur.
  */
 
-export type ResultatProfil = { ok?: boolean; erreur?: "acces" | "formulaire" | "photo" | "format" | "prix" | "horaires" }
+export type ResultatProfil = { ok?: boolean; erreur?: "acces" | "formulaire" | "photo" | "format" | "prix" | "horaires" | "absence" }
 
 async function proConnecte() {
   const u = await utilisateurCourant()
@@ -147,6 +148,32 @@ export async function enregistrerHoraires(jours: JourHoraire[]): Promise<Resulta
     prisma.horaire.deleteMany({ where: { professionnelId: c.pro.id } }),
     prisma.horaire.createMany({ data: ouverts.map((j) => ({ professionnelId: c.pro.id, jour: j.jour, debut: j.debut, fin: j.fin })) }),
   ])
+  rafraichir(c.u.id)
+  return { ok: true }
+}
+
+/** Absence (congés, formation…) : du premier au dernier jour inclus, sur 1 an au plus. */
+export async function ajouterAbsence(d: FormData): Promise<ResultatProfil> {
+  const c = await proConnecte()
+  if (!c) return { erreur: "acces" }
+  const jour = /^\d{4}-\d{2}-\d{2}$/
+  const debut = String(d.get("debut") ?? "")
+  const fin = String(d.get("fin") ?? "") || debut
+  const aujourdhui = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10)
+  if (!jour.test(debut) || !jour.test(fin) || fin < debut || fin < aujourdhui) return { erreur: "absence" }
+  const de = minuitCameroun(debut)
+  const a = minuitCameroun(fin)
+  if (Number.isNaN(de.getTime()) || Number.isNaN(a.getTime()) || a.getTime() - de.getTime() > 366 * 86400_000) return { erreur: "absence" }
+  if ((await prisma.absence.count({ where: { professionnelId: c.pro.id, fin: { gte: new Date() } } })) >= 20) return { erreur: "absence" }
+  await prisma.absence.create({ data: { professionnelId: c.pro.id, debut: de, fin: a, motif: String(d.get("motif") ?? "").trim().slice(0, 80) || null } })
+  rafraichir(c.u.id)
+  return { ok: true }
+}
+
+export async function supprimerAbsence(id: string): Promise<ResultatProfil> {
+  const c = await proConnecte()
+  if (!c) return { erreur: "acces" }
+  await prisma.absence.deleteMany({ where: { id, professionnelId: c.pro.id } })
   rafraichir(c.u.id)
   return { ok: true }
 }

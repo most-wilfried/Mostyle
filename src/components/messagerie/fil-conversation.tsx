@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, ClipboardListIcon, HeartHandshakeIcon, ImagePlusIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, ArrowLeftRightIcon, BellRingIcon, CalendarCheckIcon, CalendarPlusIcon, CheckIcon, ClipboardListIcon, HeartHandshakeIcon, ImagePlusIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react"
 
-import { envoyerImage, envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
+import { contreProposer, envoyerImage, envoyerMessage, marquerLus, proposerRendezVous, repondreRendezVous, envoyerRappel } from "@/app/actions/messagerie"
 import { BoutonFermer } from "@/components/demandes/actions-demande"
 import { PastilleStatut, ResumeDemande } from "@/components/demandes/resume-demande"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import type { Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
 import type { DemandeFil } from "@/lib/demandes"
+import { maintenantCameroun, type Plage } from "@/lib/horaires"
 import { reduirePhoto } from "@/lib/image-navigateur"
 import { fcfa } from "@/lib/site"
 import { accorderVous, cn } from "@/lib/utils"
@@ -78,12 +79,19 @@ type Props = {
   demandes: Record<string, DemandeFil>
   /** Vrai pour le ou la professionnel(le) de la conversation. */
   estPro: boolean
+  /** Repères pour fixer un prix : tarifs du ou de la pro et budget de la dernière demande ouverte. */
+  reperes: Reperes
+  /** Horaires et absences du ou de la pro, pour prévenir d'un créneau inhabituel. */
+  horaires: Plage[]
+  absences: { debut: string; fin: string }[]
 }
+
+export type Reperes = { tarifs: { service: string; libelle: string; prixMin: number; prixMax: number | null; type: string }[]; budget: number | null }
 
 const FUSEAU = "Africa/Douala"
 const INTERVALLE = 5000
 
-export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux, realisations, lienPro, proposerInitial, demandes, estPro }: Props) {
+export function FilConversation({ conversationId, moiId, nomAutre, messages, services, lieux, realisations, lienPro, proposerInitial, demandes, estPro, reperes, horaires, absences }: Props) {
   const { langue, t } = useLangue()
   const m = t.messagerie
   const router = useRouter()
@@ -93,6 +101,8 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
   const [enCours, demarrer] = useTransition()
   const [formRdv, setFormRdv] = useState(!!proposerInitial)
   const [prestationRdv, setPrestationRdv] = useState<Service | undefined>(proposerInitial)
+  // Proposition à laquelle on répond par une contre-proposition (sinon : nouvelle proposition).
+  const [contreDe, setContreDe] = useState<RdvFil | null>(null)
   const [notifie, setNotifie] = useState(false)
   const locale = langue === "fr" ? "fr-FR" : "en-GB"
   const dateHeure = (iso: string) =>
@@ -175,6 +185,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                           type="button"
                           onClick={() => {
                             setPrestationRdv(dem.prestation as Service)
+                            setContreDe(null)
                             setFormRdv(true)
                           }}
                         >
@@ -239,7 +250,19 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                   {msg.type === "rappel" ? <BellRingIcon aria-hidden="true" className="mr-1 inline size-3.5" /> : <CalendarCheckIcon aria-hidden="true" className="mr-1 inline size-3.5" />}
                   <span className="font-semibold">{auteur}</span> {evenement} · {heure(msg.creeLe)}
                 </p>
-                {derniereCarte && <CarteRdv rdv={msg.rdv} moiId={moiId} dateHeure={dateHeure} enCours={enCours} agir={agir} />}
+                {derniereCarte && (
+                  <CarteRdv
+                    rdv={msg.rdv}
+                    moiId={moiId}
+                    dateHeure={dateHeure}
+                    enCours={enCours}
+                    agir={agir}
+                    onContre={() => {
+                      setContreDe(msg.rdv)
+                      setFormRdv(true)
+                    }}
+                  />
+                )}
               </li>
             )
           }
@@ -273,17 +296,26 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
       )}
       {formRdv ? (
         <FormulaireRdv
+          key={contreDe?.id ?? "nouveau"}
           initial={prestationRdv}
+          depart={contreDe}
           services={services}
           lieux={lieux}
           enCours={enCours}
-          onAnnuler={() => setFormRdv(false)}
+          reperes={reperes}
+          horaires={horaires}
+          absences={absences}
+          onAnnuler={() => {
+            setFormRdv(false)
+            setContreDe(null)
+          }}
           onProposer={(p) =>
             demarrer(async () => {
-              const r = await proposerRendezVous(conversationId, p)
+              const r = contreDe ? await contreProposer(contreDe.id, p) : await proposerRendezVous(conversationId, p)
               if (r.erreur) return afficherErreur(r.erreur)
               setErreur(null)
               setFormRdv(false)
+              setContreDe(null)
               setNotifie(true)
               router.refresh()
             })
@@ -355,21 +387,24 @@ function CarteRdv({
   dateHeure,
   enCours,
   agir,
+  onContre,
 }: {
   rdv: RdvFil
   moiId: string
   dateHeure: (iso: string) => string
   enCours: boolean
   agir: (a: () => Promise<{ erreur?: string }>) => void
+  onContre: () => void
 }) {
   const { langue, t } = useLangue()
   const m = t.messagerie
   const peutRepondre = rdv.statut === "propose" && rdv.proposePar !== moiId
   const peutAnnuler = rdv.statut === "propose" || rdv.statut === "confirme"
   const peutTerminer = rdv.statut === "confirme" && rdv.professionnelId === moiId
-  const couleur = { propose: "bg-sky", confirme: "bg-mint", refuse: "bg-rose-soft", annule: "bg-muted", termine: "bg-muted" }[rdv.statut] ?? "bg-muted"
+  const couleur = { propose: "bg-sky", confirme: "bg-mint", refuse: "bg-rose-soft", annule: "bg-muted", termine: "bg-muted", remplace: "bg-muted" }[rdv.statut] ?? "bg-muted"
+  const remplace = rdv.statut === "remplace"
   return (
-    <div className="mx-auto mt-2 w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-soft">
+    <div className={cn("mx-auto mt-2 w-full max-w-md rounded-2xl border border-border p-4", remplace ? "bg-muted/40" : "bg-card shadow-soft")}>
       <div className="flex items-center justify-between gap-2">
         <p className="font-bold">{t.services.noms[rdv.prestation as Service] ?? rdv.prestation}</p>
         <span className={cn("rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold", couleur)}>{m.statuts[rdv.statut as keyof typeof m.statuts] ?? rdv.statut}</span>
@@ -379,8 +414,9 @@ function CarteRdv({
       </p>
       <p className="text-[0.875rem] text-muted-foreground">
         {m.lieux[rdv.lieu as "salon" | "domicile"]}
-        {rdv.prix !== null && <> · {fcfa(rdv.prix, langue)}</>} · {m.heureCameroun}
+        {rdv.prix !== null && <> · <span className={remplace ? "line-through" : "font-semibold text-foreground"}>{fcfa(rdv.prix, langue)}</span></>} · {m.heureCameroun}
       </p>
+      {remplace && <p className="mt-2 text-[0.8125rem] text-muted-foreground">{m.remplaceePar}</p>}
       {rdv.statut === "propose" && rdv.proposePar === moiId && <p className="mt-2 text-[0.8125rem] text-muted-foreground">{m.attente}</p>}
       {(peutRepondre || peutAnnuler || peutTerminer) && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -388,6 +424,12 @@ function CarteRdv({
             <Button size="sm" disabled={enCours} onClick={() => agir(() => repondreRendezVous(rdv.id, "confirmer"))}>
               <CheckIcon aria-hidden="true" />
               {m.confirmer}
+            </Button>
+          )}
+          {peutRepondre && (
+            <Button size="sm" variant="outline" disabled={enCours} onClick={onContre}>
+              <ArrowLeftRightIcon aria-hidden="true" />
+              {m.contreProposer}
             </Button>
           )}
           {peutRepondre && (
@@ -418,24 +460,57 @@ function CarteRdv({
   )
 }
 
+/** Jour « AAAA-MM-JJ » et heure « HH:MM » au Cameroun (UTC+1) d'une date ISO. */
+const enCameroun = (iso: string) => {
+  const t = new Date(new Date(iso).getTime() + 60 * 60 * 1000).toISOString()
+  return { date: t.slice(0, 10), heure: t.slice(11, 16) }
+}
+
 function FormulaireRdv({
   initial,
+  depart,
   services,
   lieux,
   enCours,
+  reperes,
+  horaires,
+  absences,
   onAnnuler,
   onProposer,
 }: {
   initial?: Service
+  /** Proposition reçue : le formulaire devient une contre-proposition, déjà rempli. */
+  depart: RdvFil | null
   services: Service[]
   lieux: ("salon" | "domicile")[]
   enCours: boolean
+  reperes: Reperes
+  horaires: Plage[]
+  absences: { debut: string; fin: string }[]
   onAnnuler: () => void
   onProposer: (p: { prestation: string; date: string; heure: string; duree: number; lieu: string; prix: string }) => void
 }) {
-  const { t } = useLangue()
+  const { langue, t } = useLangue()
   const m = t.messagerie
   const champ = "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20"
+  const debutDepart = depart ? enCameroun(depart.debut) : null
+  const [prestation, setPrestation] = useState<string>(depart?.prestation ?? initial ?? services[0])
+  const [date, setDate] = useState(debutDepart?.date ?? "")
+  const [heure, setHeure] = useState(debutDepart?.heure ?? "")
+  const tarifs = reperes.tarifs.filter((r) => r.service === prestation)
+
+  // Avertissement (le serveur, lui, refuse seulement les absences et les créneaux déjà pris).
+  let alerte: string | null = null
+  if (date) {
+    if (absences.some((a) => a.debut <= date && date <= a.fin)) alerte = m.absentCeJour
+    else if (horaires.length) {
+      const jour = maintenantCameroun(new Date(`${date}T12:00:00+01:00`)).jour
+      const plages = horaires.filter((h) => h.jour === jour)
+      if (!plages.length) alerte = m.ferme
+      else if (heure && !plages.some((h) => h.debut <= heure && heure < h.fin)) alerte = m.horsHoraires
+    }
+  }
+
   return (
     <form
       onSubmit={(e) => {
@@ -452,11 +527,28 @@ function FormulaireRdv({
       }}
       className="animate-in space-y-3 rounded-2xl border border-border bg-card p-4 shadow-soft duration-300 fade-in-0 slide-in-from-bottom-2"
     >
-      <p className="font-bold">{m.proposerRdv}</p>
+      <div>
+        <p className="font-bold">{depart ? m.contreProposition : m.proposerRdv}</p>
+        {depart && <p className="text-[0.875rem] text-muted-foreground">{m.contreAide}</p>}
+      </div>
+      {(tarifs.length > 0 || reperes.budget !== null) && (
+        <div className="rounded-xl bg-sky/50 px-3.5 py-2.5 text-[0.875rem]">
+          <p className="font-semibold">{m.reperes}</p>
+          <ul className="mt-1 space-y-0.5">
+            {tarifs.slice(0, 4).map((r) => (
+              <li key={r.libelle + r.prixMin}>
+                {m.repereTarif.replace("{libelle}", r.libelle).replace("{prix}", `${fcfa(r.prixMin, langue)}${r.prixMax ? ` – ${fcfa(r.prixMax, langue)}` : ""}`)}{" "}
+                <span className="text-muted-foreground">({r.type === "fixe" ? m.prixFixe : m.prixDiscutable})</span>
+              </li>
+            ))}
+            {reperes.budget !== null && <li>{m.repereBudget.replace("{montant}", fcfa(reperes.budget, langue))}</li>}
+          </ul>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.prestation}
-          <select name="prestation" defaultValue={initial} className={champ}>
+          <select name="prestation" value={prestation} onChange={(e) => setPrestation(e.target.value)} className={champ}>
             {services.map((s) => (
               <option key={s} value={s}>
                 {t.services.noms[s]}
@@ -466,7 +558,7 @@ function FormulaireRdv({
         </label>
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.lieu}
-          <select name="lieu" className={champ}>
+          <select name="lieu" defaultValue={depart?.lieu} className={champ}>
             {lieux.map((l) => (
               <option key={l} value={l}>
                 {m.lieux[l]}
@@ -476,25 +568,31 @@ function FormulaireRdv({
         </label>
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.date}
-          <Input name="date" type="date" required />
+          <Input name="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.heure} <span className="font-normal text-muted-foreground">({m.heureCameroun})</span>
-          <Input name="heure" type="time" required step={900} />
+          <Input name="heure" type="time" required step={900} value={heure} onChange={(e) => setHeure(e.target.value)} />
         </label>
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.duree}
-          <Input name="duree" type="number" min={15} max={600} step={15} defaultValue={60} required />
+          <Input name="duree" type="number" min={15} max={600} step={15} defaultValue={depart?.dureeMinutes ?? 60} required />
         </label>
         <label className="space-y-1 text-[0.875rem] font-semibold">
           {m.prix}
-          <Input name="prix" type="number" min={0} step={500} inputMode="numeric" />
+          <Input name="prix" type="number" min={0} step={500} inputMode="numeric" defaultValue={depart?.prix ?? undefined} />
         </label>
       </div>
+      {alerte && (
+        <p role="status" className="flex items-start gap-2 rounded-xl bg-rose-soft px-3.5 py-2.5 text-[0.875rem]">
+          <AlertTriangleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {alerte}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={enCours}>
           {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
-          {m.proposer}
+          {depart ? m.envoyerContre : m.proposer}
         </Button>
         <Button type="button" variant="ghost" onClick={onAnnuler}>
           {m.fermer}

@@ -141,6 +141,7 @@ model Professionnel {
   realisations Realisation[]
   tarifs       Tarif[]
   horaires     Horaire[]
+  absences     Absence[]
 
   @@index([statut])
   @@map("professionnel")
@@ -238,8 +239,10 @@ model RendezVous {
   lieu            String
   /// Prix proposé pour la main-d'œuvre, en FCFA
   prix            Int?
-  /// "propose", "confirme", "refuse", "annule" ou "termine"
+  /// "propose", "confirme", "refuse", "annule", "termine" ou "remplace" (une contre-proposition l'a remplacé)
   statut          String       @default("propose")
+  /// Proposition remplacée par celle-ci (contre-proposition)
+  remplaceId      String?
   dernierRappel   DateTime?
   creeLe          DateTime     @default(now())
   majLe           DateTime     @updatedAt
@@ -366,6 +369,21 @@ model Horaire {
 
   @@unique([professionnelId, jour])
   @@map("horaire")
+}
+
+/// Absence du ou de la professionnel(le) : congés, formation… Aucun rendez-vous ne peut y être proposé.
+model Absence {
+  id              String        @id @default(cuid())
+  professionnelId String
+  professionnel   Professionnel @relation(fields: [professionnelId], references: [id], onDelete: Cascade)
+  /// Premier et dernier jour d'absence (inclus), à minuit heure du Cameroun
+  debut           DateTime
+  fin             DateTime
+  motif           String?
+  creeLe          DateTime      @default(now())
+
+  @@index([professionnelId, fin])
+  @@map("absence")
 }
 
 /// « J'aime » d'une coiffure du catalogue (une fois par compte).

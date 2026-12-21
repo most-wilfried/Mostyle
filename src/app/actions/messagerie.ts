@@ -8,6 +8,7 @@ import { estService } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { notifier, type ModeleNotification } from "@/lib/notifications"
 import { demandesConfirmees, demandesEnDiscussion } from "@/lib/demandes"
+import { indisponibilite } from "@/lib/disponibilites"
 import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
@@ -124,10 +125,10 @@ export async function envoyerImage(conversationId: string, d: FormData): Promise
 
 export type Proposition = { prestation: string; date: string; heure: string; duree: number; lieu: string; prix: string }
 
-/** Propose un rendez-vous. Heure du Cameroun (UTC+1, sans heure d'été). */
-export async function proposerRendezVous(conversationId: string, r: Proposition): Promise<Resultat> {
-  const p = await participant(conversationId)
-  if (!p) return { erreur: "acces" }
+type PropositionValide = { prestation: string; debut: Date; duree: number; lieu: string; prix: number | null }
+
+/** Vérifie une proposition (champs, date à venir, prix), puis la disponibilité du ou de la pro. */
+async function validerProposition(r: Proposition, professionnelId: string, ignorer?: string): Promise<PropositionValide | { erreur: string }> {
   if (!estService(r.prestation) || !["salon", "domicile"].includes(r.lieu)) return { erreur: "formulaire" }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !/^\d{2}:\d{2}$/.test(r.heure)) return { erreur: "date" }
   const debut = new Date(`${r.date}T${r.heure}:00+01:00`)
@@ -135,6 +136,17 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
   const duree = Math.min(Math.max(Math.round(Number(r.duree) || 60), 15), 600)
   const prix = r.prix.trim() ? Math.round(Number(r.prix.replace(/\s/g, ""))) : null
   if (prix !== null && (!Number.isFinite(prix) || prix < 0 || prix > 10_000_000)) return { erreur: "prix" }
+  const occupe = await indisponibilite(professionnelId, debut, duree, ignorer)
+  if (occupe) return { erreur: occupe }
+  return { prestation: r.prestation, debut, duree, lieu: r.lieu, prix }
+}
+
+/** Propose un rendez-vous. Heure du Cameroun (UTC+1, sans heure d'été). */
+export async function proposerRendezVous(conversationId: string, r: Proposition): Promise<Resultat> {
+  const p = await participant(conversationId)
+  if (!p) return { erreur: "acces" }
+  const v = await validerProposition(r, p.conv.professionnelId)
+  if ("erreur" in v) return v
 
   await prisma.$transaction(async (tx) => {
     const rdv = await tx.rendezVous.create({
@@ -143,11 +155,11 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
         clientId: p.conv.clientId,
         professionnelId: p.conv.professionnelId,
         proposePar: p.u.id,
-        prestation: r.prestation,
-        debut,
-        dureeMinutes: duree,
-        lieu: r.lieu,
-        prix,
+        prestation: v.prestation,
+        debut: v.debut,
+        dureeMinutes: v.duree,
+        lieu: v.lieu,
+        prix: v.prix,
       },
     })
     await tx.message.create({ data: { conversationId, auteurId: p.u.id, type: "rendez_vous", texte: "propose", rendezVousId: rdv.id } })
@@ -157,6 +169,47 @@ export async function proposerRendezVous(conversationId: string, r: Proposition)
   // Client → professionnel : « nouvelle demande ». Professionnel → client : « rendez-vous proposé ».
   prevenir(autre(p), p.u.id === p.conv.clientId ? "nouvelle_demande" : "rdv_propose", conversationId)
   rafraichir(conversationId)
+  return { ok: true }
+}
+
+/**
+ * Contre-proposition : la personne qui a reçu une proposition en fait une autre (prix, jour, heure…).
+ * L'ancienne passe « remplacée » ; la nouvelle attend la réponse de l'autre personne.
+ */
+export async function contreProposer(rendezVousId: string, r: Proposition): Promise<Resultat> {
+  const rdv = await prisma.rendezVous.findUnique({ where: { id: rendezVousId } })
+  if (!rdv) return { erreur: "acces" }
+  const p = await participant(rdv.conversationId)
+  if (!p) return { erreur: "acces" }
+  if (rdv.statut !== "propose" || rdv.proposePar === p.u.id) return { erreur: "interdit" }
+  const v = await validerProposition(r, rdv.professionnelId, rdv.id)
+  if ("erreur" in v) return v
+  const fait = await prisma.$transaction(async (tx) => {
+    // Garde contre deux réponses simultanées : seule la première change le statut.
+    const change = await tx.rendezVous.updateMany({ where: { id: rdv.id, statut: "propose" }, data: { statut: "remplace" } })
+    if (!change.count) return false
+    const nouveau = await tx.rendezVous.create({
+      data: {
+        conversationId: rdv.conversationId,
+        clientId: rdv.clientId,
+        professionnelId: rdv.professionnelId,
+        proposePar: p.u.id,
+        prestation: v.prestation,
+        debut: v.debut,
+        dureeMinutes: v.duree,
+        lieu: v.lieu,
+        prix: v.prix,
+        remplaceId: rdv.id,
+      },
+    })
+    await tx.message.create({ data: { conversationId: rdv.conversationId, auteurId: p.u.id, type: "rendez_vous", texte: "contre_propose", rendezVousId: nouveau.id } })
+    await tx.conversation.update({ where: { id: rdv.conversationId }, data: { majLe: new Date() } })
+    return true
+  })
+  if (!fait) return { erreur: "interdit" }
+  await demandesEnDiscussion(rdv.conversationId, p.u.id, rdv.professionnelId)
+  prevenir(autre(p), "rdv_propose", rdv.conversationId)
+  rafraichir(rdv.conversationId)
   return { ok: true }
 }
 
@@ -175,6 +228,11 @@ export async function repondreRendezVous(rendezVousId: string, decision: Decisio
     (decision === "annuler" && (rdv.statut === "propose" || rdv.statut === "confirme")) ||
     (decision === "terminer" && rdv.statut === "confirme" && estPro)
   if (!autorise) return { erreur: "interdit" }
+  // Un autre rendez-vous a pu être confirmé entre-temps sur ce créneau.
+  if (decision === "confirmer") {
+    const occupe = await indisponibilite(rdv.professionnelId, rdv.debut, rdv.dureeMinutes, rdv.id)
+    if (occupe) return { erreur: occupe }
+  }
   const statut = { confirmer: "confirme", refuser: "refuse", annuler: "annule", terminer: "termine" }[decision]
   await prisma.$transaction([
     prisma.rendezVous.update({ where: { id: rdv.id }, data: { statut } }),

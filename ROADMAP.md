@@ -107,12 +107,12 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 ### 10. Chat et négociation, simulés
 - [x] Liste des discussions et conversation
-- [ ] « Proposer un prix », accepter, refuser, contre-proposer
+- [x] « Proposer un prix », accepter, refuser, contre-proposer (prix, jour, heure), avec les repères de prix (tarifs, budget de la demande)
 - [x] Message d'information sur la conservation des échanges
 
 ### 11. Espace professionnel
 - [x] Demandes reçues : nouvelles, en discussion, confirmées, fermées ; répondre ou refuser
-- [ ] Gestion des travaux, des tarifs et des disponibilités
+- [x] Gestion des travaux, des tarifs et des disponibilités : horaires, absences (aucun rendez-vous possible pendant une absence ni sur un créneau déjà confirmé)
 
 ### 12. Espace administrateur
 - [x] Tableau de bord : chiffres clés comparés à la période d'avant, courbes sur 7, 30, 90 jours ou 12 mois (visites, affluence par heure, inscriptions, essais, coût), pages vues, sources, appareils

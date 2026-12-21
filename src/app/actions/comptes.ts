@@ -9,12 +9,16 @@ import { auth } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
-import { CHEMIN_ESPACE, suiteSure } from "@/lib/session"
+import { CHEMIN_ESPACE, journaliser, suiteSure } from "@/lib/session"
 import { CLIENTELES, emailValide, GENRES, normaliserTelephone } from "@/lib/validation"
 
 /* Après une connexion, une inscription ou une déconnexion, le navigateur recharge
    complètement la page cible : l'en-tête et toutes les pages relisent la nouvelle session. */
-export type ResultatAction = { erreur: string; cible?: undefined } | { cible: string; erreur?: undefined }
+export type ResultatAction =
+  | { erreur: string; cible?: undefined; deuxFacteurs?: undefined }
+  | { cible: string; erreur?: undefined; deuxFacteurs?: undefined }
+  /** Mot de passe correct, mais le compte demande aussi le code à 6 chiffres. */
+  | { deuxFacteurs: true; erreur?: undefined; cible?: undefined }
 
 const texte = (d: FormData, cle: string, max = 120) => String(d.get(cle) ?? "").trim().slice(0, max)
 const langueDe = (d: FormData): Langue => {
@@ -40,6 +44,10 @@ export async function seConnecter(d: FormData): Promise<ResultatAction> {
   let userId: string
   try {
     const r = await auth.api.signInEmail({ body: { email, password: motDePasse }, headers: await headers() })
+    if ("twoFactorRedirect" in r && r.twoFactorRedirect) {
+      effacer(cleCompte)
+      return { deuxFacteurs: true }
+    }
     userId = r.user.id
   } catch {
     noterEssai(cleIp)
@@ -47,12 +55,50 @@ export async function seConnecter(d: FormData): Promise<ResultatAction> {
     return { erreur: e.identifiants } // même message, que l'adresse existe ou non
   }
   effacer(cleCompte)
+  return { cible: await cibleApresConnexion(userId, langue, d) }
+}
+
+async function cibleApresConnexion(userId: string, langue: Langue, d: FormData) {
   const [utilisateur, pro] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
     prisma.professionnel.findUnique({ where: { userId }, select: { id: true } }),
   ])
   const espace = utilisateur?.role === "administrateur" ? "admin" : pro ? "pro" : "client"
-  return { cible: lien(langue, suiteSure(d.get("suite")) ?? CHEMIN_ESPACE[espace]) }
+  return lien(langue, suiteSure(d.get("suite")) ?? CHEMIN_ESPACE[espace])
+}
+
+/**
+ * Deuxième étape de la connexion : le code à 6 chiffres de l'application d'authentification,
+ * ou un code de secours (utilisable une seule fois). Le jeton de la première étape vit 10 minutes.
+ */
+export async function verifierCodeConnexion(d: FormData): Promise<ResultatAction> {
+  const langue = langueDe(d)
+  const e = dictionnaire(langue).formulaires.erreurs
+  const secours = d.get("secours") === "1"
+  const brut = texte(d, "code", 20).replace(/[\s-]/g, "")
+  // Codes de secours au format « abcde-FGHIJ » (majuscules et minuscules comptent) : le tiret est remis à sa place.
+  const code = secours && brut.length === 10 ? `${brut.slice(0, 5)}-${brut.slice(5)}` : brut
+  const cleIp = await cleClient("deux-facteurs")
+  if (estBloque(cleIp, 10, 900)) return { erreur: e.tropDeTentatives }
+  if (secours ? !/^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$/.test(code) : !/^\d{6}$/.test(code)) {
+    noterEssai(cleIp)
+    return { erreur: e.codeDeuxFacteurs }
+  }
+  let userId: string
+  try {
+    const h = await headers()
+    const r = secours
+      ? await auth.api.verifyBackupCode({ body: { code, trustDevice: false }, headers: h })
+      : await auth.api.verifyTOTP({ body: { code, trustDevice: false }, headers: h })
+    userId = r.user.id
+  } catch {
+    noterEssai(cleIp)
+    return { erreur: e.codeDeuxFacteurs }
+  }
+  effacer(cleIp)
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, prenom: true, nom: true, role: true } })
+  if (u?.role === "administrateur") await journaliser(u, "connexion", undefined, secours ? "code de secours" : "code de l'application")
+  return { cible: await cibleApresConnexion(userId, langue, d) }
 }
 
 export async function sInscrire(d: FormData): Promise<ResultatAction> {

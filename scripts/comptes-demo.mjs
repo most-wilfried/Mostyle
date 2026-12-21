@@ -19,7 +19,7 @@ const MOT_DE_PASSE = "12345678"
 const COMPTES = [
   { email: "client@gmail.com", prenom: "Junior", nom: "Démo", telephone: "+237677000001", genre: "homme", ville: "Douala", role: "utilisateur", connexion: true },
   { email: "professionnel@gmail.com", prenom: "Kévin", nom: "Démo", telephone: "+237677000002", genre: "homme", ville: "Douala", role: "utilisateur", connexion: true,
-    pro: { nomSalon: "Kévin Barber (démo)", services: ["barbier", "coiffure"], deplacement: "les-deux", clientele: "hommes", quartier: "Akwa",
+    pro: { nomSalon: "Kévin Barber (démo)", services: ["barbier", "coiffure"], specialites: ["degrades", "contours-motifs", "barbe"], deplacement: "les-deux", clientele: "hommes", quartier: "Akwa",
       presentation: "Dégradés, contours, barbe et twists. Au salon à Akwa, ou chez vous à Douala.",
       realisations: [
         ["Dégradé américain", "barbier", "degrade-americain", 2500],
@@ -30,7 +30,7 @@ const COMPTES = [
   { email: "admin@gmail.com", prenom: "Admin", nom: "Mostyle", telephone: "+237677000003", genre: null, ville: "Douala", role: "administrateur", connexion: true },
   // Professionnelles fictives sans mot de passe (impossible de s'y connecter), pour les suggestions.
   { email: "awa.demo@exemple.invalid", prenom: "Awa", nom: "Démo", telephone: null, genre: "femme", ville: "Douala", role: "utilisateur", connexion: false,
-    pro: { nomSalon: "Awa Tresses (démo)", services: ["coiffure"], deplacement: "domicile", clientele: "tous", quartier: "Bonapriso",
+    pro: { nomSalon: "Awa Tresses (démo)", services: ["coiffure"], specialites: ["tresses", "vanilles-twists", "cheveux-naturels"], deplacement: "domicile", clientele: "tous", quartier: "Bonapriso",
       presentation: "Tresses, twists et nattes collées, pour elle comme pour lui.",
       realisations: [
         ["Box braids moyennes", "coiffure", "box-braids", 12000],
@@ -39,7 +39,7 @@ const COMPTES = [
         ["Tresses fulani", "coiffure", "tresses-fulani", 10000],
       ] } },
   { email: "grace.demo@exemple.invalid", prenom: "Grâce", nom: "Démo", telephone: null, genre: "femme", ville: "Douala", role: "utilisateur", connexion: false,
-    pro: { nomSalon: "Grâce Nails (démo)", services: ["manucure", "ongles", "pedicure"], deplacement: "salon", clientele: "femmes", quartier: "Bali",
+    pro: { nomSalon: "Grâce Nails (démo)", services: ["manucure", "ongles", "pedicure"], specialites: ["semi-permanent", "gel", "nail-art", "soin-pieds"], deplacement: "salon", clientele: "femmes", quartier: "Bali",
       presentation: "Pose gel, capsules et nail art." } },
 ]
 
@@ -87,9 +87,9 @@ try {
       )
     if (c.pro)
       await client.query(
-        `insert into professionnel (id, "userId", "nomSalon", services, deplacement, clientele, ville, quartier, presentation, statut, "majLe")
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'actif', now())`,
-        [(c.proId = randomUUID()), id, c.pro.nomSalon, c.pro.services, c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation],
+        `insert into professionnel (id, "userId", "nomSalon", services, specialites, deplacement, clientele, ville, quartier, presentation, statut, "majLe")
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'actif', now())`,
+        [(c.proId = randomUUID()), id, c.pro.nomSalon, c.pro.services, c.pro.specialites ?? [], c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation],
       )
     // Réalisations d'exemple : photos Unsplash du catalogue (public/coiffures, créditées dans
     // src/data/photos-coiffures.json), copiées dans stockage/ comme une vraie réalisation.

@@ -3,15 +3,15 @@
 import { useState, useTransition, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { CameraIcon, CheckCircle2Icon, CheckIcon, HouseIcon, LoaderCircleIcon, PencilIcon, PlusIcon, StoreIcon, Trash2Icon, UsersIcon } from "lucide-react"
+import { CameraIcon, CheckCircle2Icon, HouseIcon, LoaderCircleIcon, PencilIcon, PlusIcon, StoreIcon, Trash2Icon, UsersIcon } from "lucide-react"
 
 import { enregistrerHoraires, enregistrerInformations, enregistrerTarif, envoyerPhotoProfil, supprimerTarif, type JourHoraire, type ResultatProfil } from "@/app/actions/profil-pro"
 import { Champ } from "@/components/formulaires/champ"
 import { ChoixSegmente } from "@/components/formulaires/choix-segmente"
-import { ICONES_SERVICES } from "@/components/services/icone-service"
+import { ChoixPrestations } from "@/components/professionnels/choix-prestations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SERVICES, type Deplacement, type Service } from "@/data/services"
+import { type Deplacement, type Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
 import { ORDRE_JOURS } from "@/lib/horaires"
 import { reduirePhoto } from "@/lib/image-navigateur"
@@ -23,6 +23,7 @@ export type Profil = {
   presentation: string | null
   photo: string | null
   services: Service[]
+  specialites: string[]
   deplacement: Deplacement
   clientele: Clientele
   ville: string
@@ -160,25 +161,7 @@ function Informations({ profil }: { profil: Profil }) {
             className="w-full rounded-lg border border-input bg-card px-4 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20"
           />
         </Champ>
-        <fieldset>
-          <legend className="text-[0.9375rem] font-semibold">{fi.prestations}</legend>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {SERVICES.map((service) => {
-              const Icone = ICONES_SERVICES[service]
-              return (
-                <label
-                  key={service}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.875rem] font-medium transition-colors duration-200 hover:border-input has-[:checked]:border-accent-strong has-[:checked]:bg-sky has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20"
-                >
-                  <input type="checkbox" name="prestations" value={service} defaultChecked={profil.services.includes(service)} className="peer sr-only" />
-                  <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground peer-checked:hidden" />
-                  <CheckIcon aria-hidden="true" className="hidden size-4 shrink-0 text-accent-strong peer-checked:block" />
-                  {t.services.noms[service]}
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
+        <ChoixPrestations services={profil.services} specialites={profil.specialites} modification />
         <ChoixSegmente<Deplacement>
           name="deplacement"
           legende={fi.deplacement}

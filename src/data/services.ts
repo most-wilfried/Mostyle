@@ -63,3 +63,43 @@ export function vuesPour(service: Service): Vue[] {
   if (service === "pedicure") return ["pied"]
   return ["face"]
 }
+
+/**
+ * Spécialités, prestation par prestation (facultatives, plusieurs possibles).
+ * Elles servent à montrer d'abord les bonnes personnes : une demande de tresses va d'abord à qui fait des tresses.
+ * Chaque clé est unique sur tout le site ; les noms sont dans les dictionnaires (t.specialites).
+ */
+export const SPECIALITES = {
+  coiffure: ["tresses", "vanilles-twists", "locks", "tissages-perruques", "cheveux-naturels", "lissage-defrisage", "coupes-femme", "coiffure-evenement"],
+  barbier: ["degrades", "contours-motifs", "barbe", "rasage", "coupe-enfant"],
+  manucure: ["vernis-classique", "semi-permanent", "soin-mains"],
+  pedicure: ["soin-pieds", "vernis-pieds", "pieds-abimes"],
+  ongles: ["gel", "capsules", "resine-acrylique", "nail-art", "french"],
+  maquillage: ["maquillage-jour", "maquillage-soiree", "maquillage-mariee", "maquillage-shooting"],
+  microblading: ["microblading", "microshading", "sourcils-fil", "teinture-sourcils", "restructuration-sourcils"],
+  cils: ["extensions-cil-a-cil", "volume-russe", "rehaussement-cils", "teinture-cils"],
+  "soins-visage": ["nettoyage-visage", "anti-taches", "hydratation", "soin-acne"],
+  epilation: ["epilation-cire", "epilation-fil", "epilation-sucre"],
+  massage: ["massage-relaxant", "massage-sportif", "massage-prenatal", "gommage-corps"],
+} as const satisfies Record<Service, readonly string[]>
+
+export type Specialite = (typeof SPECIALITES)[Service][number]
+
+const TOUTES_SPECIALITES = new Set<string>(Object.values(SPECIALITES).flat())
+export const estSpecialite = (v: string | null | undefined): v is Specialite => !!v && TOUTES_SPECIALITES.has(v)
+
+/** Garde seulement les spécialités connues qui appartiennent aux prestations choisies. */
+export function specialitesValides(choix: string[], services: readonly string[]): Specialite[] {
+  const permises = new Set<string>(services.filter(estService).flatMap((s) => SPECIALITES[s]))
+  return [...new Set(choix)].filter((s): s is Specialite => estSpecialite(s) && permises.has(s))
+}
+
+/** Spécialités connues, dans l'ordre de la liste (pour un affichage stable). */
+export function specialitesOrdonnees(liste: readonly string[]): Specialite[] {
+  return (Object.values(SPECIALITES).flat() as Specialite[]).filter((s) => liste.includes(s))
+}
+
+/** La prestation à laquelle une spécialité appartient. */
+export function serviceDeSpecialite(s: Specialite): Service {
+  return SERVICES.find((service) => (SPECIALITES[service] as readonly string[]).includes(s))!
+}

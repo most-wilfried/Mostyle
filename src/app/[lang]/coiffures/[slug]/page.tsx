@@ -8,10 +8,10 @@ import { ArrowLeftIcon, ClockIcon, DropletsIcon, ScanFaceIcon, UsersIcon } from 
 import { BoutonJaime } from "@/components/coiffures/jaimes"
 import { VisuelCoiffure } from "@/components/coiffures/visuel-coiffure"
 import { VisionneuseVues } from "@/components/vues/visionneuse-vues"
-import { vuesPour } from "@/data/services"
+import { serviceDeSpecialite, vuesPour } from "@/data/services"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { COIFFURES, formaterDuree, trouverCoiffure } from "@/data/coiffures"
+import { COIFFURES, formaterDuree, specialiteDeCoiffure, trouverCoiffure } from "@/data/coiffures"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { fourchetteFcfa } from "@/lib/site"
@@ -156,7 +156,7 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href={lien(langue, "/professionnels?service=coiffure")}>
+              <Link href={lien(langue, lienPros(coiffure.slug))}>
                 <UsersIcon aria-hidden="true" />
                 {f.trouver}
               </Link>
@@ -165,4 +165,10 @@ async function Fiche({ params }: { params: PageProps<"/[lang]/coiffures/[slug]">
         </div>
       </div>
   )
+}
+
+/* Lien vers les professionnel(le)s : ceux et celles qui pratiquent ce type de coiffure d'abord. */
+function lienPros(slug: string) {
+  const sp = specialiteDeCoiffure(slug)
+  return sp ? `/professionnels?service=${serviceDeSpecialite(sp)}&specialite=${sp}` : "/professionnels?service=coiffure"
 }

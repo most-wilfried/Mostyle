@@ -14,7 +14,7 @@ import { domaineDeService } from "@/lib/essais"
 import { Button } from "@/components/ui/button"
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
 import { VisionneuseVues, type PhotoVue } from "@/components/vues/visionneuse-vues"
-import { estService, recoitAuSalon, seDeplace, vuesPour, type Deplacement, type Service, type Vue } from "@/data/services"
+import { estService, recoitAuSalon, seDeplace, specialitesOrdonnees, vuesPour, type Deplacement, type Service, type Vue } from "@/data/services"
 import { lien } from "@/i18n/config"
 import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { commentairesDe, ontEchange } from "@/lib/commentaires"
@@ -74,6 +74,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .slice(0, 4)
 
+  const specialites = specialitesOrdonnees(pro.specialites)
   return (
     <>
       <div className="border-b border-border bg-sky/40">
@@ -137,6 +138,18 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
           <section>
             <h2 className="text-lg font-bold">{p.presentation}</h2>
             <p className="mt-1 max-w-2xl text-[0.9375rem]">{pro.presentation}</p>
+          </section>
+        )}
+        {specialites.length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold">{t.specialites.titre}</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {specialites.map((s) => (
+                <li key={s} className="rounded-full bg-mint px-3 py-1 text-[0.875rem] font-medium">
+                  {t.specialites.noms[s]}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
         {/* Rubriques vides cachées aux visiteurs ; le ou la titulaire les voit pour penser à les remplir. */}

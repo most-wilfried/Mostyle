@@ -3,6 +3,7 @@
  * affichés comme « indicatifs » et signalés comme exemples.
  */
 
+import type { Specialite } from "@/data/services"
 import type { Langue } from "@/i18n/config"
 
 import PHOTOS from "./photos-coiffures.json"
@@ -616,6 +617,46 @@ export function coiffuresEn(langue: Langue): CoiffureExemple[] {
   if (langue === "fr") return COIFFURES
   return COIFFURES.map((c) => ({ ...c, nom: c.en.nom, resume: c.en.resume, entretien: c.en.entretien }))
 }
+
+/**
+ * Spécialité à chercher chez les professionnel(le)s pour chaque coiffure :
+ * « Trouver un(e) professionnel(le) » montre d'abord les personnes qui la pratiquent.
+ */
+const SPECIALITE_COIFFURE: Partial<Record<string, Specialite>> = {
+  "box-braids": "tresses",
+  "tresses-plaquees-homme": "tresses",
+  "nattes-collees": "tresses",
+  "tresse-classique": "tresses",
+  "knotless-braids": "tresses",
+  "tresses-fulani": "tresses",
+  "couronne-tresses": "tresses",
+  "tresses-perles": "tresses",
+  "twists-homme": "vanilles-twists",
+  vanilles: "vanilles-twists",
+  "twist-out": "vanilles-twists",
+  "bantu-knots": "vanilles-twists",
+  "locks-homme": "locks",
+  "locks-femme": "locks",
+  "tissage-lisse": "tissages-perruques",
+  "afro-volume": "cheveux-naturels",
+  "boucles-naturelles": "cheveux-naturels",
+  "queue-cheveux-crepus": "cheveux-naturels",
+  "longs-lisses": "lissage-defrisage",
+  brushing: "lissage-defrisage",
+  "coupe-courte-femme": "coupes-femme",
+  carre: "coupes-femme",
+  pixie: "coupes-femme",
+  frange: "coupes-femme",
+  "chignon-haut": "coiffure-evenement",
+  "chignon-bas": "coiffure-evenement",
+  "degrade-americain": "degrades",
+  waves: "degrades",
+  "coupe-tondeuse": "degrades",
+  "degrade-motif": "contours-motifs",
+  "barbe-taillee": "barbe",
+}
+
+export const specialiteDeCoiffure = (slug: string): Specialite | null => SPECIALITE_COIFFURE[slug] ?? null
 
 export function trouverCoiffure(slug: string, langue: Langue = "fr") {
   return coiffuresEn(langue).find((c) => c.slug === slug)

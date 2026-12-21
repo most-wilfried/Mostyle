@@ -1236,7 +1236,10 @@ export const fr = {
       ou: "ou",
       continuer: "Continuer avec {nom}",
       bientot: "La connexion avec {nom} arrive bientôt. Pour l'instant, utilisez le formulaire.",
-      completer: "Avec Google, Apple ou Facebook, vous complèterez ensuite votre profil : téléphone et, pour les professionnels, prestations et quartier.",
+      completer: "Avec Google, vous créez un compte client(e) et vous ajoutez ensuite votre téléphone. Pour un compte professionnel, utilisez le formulaire.",
+      enCours: "Ouverture de Google…",
+      erreur: "La connexion avec Google n'a pas abouti. Réessayez, ou utilisez votre adresse e-mail et votre mot de passe.",
+      admin: "Les comptes de l'équipe se connectent avec le mot de passe et le code à deux facteurs.",
     },
     regles: {
       titre: "Votre mot de passe doit contenir :",
@@ -1781,6 +1784,14 @@ export const fr = {
       notificationsAide: "Nouvelles demandes, rendez-vous proposés ou confirmés, décision sur votre dossier. Pour les messages, un e-mail part seulement si aucune notification n'a pu s'afficher sur votre appareil.",
       enregistre: "Réglage enregistré.",
     },
+  },
+  completerProfil: {
+    titreMeta: "Compléter mon profil",
+    titre: "Bienvenue sur Mostyle",
+    intro: "Encore une étape : votre numéro de téléphone, pour que les professionnel(le)s puissent vous joindre.",
+    texte: "Vous êtes connecté(e) avec Google ({email}). Vérifiez votre nom et ajoutez votre téléphone.",
+    bouton: "Enregistrer et continuer",
+    enCours: "Enregistrement…",
   },
 }
 

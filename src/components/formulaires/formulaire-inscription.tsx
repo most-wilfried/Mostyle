@@ -25,7 +25,7 @@ type Erreurs = Partial<
   Record<"nom" | "prenom" | "telephone" | "email" | "motDePasse" | "confirmation" | "conditions" | "prestations" | "autreVille" | "quartier", string>
 >
 
-export function FormulaireInscription() {
+export function FormulaireInscription({ google = false }: { google?: boolean }) {
   const params = useSearchParams()
   const { langue, t } = useLangue()
   const f = t.formulaires
@@ -251,7 +251,7 @@ export function FormulaireInscription() {
         {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
         {enCours ? fi.enCours : fi.bouton}
       </Button>
-      <ConnexionSociale />
+      {role === "client" && <ConnexionSociale google={google} />}
       <p className="text-center text-[0.9375rem] text-muted-foreground">
         {fi.dejaInscrit}{" "}
         <LienLocal href="/connexion" className="font-semibold text-accent-strong underline underline-offset-4">

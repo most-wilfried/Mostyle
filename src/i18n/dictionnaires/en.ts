@@ -1641,9 +1641,16 @@ export const en: Dictionnaire = {
     raisonCompte: "You are receiving this email because an action was made with this address on Mostyle.",
     raisonNotification: "You are receiving this email because you have a Mostyle account.",
     gerer: "Choose the emails I receive",
-    prix: "Proposed price: {prix}.",
+    signature: "See you soon on Mostyle,",
+    securiteTitre: "Security tip",
+    confidentialite: "Your data stays private: your email address is never shown to other members, and we will never ask for your password.",
+    liens: { aide: "Help and contact", confidentialite: "Privacy", conditions: "Terms of use" },
+    details: { prestation: "Service", date: "Date", prix: "Proposed price", de: "From" },
     codes: {
-      validite: "This code is valid for 10 minutes. Do not share it: the Mostyle team will never ask you for it.",
+      validite: "This code is valid for 10 minutes and can be used only once.",
+      securite: "The Mostyle team will never ask you for this code or your password: not by email, phone or WhatsApp. Do not share it with anyone.",
+      apercu: "Your code: {code}. Valid for 10 minutes.",
+      demandeLe: "Requested on {date} (Cameroon time).",
       pasVous: "Didn't request this? Ignore this email: your account stays protected.",
       "email-verification": {
         sujet: "{code} is your Mostyle code",

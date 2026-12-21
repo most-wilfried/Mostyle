@@ -1644,9 +1644,16 @@ export const fr = {
     raisonCompte: "Vous recevez cet e-mail parce qu'une action a été faite avec cette adresse sur Mostyle.",
     raisonNotification: "Vous recevez cet e-mail parce que vous avez un compte sur Mostyle.",
     gerer: "Choisir les e-mails que je reçois",
-    prix: "Prix proposé : {prix}.",
+    signature: "À très vite sur Mostyle,",
+    securiteTitre: "Conseil de sécurité",
+    confidentialite: "Vos données restent privées : votre adresse e-mail n'est jamais montrée aux autres membres, et nous ne vous demanderons jamais votre mot de passe.",
+    liens: { aide: "Aide et contact", confidentialite: "Confidentialité", conditions: "Conditions d'utilisation" },
+    details: { prestation: "Prestation", date: "Date", prix: "Prix proposé", de: "De la part de" },
     codes: {
-      validite: "Ce code est valable 10 minutes. Ne le donnez à personne : l'équipe Mostyle ne vous le demandera jamais.",
+      validite: "Ce code est valable 10 minutes et ne sert qu'une fois.",
+      securite: "L'équipe Mostyle ne vous demandera jamais ce code ni votre mot de passe : ni par e-mail, ni par téléphone, ni sur WhatsApp. Ne le donnez à personne.",
+      apercu: "Votre code : {code}. Valable 10 minutes.",
+      demandeLe: "Demande faite le {date} (heure du Cameroun).",
       pasVous: "Vous n'êtes pas à l'origine de cette demande ? Ignorez cet e-mail : votre compte reste protégé.",
       "email-verification": {
         sujet: "{code} est votre code Mostyle",

@@ -4,6 +4,8 @@ import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { EnTetePage } from "@/components/site/en-tete-page"
+import { Badge } from "@/components/ui/badge"
+import { CATEGORIES_BEAUTE, cheminPhotoBeaute, modelesBeaute } from "@/data/beaute"
 import { COIFFURES } from "@/data/coiffures"
 import { MODELES_ONGLES, modeleOngles } from "@/data/ongles"
 import { lien } from "@/i18n/config"
@@ -25,8 +27,13 @@ export default async function PageModeles() {
   const coiffures = ["box-braids", "waves", "afro-volume"].map((s) => photo(s)).filter((x) => !!x).map((x) => `/coiffures/${x!.fichier}`)
   const ongles = ["bleu-nuit-et-or", "blanc-lait-coeurs", "rouge-classique"].map((s) => `/ongles/${modeleOngles(s)!.photo.fichier}`)
   const categories = [
-    { href: "/coiffures", titre: p.coiffures, texte: p.coiffuresTexte, photos: coiffures, nombre: COIFFURES.length },
-    { href: "/ongles", titre: p.ongles, texte: p.onglesTexte, photos: ongles, nombre: MODELES_ONGLES.length },
+    { href: "/coiffures", titre: p.coiffures, texte: p.coiffuresTexte, photos: coiffures, nombre: COIFFURES.length, essai: true },
+    { href: "/ongles", titre: p.ongles, texte: p.onglesTexte, photos: ongles, nombre: MODELES_ONGLES.length, essai: true },
+    // Maquillage, sourcils, cils : visibles dès qu'ils ont au moins trois photos ; essai pas encore disponible.
+    ...CATEGORIES_BEAUTE.map((c) => {
+      const modeles = modelesBeaute(c)
+      return { href: `/${c}`, titre: p[c], texte: p[`${c}Texte`], photos: modeles.slice(0, 3).map(cheminPhotoBeaute), nombre: modeles.length, essai: false }
+    }).filter((c) => c.photos.length === 3),
   ]
   return (
     <>
@@ -48,7 +55,10 @@ export default async function PageModeles() {
                 </div>
                 <div className="flex flex-1 items-center justify-between gap-3 p-5">
                   <div>
-                    <h2 className="text-xl font-bold">{c.titre}</h2>
+                    <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl font-bold">
+                      {c.titre}
+                      <Badge variant={c.essai ? "simulation" : "bientot"}>{c.essai ? p.essai : p.essaiBientot}</Badge>
+                    </h2>
                     <p className="text-[0.9375rem] text-muted-foreground">
                       {p.nombre.replace("{n}", String(c.nombre))} · {c.texte}
                     </p>

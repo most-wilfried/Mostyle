@@ -53,3 +53,29 @@ Photos téléchargées sur Unsplash, sous la [licence Unsplash](https://unsplash
 | `french-violet-paillettes` | Margarita Yutsaytis | https://unsplash.com/photos/v3-AHQ63Wws |
 | `rouge-classique` | Photo Koala | https://unsplash.com/photos/EXVM7w4b_lo |
 | `hiver-arbres-flocons` | Zain Ali | https://unsplash.com/photos/zZ6Y78ANoEI |
+
+## Photos des modèles de maquillage, sourcils et cils
+
+Photos téléchargées avec l'API de Pixabay (`scripts/photos-pixabay.mjs`), sous la [licence Pixabay](https://pixabay.com/service/license-summary/) : usage gratuit, y compris commercial, crédit non obligatoire (affiché quand même). Interdit : montrer une personne de façon dégradante ou laisser croire qu'elle recommande Mostyle. Images générées par ordinateur écartées (mot-clé « ai generated »). Recadrées en 900 × 1125 px, métadonnées retirées, dans `public/beaute/`. Liste dans `src/data/photos-beaute.json`.
+
+| Modèle | Auteur·rice | Lien |
+| --- | --- | --- |
+| `maquillage/naturel-lumineux` | tressalchemy | https://pixabay.com/photos/woman-dreadlocks-african-print-10263605/ |
+| `maquillage/levres-rouges` | Gromovataya | https://pixabay.com/photos/portrait-woman-people-fashion-3220832/ |
+| `maquillage/smoky-eyes` | Gromovataya | https://pixabay.com/photos/woman-portrait-bust-model-face-3220835/ |
+| `maquillage/regard-dore` | (compte sans nom) | https://pixabay.com/photos/model-woman-portrait-fashion-2498663/ |
+| `maquillage/eye-liner-graphique` | Krazikofi | https://pixabay.com/photos/woman-makeup-fashion-girl-portrait-8492233/ |
+| `maquillage/mariee` | Awala | https://pixabay.com/photos/bride-woman-5521283/ |
+| `maquillage/couleurs-vives` | ParkerPhotographic | https://pixabay.com/photos/woman-portrait-fashion-pink-model-8277925/ |
+| `maquillage/levres-prune` | Starkvisuals | https://pixabay.com/photos/beauty-makeup-woman-face-hairstyle-2537562/ |
+| `sourcils/microblading-poil-a-poil` | nguyenvietha255 | https://pixabay.com/photos/spray-embroidery-beauty-america-3853043/ |
+| `sourcils/sourcils-poudres` | whitedaemon | https://pixabay.com/photos/girl-beauty-portrait-model-2771001/ |
+| `sourcils/sourcils-epais-naturels` | Bessi | https://pixabay.com/photos/woman-veil-hijab-headscarf-eyes-1692849/ |
+| `sourcils/sourcils-arques` | cojul | https://pixabay.com/photos/beauty-eyes-salon-eyebrows-876852/ |
+| `sourcils/sourcils-teintes` | Engin_Akyurt | https://pixabay.com/photos/make-up-eyelash-eyebrow-headlight-4541782/ |
+| `sourcils/sourcils-restructures` | office469 | https://pixabay.com/photos/treatment-ease-woman-massage-3106609/ |
+| `cils/cil-a-cil-naturel` | agustino | https://pixabay.com/photos/estetica-beauty-salon-eyebrows-tab-2901113/ |
+| `cils/volume-russe` | anurajsl | https://pixabay.com/photos/eye-face-portrait-woman-girl-4702141/ |
+| `cils/effet-mascara` | PublicDomainPictures | https://pixabay.com/photos/woman-beauty-eyelashes-eye-makeup-2315/ |
+| `cils/rehaussement` | katjarina | https://pixabay.com/photos/eyelashes-renewal-eyes-2826347/ |
+| `cils/volume-intense` | Olichel | https://pixabay.com/photos/lady-young-woman-close-up-eyes-912378/ |

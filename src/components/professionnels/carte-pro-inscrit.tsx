@@ -1,7 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
-import { HouseIcon, ImagesIcon, MapPinIcon, StoreIcon } from "lucide-react"
+import { HouseIcon, ImagesIcon, MapPinIcon, NavigationIcon, StoreIcon } from "lucide-react"
 
+import { texteDistance } from "@/data/quartiers"
 import { recoitAuSalon, seDeplace, specialitesOrdonnees, type Deplacement, type Service } from "@/data/services"
 import { lien, type Langue } from "@/i18n/config"
 import { fcfa } from "@/lib/site"
@@ -22,7 +23,7 @@ type Pro = {
 }
 
 /* Carte d'un professionnel inscrit (compte réel), qui mène à sa page publique. */
-export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; t: Dictionnaire }) {
+export function CarteProInscrit({ pro, langue, t, distance }: { pro: Pro; langue: Langue; t: Dictionnaire; distance?: number }) {
   const d = pro.deplacement as Deplacement
   const specialites = specialitesOrdonnees(pro.specialites ?? [])
   return (
@@ -48,6 +49,12 @@ export function CarteProInscrit({ pro, langue, t }: { pro: Pro; langue: Langue; 
           <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
           {pro.quartier}, {pro.ville}
         </p>
+        {distance !== undefined && (
+          <p className="flex items-center gap-1 text-sm font-semibold">
+            <NavigationIcon aria-hidden="true" className="size-4 shrink-0 text-accent-strong" />
+            {texteDistance(distance, langue, t.pros)}
+          </p>
+        )}
         {pro.prixDepart != null && (
           <p className="text-[0.9375rem]">
             <span className="text-muted-foreground">{t.profilPro.aPartirDe} </span>

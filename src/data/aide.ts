@@ -57,12 +57,12 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["domicile", "chez moi", "venir", "deplacer", "deplace", "a la maison", "home", "come to me", "travel"],
     fr: {
       question: "Est-ce qu'un(e) professionnel(le) peut venir chez moi ?",
-      reponse: "Oui, si son profil indique « Se déplace à domicile ». Sur la page Professionnels, choisissez « À domicile » et utilisez votre position : vous verrez ceux qui se déplacent près de chez vous. Les frais de déplacement sont affichés à part.",
+      reponse: "Oui, si son profil indique « Se déplace à domicile ». Sur la page Professionnels, choisissez « À domicile » et utilisez votre position ou votre quartier : vous verrez les professionnel(le)s dont la zone de déplacement vous couvre. Les frais de déplacement sont affichés à part.",
       lien: "/professionnels",
     },
     en: {
       question: "Can a professional come to my home?",
-      reponse: "Yes, if their profile says “Comes to your home”. On the Professionals page, choose “At home” and use your location: you will see those who travel near you. Travel fees are shown separately.",
+      reponse: "Yes, if their profile says “Comes to your home”. On the Professionals page, choose “At home” and use your location or neighbourhood: you will see the professionals whose travel area covers you. Travel fees are shown separately.",
       lien: "/professionnels",
     },
   },
@@ -71,12 +71,12 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["proche", "pres de", "autour", "quartier", "position", "localisation", "near", "nearby", "location", "around"],
     fr: {
       question: "Comment trouver un(e) professionnel(le) près de chez moi ?",
-      reponse: "Sur la page Professionnels, touchez « Utiliser ma position » ou choisissez votre ville. La liste est triée du plus proche au plus loin. Votre position reste sur votre appareil : elle n'est ni envoyée ni enregistrée.",
+      reponse: "Sur la page Professionnels, touchez « Utiliser ma position » ou choisissez votre ville et votre quartier. La liste est triée du plus proche au plus loin. Votre position est arrondie à environ 1 km avant d'être utilisée, et elle n'est jamais enregistrée.",
       lien: "/professionnels",
     },
     en: {
       question: "How do I find a professional near me?",
-      reponse: "On the Professionals page, tap “Use my location” or choose your city. The list is sorted from nearest to farthest. Your location stays on your device: it is neither sent nor stored.",
+      reponse: "On the Professionals page, tap “Use my location” or choose your city and neighbourhood. The list is sorted from nearest to farthest. Your location is rounded to about 1 km before it is used, and it is never stored.",
       lien: "/professionnels",
     },
   },

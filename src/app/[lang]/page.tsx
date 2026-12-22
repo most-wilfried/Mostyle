@@ -1,3 +1,4 @@
+import { OnglesADecouvrir, SoinsADecouvrir, VisageADecouvrir } from "@/components/accueil/a-decouvrir"
 import { CoiffuresADecouvrir } from "@/components/accueil/coiffures-a-decouvrir"
 import { CommentCaMarche } from "@/components/accueil/comment-ca-marche"
 import { EspacePro } from "@/components/accueil/espace-pro"
@@ -16,8 +17,11 @@ export default function Accueil() {
       <Hero />
       <Prestations />
       <EssaiRapide />
-      <CoiffuresADecouvrir />
       <Univers />
+      <CoiffuresADecouvrir />
+      <OnglesADecouvrir />
+      <VisageADecouvrir />
+      <SoinsADecouvrir />
       <CommentCaMarche />
       <Professionnels />
       <EspacePro />

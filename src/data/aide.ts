@@ -247,12 +247,6 @@ export const SUJETS: SujetAide[] = [
     },
   },
   {
-    id: "vetements",
-    motsCles: ["vetement", "vetements", "habit", "chemise", "robe", "dressing", "tenue", "clothes", "outfit", "dress"],
-    fr: { question: "Et les vêtements ?", reponse: "Le dressing virtuel est prévu plus tard : il n'est pas encore ouvert.", lien: "/vetements" },
-    en: { question: "What about clothes?", reponse: "The virtual wardrobe is planned for later: it is not open yet.", lien: "/vetements" },
-  },
-  {
     id: "contact",
     motsCles: ["contact", "equipe", "humain", "parler a quelqu", "probleme", "signaler", "aide", "team", "human", "problem", "report", "help"],
     fr: { question: "Comment contacter l'équipe ?", reponse: "Écrivez-nous depuis la page Contact : nous répondons dès que possible.", lien: "/contact" },

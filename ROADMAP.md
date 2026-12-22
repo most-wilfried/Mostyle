@@ -20,7 +20,7 @@ Demande détaillée : `docs/prompts/01-landing-page.md`
 - [x] En-tête avec Connexion et Inscription, pied de page
 - [x] Première section et recherche
 - [x] Coiffures homme et femme
-- [x] Univers Homme, Femme et Vêtements (bientôt)
+- [x] Univers beauté : six cartes de trois photos (coiffures homme et femme, ongles, visage, soins du visage et épilation, massage) ; la partie Vêtements est retirée du site
 - [x] Essai rapide sans compte, en démonstration
 - [x] Étapes, professionnels et questions fréquentes
 - [x] Pages reliées, en version simple
@@ -160,8 +160,9 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Photos sous licence des modèles d'ongles (15 modèles, Unsplash)
 - [x] Page publique « Ongles » et carte Ongles sur l'accueil ; prestations reliées à leurs modèles
 - [x] Pages publiques Maquillage (8 modèles), Sourcils (6) et Cils (5), photos Pixabay sous licence ; chaque modèle mène aux spécialistes, essai annoncé « bientôt »
+- [x] Accueil : sections « à découvrir » pour les ongles (avec la pédicure), le visage (maquillage, sourcils, cils) et les soins sans essai (soins du visage, épilation, massage, photos Pixabay) qui mènent aux professionnel(le)s
 - [ ] Essai de maquillage, puis de microblading
-- [ ] Dressing virtuel (en attente)
+- [ ] Dressing virtuel : retiré du site (page, carte et aide), à reprendre plus tard
 
 ## Rythme proposé
 

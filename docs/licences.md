@@ -18,7 +18,7 @@ La galerie 3D est écartée pour cette version, pour trois raisons :
 - **Poids** : `three` ajoute plus de 150 Ko compressés. La scène calcule l'éclairage par pixel, avec 16 pas par pixel pour les rayons de soleil.
 - **Public visé** : surtout des téléphones d'entrée de gamme sur données mobiles.
 
-Les cartes gardent la même idée : trois cadres, **Homme**, **Femme** et **Vêtements**. Leurs liens sont en HTML simple. Une version 3D pour grand écran pourra être ajoutée plus tard, chargée à la demande, si la licence le permet.
+Les cartes gardent la même idée : six cadres de trois photos : coiffures homme, coiffures femme, ongles, visage, soins du visage et épilation, massage (la partie Vêtements est retirée du site pour l'instant). Leurs liens sont en HTML simple. Une version 3D pour grand écran pourra être ajoutée plus tard, chargée à la demande, si la licence le permet.
 
 ## Bibliothèques
 
@@ -79,3 +79,12 @@ Photos téléchargées avec l'API de Pixabay (`scripts/photos-pixabay.mjs`), sou
 | `cils/effet-mascara` | PublicDomainPictures | https://pixabay.com/photos/woman-beauty-eyelashes-eye-makeup-2315/ |
 | `cils/rehaussement` | katjarina | https://pixabay.com/photos/eyelashes-renewal-eyes-2826347/ |
 | `cils/volume-intense` | Olichel | https://pixabay.com/photos/lady-young-woman-close-up-eyes-912378/ |
+| `soins/masque-visage` | bridgesward | https://pixabay.com/photos/face-mask-skin-skin-care-woman-2578428/ |
+| `soins/soin-visage-salon` | OlyaLole | https://pixabay.com/photos/spa-woman-facial-beauty-salon-4481538/ |
+| `soins/massage-visage` | guvo59 | https://pixabay.com/photos/woman-young-massage-head-massage-3688233/ |
+| `soins/epilation-sourcils` | office469 | https://pixabay.com/photos/treatment-ease-woman-massage-3106609/ |
+| `soins/epilation-cire` | Milotze | https://pixabay.com/photos/sugar-paste-beauty-hair-removal-936814/ |
+| `soins/massage-pierres` | SocialButterflyMMG | https://pixabay.com/photos/stones-spa-massage-relax-salon-3184610/ |
+| `soins/massage-dos` | Engin_Akyurt | https://pixabay.com/photos/massage-spa-relaxation-treatment-7452918/ |
+| `soins/massage-epaules` | guvo59 | https://pixabay.com/photos/woman-young-massage-hands-spa-3701712/ |
+| `soins/pedicure` | nosheep | https://pixabay.com/photos/foot-pedicure-spa-woman-feet-1885546/ |

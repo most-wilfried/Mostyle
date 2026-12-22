@@ -1,5 +1,5 @@
 /*
- * Photos libres de droits via l'API officielle de Pixabay (maquillage, sourcils, cils).
+ * Photos libres de droits via l'API officielle de Pixabay (maquillage, sourcils, cils, soins).
  * Licence Pixabay : usage commercial gratuit, attribution non obligatoire (on la donne quand même).
  * Pixabay demande de copier les photos sur notre serveur (pas de lien direct vers leurs images).
  * Interdit : montrer une personne de façon dégradante, ou laisser croire qu'elle recommande Mostyle.

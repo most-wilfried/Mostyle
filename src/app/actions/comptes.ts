@@ -6,6 +6,7 @@ import { positionApprochee } from "@/data/quartiers"
 import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
+import { verifierAntiRobot } from "@/lib/anti-robot"
 import { auth, googleActif } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
@@ -42,6 +43,7 @@ export async function seConnecter(d: FormData): Promise<ResultatAction> {
   const cleIp = await cleClient("connexion")
   const cleCompte = `connexion:${email}`
   if (estBloque(cleIp, 10, 60) || estBloque(cleCompte, 5, 900)) return { erreur: e.tropDeTentatives }
+  if (!(await verifierAntiRobot(d.get("antiRobot")))) return { erreur: e.robot }
 
   let userId: string
   try {
@@ -109,6 +111,7 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
   const e = dictionnaire(langue).formulaires.erreurs
   const cleIp = await cleClient("inscription")
   if (estBloque(cleIp, 5, 60)) return { erreur: e.tropDeTentatives }
+  if (!(await verifierAntiRobot(d.get("antiRobot")))) return { erreur: e.robot }
   noterEssai(cleIp)
 
   const role = d.get("role") === "professionnel" ? "professionnel" : "client"

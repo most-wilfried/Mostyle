@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
 import { estLangue, lien, type Langue } from "@/i18n/config"
+import { verifierAntiRobot } from "@/lib/anti-robot"
 import { auth } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
@@ -16,7 +17,7 @@ import { emailValide } from "@/lib/validation"
  * quand on l'a oublié, changer d'adresse. Better Auth crée, garde (empreinte) et vérifie les codes.
  */
 
-export type ErreurCode = "code" | "tropDeTentatives" | "envoi" | "email" | "emailPris" | "memeEmail" | "session" | "serveur" | "regles" | "confirmation"
+export type ErreurCode = "robot" | "code" | "tropDeTentatives" | "envoi" | "email" | "emailPris" | "memeEmail" | "session" | "serveur" | "regles" | "confirmation"
 export type ResultatCode = { ok?: boolean; erreur?: ErreurCode; cible?: string }
 
 const code = (d: FormData) => String(d.get("code") ?? "").replace(/\D/g, "").slice(0, 6)
@@ -81,6 +82,7 @@ export async function demanderCodeMotDePasse(d: FormData): Promise<ResultatCode>
   if (!emailValide(email)) return { erreur: "email" }
   const adresseIp = await ip()
   if (estBloque(`oubli-ip:${adresseIp}`, 10, 3600) || estBloque(`oubli:${email}`, 3, 600)) return { erreur: "tropDeTentatives" }
+  if (!(await verifierAntiRobot(d.get("antiRobot")))) return { erreur: "robot" }
   noterEssai(`oubli-ip:${adresseIp}`)
   noterEssai(`oubli:${email}`)
   try {

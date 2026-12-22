@@ -169,5 +169,86 @@
     "source": "Pixabay",
     "lien": "https://pixabay.com/photos/lady-young-woman-close-up-eyes-912378/",
     "licence": "Licence Pixabay"
+  },
+  "soins/masque-visage": {
+    "fichier": "masque-visage.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "bridgesward",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/face-mask-skin-skin-care-woman-2578428/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/soin-visage-salon": {
+    "fichier": "soin-visage-salon.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "OlyaLole",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/spa-woman-facial-beauty-salon-4481538/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/massage-visage": {
+    "fichier": "massage-visage.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "guvo59",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/woman-young-massage-head-massage-3688233/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/epilation-sourcils": {
+    "fichier": "epilation-sourcils.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "office469",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/treatment-ease-woman-massage-3106609/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/epilation-cire": {
+    "fichier": "epilation-cire.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "Milotze",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/sugar-paste-beauty-hair-removal-936814/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/massage-pierres": {
+    "fichier": "massage-pierres.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "SocialButterflyMMG",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/stones-spa-massage-relax-salon-3184610/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/massage-dos": {
+    "fichier": "massage-dos.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "Engin_Akyurt",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/massage-spa-relaxation-treatment-7452918/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/massage-epaules": {
+    "fichier": "massage-epaules.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "guvo59",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/woman-young-massage-hands-spa-3701712/",
+    "licence": "Licence Pixabay"
+  },
+  "soins/pedicure": {
+    "fichier": "pedicure.jpg",
+    "largeur": 900,
+    "hauteur": 1125,
+    "auteur": "nosheep",
+    "source": "Pixabay",
+    "lien": "https://pixabay.com/photos/foot-pedicure-spa-woman-feet-1885546/",
+    "licence": "Licence Pixabay"
   }
 }

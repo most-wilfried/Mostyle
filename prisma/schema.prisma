@@ -139,6 +139,12 @@ model Professionnel {
   photo       String?
   /// Frais de déplacement à domicile, en FCFA, affichés à part
   fraisDeplacement Int?
+  /// Position du salon ou du point de départ (PostGIS). Jamais affichée : sert au tri par distance.
+  position    Unsupported("geography(Point, 4326)")?
+  /// true : placée avec le GPS du téléphone ; false : centre du quartier choisi
+  positionPrecise Boolean @default(false)
+  /// Distance maximale parcourue pour une prestation à domicile, en km
+  rayonKm     Int      @default(10)
   /// "a_verifier", "actif", "suspendu" ou "refuse". Actif seulement après vérification d'identité.
   statut      String   @default("a_verifier")
   creeLe      DateTime @default(now())
@@ -150,6 +156,7 @@ model Professionnel {
   dossier      DossierVerification?
 
   @@index([statut])
+  @@index([position], type: Gist)
   @@map("professionnel")
 }
 

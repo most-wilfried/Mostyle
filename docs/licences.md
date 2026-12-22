@@ -88,3 +88,10 @@ Photos téléchargées avec l'API de Pixabay (`scripts/photos-pixabay.mjs`), sou
 | `soins/massage-dos` | Engin_Akyurt | https://pixabay.com/photos/massage-spa-relaxation-treatment-7452918/ |
 | `soins/massage-epaules` | guvo59 | https://pixabay.com/photos/woman-young-massage-hands-spa-3701712/ |
 | `soins/pedicure` | nosheep | https://pixabay.com/photos/foot-pedicure-spa-woman-feet-1885546/ |
+
+## Quartiers (OpenStreetMap)
+
+Les positions des quartiers de Douala et de Yaoundé (`src/data/quartiers.ts`) ont été relevées une seule fois, le 22 décembre 2026, avec le service de recherche Nominatim d'OpenStreetMap.
+Données © les contributeurs d'OpenStreetMap, sous licence ODbL (https://www.openstreetmap.org/copyright). La mention est gardée en tête du fichier.
+Avant l'ouverture au public, ajouter « © OpenStreetMap » dans les mentions légales.
+

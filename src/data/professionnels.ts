@@ -181,18 +181,3 @@ export function professionnelsEn(langue: Langue): ProfessionnelExemple[] {
   if (langue === "fr") return PROFESSIONNELS
   return PROFESSIONNELS.map((p) => ({ ...p, specialite: p.en.specialite, prestation: p.en.prestation }))
 }
-
-/** Distance à vol d'oiseau en kilomètres (formule de haversine). */
-export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
-  const rad = (d: number) => (d * Math.PI) / 180
-  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
-  return 2 * 6371 * Math.asin(Math.sqrt(h))
-}
-
-/** Centres-villes, quand la personne préfère ne pas partager sa position. */
-export const VILLES = {
-  douala: { nom: "Douala", position: { lat: 4.0511, lng: 9.7679 } },
-  yaounde: { nom: "Yaoundé", position: { lat: 3.848, lng: 11.5021 } },
-} as const
-
-export type Ville = keyof typeof VILLES

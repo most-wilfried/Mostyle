@@ -13,6 +13,8 @@ import path from "node:path"
 import { hashPassword } from "better-auth/crypto"
 import pg from "pg"
 
+import { positionApprochee } from "../src/data/quartiers.ts"
+
 if (existsSync(".env.local")) process.loadEnvFile(".env.local")
 const MOT_DE_PASSE = "12345678"
 
@@ -87,9 +89,10 @@ try {
       )
     if (c.pro)
       await client.query(
-        `insert into professionnel (id, "userId", "nomSalon", services, specialites, deplacement, clientele, ville, quartier, presentation, statut, "majLe")
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'actif', now())`,
-        [(c.proId = randomUUID()), id, c.pro.nomSalon, c.pro.services, c.pro.specialites ?? [], c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation],
+        `insert into professionnel (id, "userId", "nomSalon", services, specialites, deplacement, clientele, ville, quartier, presentation, statut, "majLe", position)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'actif', now(), ST_SetSRID(ST_MakePoint($11::float8, $12::float8), 4326)::geography)`,
+        [(c.proId = randomUUID()), id, c.pro.nomSalon, c.pro.services, c.pro.specialites ?? [], c.pro.deplacement, c.pro.clientele, c.ville, c.pro.quartier, c.pro.presentation,
+          positionApprochee(c.ville, c.pro.quartier)?.lng, positionApprochee(c.ville, c.pro.quartier)?.lat],
       )
     // Réalisations d'exemple : photos Unsplash du catalogue (public/coiffures, créditées dans
     // src/data/photos-coiffures.json), copiées dans stockage/ comme une vraie réalisation.

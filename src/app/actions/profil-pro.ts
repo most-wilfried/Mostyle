@@ -6,9 +6,11 @@ import path from "node:path"
 import { revalidatePath } from "next/cache"
 import sharp from "sharp"
 
+import { auCameroun, positionApprochee, RAYONS_KM } from "@/data/quartiers"
 import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { minuitCameroun } from "@/lib/disponibilites"
 import { prisma } from "@/lib/prisma"
+import { enregistrerPosition } from "@/lib/proximite"
 import { utilisateurCourant } from "@/lib/session"
 import { CLIENTELES } from "@/lib/validation"
 
@@ -47,6 +49,8 @@ export async function enregistrerInformations(d: FormData): Promise<ResultatProf
   const ville = String(d.get("ville") ?? "").trim().slice(0, 60)
   const quartier = String(d.get("quartier") ?? "").trim().slice(0, 80)
   const frais = entier(d.get("fraisDeplacement"))
+  const rayon = Number(d.get("rayonKm"))
+  const rayonKm = (RAYONS_KM as readonly number[]).includes(rayon) ? rayon : 10
   if (!services.length || !(DEPLACEMENTS as string[]).includes(deplacement) || !(CLIENTELES as readonly string[]).includes(clientele) || ville.length < 2 || quartier.length < 2 || Number.isNaN(frais))
     return { erreur: "formulaire" }
   await prisma.professionnel.update({
@@ -61,8 +65,15 @@ export async function enregistrerInformations(d: FormData): Promise<ResultatProf
       ville,
       quartier,
       fraisDeplacement: deplacement === "salon" ? null : frais,
+      rayonKm,
     },
   })
+  // Position : celle du téléphone si la personne vient de la choisir, l'ancienne position GPS
+  // si elle la garde, sinon le centre du quartier (mis à jour si le quartier change).
+  const mode = d.get("modePosition")
+  const gps = { lat: Number(d.get("lat")), lng: Number(d.get("lng")) }
+  if (mode === "gps" && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && auCameroun(gps)) await enregistrerPosition(c.pro.id, gps, true)
+  else if (!(mode === "garder" && c.pro.positionPrecise)) await enregistrerPosition(c.pro.id, positionApprochee(ville, quartier), false)
   rafraichir(c.u.id)
   return { ok: true }
 }

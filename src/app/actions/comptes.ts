@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers"
 
+import { positionApprochee } from "@/data/quartiers"
 import { DEPLACEMENTS, estService, specialitesValides } from "@/data/services"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
@@ -9,6 +10,7 @@ import { auth, googleActif } from "@/lib/auth"
 import { effacer, estBloque, noterEssai } from "@/lib/limiteur"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
+import { enregistrerPosition } from "@/lib/proximite"
 import { CHEMIN_ESPACE, CHEMIN_VERIFIER_EMAIL, journaliser, suiteSure, utilisateurCourant } from "@/lib/session"
 import { CLIENTELES, emailValide, GENRES, normaliserTelephone } from "@/lib/validation"
 
@@ -155,7 +157,9 @@ export async function sInscrire(d: FormData): Promise<ResultatAction> {
   }
   if (pro) {
     try {
-      await prisma.professionnel.create({ data: { userId, ...pro } }) // état « à vérifier »
+      const cree = await prisma.professionnel.create({ data: { userId, ...pro } }) // état « à vérifier »
+      // Placé au centre de son quartier ; le GPS se règle ensuite dans le profil.
+      await enregistrerPosition(cree.id, positionApprochee(pro.ville, pro.quartier), false)
     } catch {
       await prisma.user.delete({ where: { id: userId } }).catch(() => {})
       return { erreur: e.serveur }

@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { CameraIcon, CheckCircle2Icon, HouseIcon, LoaderCircleIcon, PencilIcon, PlusIcon, StoreIcon, Trash2Icon, UsersIcon } from "lucide-react"
+import { CameraIcon, CheckCircle2Icon, HouseIcon, LoaderCircleIcon, LocateFixedIcon, MapPinIcon, PencilIcon, PlusIcon, StoreIcon, Trash2Icon, UsersIcon } from "lucide-react"
 
 import { ajouterAbsence, enregistrerHoraires, enregistrerInformations, enregistrerTarif, envoyerPhotoProfil, supprimerAbsence, supprimerTarif, type JourHoraire, type ResultatProfil } from "@/app/actions/profil-pro"
 import { Champ } from "@/components/formulaires/champ"
@@ -11,6 +11,7 @@ import { ChoixSegmente } from "@/components/formulaires/choix-segmente"
 import { ChoixPrestations } from "@/components/professionnels/choix-prestations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { QUARTIERS, RAYONS_KM, villeDepuisNom, VILLES } from "@/data/quartiers"
 import { type Deplacement, type Service } from "@/data/services"
 import { useLangue } from "@/i18n/client"
 import { jourCameroun, ORDRE_JOURS } from "@/lib/horaires"
@@ -29,6 +30,8 @@ export type Profil = {
   ville: string
   quartier: string
   fraisDeplacement: number | null
+  rayonKm: number
+  positionPrecise: boolean
 }
 export type TarifEdition = {
   id: string
@@ -138,6 +141,8 @@ function Informations({ profil }: { profil: Profil }) {
   const [deplacement, setDeplacement] = useState<Deplacement>(profil.deplacement)
   const [clientele, setClientele] = useState<Clientele>(profil.clientele)
   const [presentation, setPresentation] = useState(profil.presentation ?? "")
+  const [ville, setVille] = useState(profil.ville)
+  const villeConnue = villeDepuisNom(ville)
   function soumettre(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const d = new FormData(e.currentTarget)
@@ -178,6 +183,17 @@ function Informations({ profil }: { profil: Profil }) {
             <Champ id="fraisDeplacement" label={p.fraisDeplacement} aide={p.fraisAide}>
               <Input id="fraisDeplacement" name="fraisDeplacement" type="number" min={0} step={500} inputMode="numeric" defaultValue={profil.fraisDeplacement ?? ""} aria-describedby="fraisDeplacement-aide" />
             </Champ>
+            <div className="mt-4">
+              <Champ id="rayonKm" label={p.rayon} aide={p.rayonAide}>
+                <select id="rayonKm" name="rayonKm" defaultValue={profil.rayonKm} aria-describedby="rayonKm-aide" className={CHAMP_SELECT}>
+                  {RAYONS_KM.map((r) => (
+                    <option key={r} value={r}>
+                      {p.rayonValeur.replace("{km}", String(r))}
+                    </option>
+                  ))}
+                </select>
+              </Champ>
+            </div>
           </div>
         )}
         <ChoixSegmente<Clientele>
@@ -189,12 +205,33 @@ function Informations({ profil }: { profil: Profil }) {
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Champ id="ville" label={fi.ville}>
-            <Input id="ville" name="ville" defaultValue={profil.ville} maxLength={60} autoComplete="address-level2" />
+            <Input id="ville" name="ville" value={ville} onChange={(e) => setVille(e.target.value)} maxLength={60} autoComplete="address-level2" list="villes-connues" />
           </Champ>
-          <Champ id="quartier" label={fi.quartier}>
-            <Input id="quartier" name="quartier" defaultValue={profil.quartier} maxLength={80} autoComplete="address-level3" />
+          <Champ id="quartier" label={fi.quartier} aide={villeConnue ? p.quartierAide : undefined}>
+            <Input
+              id="quartier"
+              name="quartier"
+              defaultValue={profil.quartier}
+              maxLength={80}
+              autoComplete="address-level3"
+              list={villeConnue ? "quartiers-connus" : undefined}
+              aria-describedby={villeConnue ? "quartier-aide" : undefined}
+            />
           </Champ>
+          <datalist id="villes-connues">
+            {Object.values(VILLES).map((v) => (
+              <option key={v.nom} value={v.nom} />
+            ))}
+          </datalist>
+          {villeConnue && (
+            <datalist id="quartiers-connus">
+              {QUARTIERS[villeConnue].map((q) => (
+                <option key={q.id} value={q.nom} />
+              ))}
+            </datalist>
+          )}
         </div>
+        <PositionSalon precise={profil.positionPrecise} />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={enCours}>
             {enCours && <LoaderCircleIcon aria-hidden="true" className="animate-spin" />}
@@ -204,6 +241,64 @@ function Informations({ profil }: { profil: Profil }) {
         </div>
       </form>
     </Section>
+  )
+}
+
+/*
+ * Position du salon (ou du point de départ) : le centre du quartier par défaut, ou celle du téléphone.
+ * Envoyée avec le formulaire, arrondie à environ 100 m côté serveur, et jamais affichée.
+ */
+function PositionSalon({ precise }: { precise: boolean }) {
+  const { t } = useLangue()
+  const p = t.profilPro
+  const [mode, setMode] = useState<"garder" | "gps" | "quartier">(precise ? "garder" : "quartier")
+  const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null)
+  const [etat, setEtat] = useState<"repos" | "en-cours" | "refusee">("repos")
+  function localiser() {
+    if (!("geolocation" in navigator)) return setEtat("refusee")
+    setEtat("en-cours")
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setMode("gps")
+        setEtat("repos")
+      },
+      () => setEtat("refusee"),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    )
+  }
+  const parGps = mode === "gps" || mode === "garder"
+  return (
+    <div className="rounded-xl border border-border p-4">
+      <p className="text-[0.9375rem] font-semibold">{p.positionTitre}</p>
+      <p aria-live="polite" className="mt-1 flex items-start gap-1.5 text-[0.9375rem]">
+        {parGps ? <LocateFixedIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-strong" /> : <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-strong" />}
+        <span>
+          {mode === "gps" ? p.positionNouvelle : mode === "garder" ? p.positionGps : p.positionQuartier}
+          {etat === "refusee" && <span className="block font-semibold text-destructive">{p.positionRefusee}</span>}
+        </span>
+      </p>
+      <input type="hidden" name="modePosition" value={mode} />
+      {point && mode === "gps" && (
+        <>
+          <input type="hidden" name="lat" value={point.lat} />
+          <input type="hidden" name="lng" value={point.lng} />
+        </>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={localiser} disabled={etat === "en-cours"} className="h-auto min-h-11 w-full py-2 whitespace-normal sm:w-auto">
+          {etat === "en-cours" ? <LoaderCircleIcon aria-hidden="true" className="animate-spin" /> : <LocateFixedIcon aria-hidden="true" />}
+          {etat === "en-cours" ? p.positionEnCours : p.positionBouton}
+        </Button>
+        {parGps && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setMode("quartier")} className="h-auto min-h-11 w-full py-2 whitespace-normal sm:w-auto">
+            <MapPinIcon aria-hidden="true" />
+            {p.positionRetour}
+          </Button>
+        )}
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">{p.positionNote}</p>
+    </div>
   )
 }
 

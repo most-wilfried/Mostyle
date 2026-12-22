@@ -140,7 +140,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 
 - [ ] Étendre la base aux coiffures, profils et demandes
 - [ ] Catalogue et profils réels
-- [ ] Recherche par proximité dans la base (PostGIS)
+- [x] Recherche par proximité dans la base (PostGIS) : 55 quartiers de Douala et Yaoundé, position du pro (quartier ou GPS arrondi), zone de déplacement à domicile, tri par distance, position du client arrondie à 1 km et jamais enregistrée
 - [ ] Demandes, puis chat en direct
 - [ ] Notifications : WhatsApp Business depuis le numéro de Mostyle, e-mail en secours
 - [ ] Essai par IA, avec quota et plafond de dépense (fondations faites : tables, consentements, quotas, suppression automatique)

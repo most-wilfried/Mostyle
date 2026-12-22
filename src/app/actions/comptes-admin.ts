@@ -7,10 +7,12 @@ import path from "node:path"
 import { hashPassword } from "better-auth/crypto"
 import { revalidatePath } from "next/cache"
 
+import { positionApprochee } from "@/data/quartiers"
 import { DEPLACEMENTS, estService } from "@/data/services"
 import { DOSSIER_ESSAIS } from "@/lib/essais"
 import { motDePasseValide } from "@/lib/mot-de-passe"
 import { prisma } from "@/lib/prisma"
+import { enregistrerPosition } from "@/lib/proximite"
 import { adminVerifie, journaliser } from "@/lib/session"
 import { CLIENTELES, emailValide, GENRES, normaliserTelephone } from "@/lib/validation"
 
@@ -100,6 +102,10 @@ export async function creerCompte(d: FormData): Promise<ResultatCompteAdmin> {
     ])
   } catch {
     return { erreur: "email" }
+  }
+  if (pro) {
+    const cree = await prisma.professionnel.findUnique({ where: { userId: id }, select: { id: true } })
+    if (cree) await enregistrerPosition(cree.id, positionApprochee(pro.ville, pro.quartier), false).catch(() => {})
   }
   await journaliser(admin, "compte_cree", { id, nom: `${prenom} ${nom}` }, type)
   rafraichir()

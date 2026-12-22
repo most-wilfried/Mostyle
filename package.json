@@ -16,9 +16,10 @@
     "db:logs": "docker compose --env-file .env.local logs --tail 50 db",
     "db:sauvegarder": "node scripts/sauvegarder-base.mjs",
     "admin:creer": "node scripts/creer-admin.mjs",
-    "demo:creer": "node scripts/comptes-demo.mjs",
-    "demo:supprimer": "node scripts/comptes-demo.mjs --supprimer",
+    "demo:creer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/comptes-demo.mjs",
+    "demo:supprimer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/comptes-demo.mjs --supprimer",
     "db:migrer": "prisma migrate deploy && prisma generate",
+    "db:placer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/placer-pros.mjs",
     "postinstall": "prisma generate",
     "essais:purger": "node scripts/purger-essais.mjs"
   },

@@ -9,6 +9,7 @@ import { sInscrire } from "@/app/actions/comptes"
 import { ChoixPrestations } from "@/components/professionnels/choix-prestations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { QUARTIERS } from "@/data/quartiers"
 import type { Deplacement } from "@/data/services"
 import { LienLocal, useLangue } from "@/i18n/client"
 import { motDePasseValide } from "@/lib/mot-de-passe"
@@ -189,8 +190,22 @@ export function FormulaireInscription({ google = false }: { google?: boolean }) 
             )}
             <div className={ville === "autre" ? "sm:col-span-2" : undefined}>
               <Champ id="quartier" label={fi.quartier} aide={fi.aideQuartier} erreur={erreurs.quartier}>
-                <Input id="quartier" name="quartier" autoComplete="address-level3" aria-invalid={!!erreurs.quartier} aria-describedby={erreurs.quartier ? "quartier-erreur" : "quartier-aide"} />
+                <Input
+                  id="quartier"
+                  name="quartier"
+                  autoComplete="address-level3"
+                  list={ville === "autre" ? undefined : `quartiers-${ville}`}
+                  aria-invalid={!!erreurs.quartier}
+                  aria-describedby={erreurs.quartier ? "quartier-erreur" : "quartier-aide"}
+                />
               </Champ>
+              {ville !== "autre" && (
+                <datalist id={`quartiers-${ville}`}>
+                  {QUARTIERS[ville].map((q) => (
+                    <option key={q.id} value={q.nom} />
+                  ))}
+                </datalist>
+              )}
             </div>
           </div>
         </div>

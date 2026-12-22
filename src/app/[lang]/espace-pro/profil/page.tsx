@@ -50,6 +50,8 @@ async function Contenu() {
         ville: pro.ville,
         quartier: pro.quartier,
         fraisDeplacement: pro.fraisDeplacement,
+        rayonKm: pro.rayonKm,
+        positionPrecise: pro.positionPrecise,
       }}
       tarifs={tarifs
         .filter((x) => estService(x.service))

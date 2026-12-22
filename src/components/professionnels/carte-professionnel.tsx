@@ -3,6 +3,7 @@ import { HouseIcon, MapPinIcon, NavigationIcon, StoreIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import type { ProfessionnelExemple } from "@/data/professionnels"
+import { texteDistance } from "@/data/quartiers"
 import { recoitAuSalon, seDeplace } from "@/data/services"
 import type { Langue } from "@/i18n/config"
 import type { Dictionnaire } from "@/i18n/dictionnaires/fr"
@@ -46,7 +47,7 @@ export function CarteProfessionnel({ pro, langue, t, distance, action }: Props) 
           {distance !== undefined && (
             <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold">
               <NavigationIcon aria-hidden="true" className="size-4 shrink-0 text-accent-strong" />
-              {t.pros.aKm.replace("{km}", distance.toLocaleString(langue === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: distance < 10 ? 1 : 0 }))}
+              {texteDistance(distance, langue, t.pros)}
             </p>
           )}
         </div>

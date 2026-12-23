@@ -68,6 +68,8 @@ model User {
   essaisGratuitsUtilises Int @default(0)
   /// Essais gratuits d'ongles déjà utilisés (3 à l'ouverture du compte, comptés à part).
   essaisOnglesGratuitsUtilises Int @default(0)
+  /// Crédits d'essai rechargés par Mobile Money, en FCFA. Chaque essai payant en est débité.
+  soldeEssais   Int       @default(0)
 
   @@map("user")
 }
@@ -519,7 +521,7 @@ model Essai {
   /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles),
   /// ou "perso" : modèle importé par la personne (fichier <id>-modele.webp, jamais publié)
   coiffure          String
-  /// "gratuit" (un des essais gratuits du compte) ou "test" (paiement simulé d'un compte de test)
+  /// "gratuit" (un des essais gratuits du compte), "solde" (débité des crédits d'essai) ou "test" (compte de test)
   paiement          String    @default("gratuit")
   /// Photo envoyée, réencodée en WebP sans métadonnées (chemin /medias/essais/…)
   photo             String
@@ -664,7 +666,7 @@ model Paiement {
   id          String    @id @default(cuid())
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Ce qui est payé : "mise_en_avant" (plus tard "acompte")
+  /// Ce qui est payé : "mise_en_avant" (pro), "recharge_essais" (tout compte ; plus tard "acompte")
   objet       String
   /// Offre choisie (src/data/offres.ts), par exemple "7j"
   offre       String

@@ -122,7 +122,7 @@ async function Essai({ searchParams }: Props) {
       </div>
     )
   }
-  const { gratuitsRestants, test } = await essaisDe(u.id, u.email)
+  const { gratuitsRestants, test, solde } = await essaisDe(u.id, u.email)
   const coiffures: CoiffureChoix[] = coiffuresEn(langue)
     .map((c) => ({
       slug: c.slug,
@@ -145,6 +145,7 @@ async function Essai({ searchParams }: Props) {
       modeleDepart={modeleDepart}
       gratuitsRestants={gratuitsRestants.coiffure}
       test={test}
+      solde={solde}
     />
   )
 }

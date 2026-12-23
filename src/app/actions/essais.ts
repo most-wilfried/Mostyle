@@ -17,13 +17,16 @@ import {
   dateSuppression,
   effacerFichierEssai,
   estCompteTest,
+  debiterSolde,
   prendreEssaiGratuit,
+  rembourserSolde,
   rendreEssaiGratuit,
   VUES_ESSAI,
   VUES_FACULTATIVES,
   type VueEssai,
 } from "@/lib/essais"
 import { prisma } from "@/lib/prisma"
+import { PRIX_ESSAI } from "@/lib/prix-essais"
 import { etatRendu, rendreEssai, type OptionsEssai, type Rendu } from "@/lib/rendu-essai"
 import { etatRenduOngles, rendreOngles, type RenduOngles } from "@/lib/rendu-ongles"
 import { utilisateurCourant } from "@/lib/session"
@@ -38,13 +41,13 @@ import { utilisateurCourant } from "@/lib/session"
  * "couleur" : vide (couleurs du modèle), une couleur de src/data/couleurs.ts ou de la palette (#rrggbb).
  * Coiffure "perso" : la personne importe la photo du modèle ("modele_photo") ; elle sert seulement à son essai.
  * Essai payant (plusieurs vues, ou plus d'essai gratuit) : il faut "paiement" = "accepte".
- * Le paiement en ligne n'existe pas encore : seul un compte de test passe (paiement simulé).
- * Le rendu (coiffure posée sur la photo) est calculé seulement pour les comptes de test,
- * dans la limite du plafond de dépense (src/lib/rendu-essai.ts) ; sinon, la photo est
- * montrée à côté du modèle.
+ * Il est débité des crédits d'essai (src/lib/essais.ts) ; un compte de test passe sans débit.
+ * Un essai payé reçoit le vrai rendu (dans le plafond du mois) : s'il n'est pas disponible, rien n'est débité.
+ * Les crédits sont rendus si l'essai ne produit pas d'image. Les essais gratuits des vrais comptes
+ * restent simulés pour l'instant : la photo est montrée à côté du modèle.
  */
 
-export type ErreurEssai = "acces" | "coiffure" | "modele" | "photo" | "vues" | "format" | "accord" | "paiement" | "paiementIndisponible" | "quota"
+export type ErreurEssai = "acces" | "coiffure" | "modele" | "photo" | "vues" | "format" | "accord" | "paiement" | "solde" | "indisponible" | "quota"
 export type ResultatEssai = {
   erreur?: ErreurEssai
   id?: string
@@ -119,10 +122,17 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   // L'essai sur plusieurs vues est toujours payant ; sinon, un essai gratuit est pris s'il en reste.
   const plusieursVues = toutesLesVues && vues.length > 0
   const gratuit = !plusieursVues && (await prendreEssaiGratuit(u.id, "coiffure"))
+  // Essai payant : débité des crédits d'essai (un compte de test passe sans débit).
+  const prix = plusieursVues ? PRIX_ESSAI.coiffureVues : PRIX_ESSAI.coiffure
+  let paiement: "gratuit" | "solde" | "test" = "gratuit"
   if (!gratuit) {
     if (d.get("paiement") !== "accepte") return { erreur: "paiement" }
-    if (!test) return { erreur: "paiementIndisponible" }
+    if (test) paiement = "test"
+    else if ((await etatRendu(u.email, plusieursVues ? vues.length : 0, true)) !== "actif") return { erreur: "indisponible" }
+    else if (await debiterSolde(u.id, prix)) paiement = "solde"
+    else return { erreur: "solde" }
   }
+  const rendre = () => (gratuit ? rendreEssaiGratuit(u.id, "coiffure") : paiement === "solde" ? rembourserSolde(u.id, prix) : Promise.resolve())
 
   const id = randomUUID().replaceAll("-", "")
   try {
@@ -142,7 +152,7 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
           largeur: image.largeur,
           hauteur: image.hauteur,
           vues: vues.map(([v]) => v),
-          paiement: gratuit ? "gratuit" : "test",
+          paiement,
           barbe: options.barbe,
           contour: options.contour,
           supprimerLe: dateSuppression(),
@@ -153,14 +163,14 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
   } catch (e) {
     // L'essai gratuit est rendu si l'enregistrement échoue.
     await effacerFichierEssai(u.id, id)
-    if (gratuit) await rendreEssaiGratuit(u.id, "coiffure")
+    await rendre()
     throw e
   }
 
   // Vrai rendu si le service est configuré et que le compte y a droit ; sinon, simulation.
   let rendu: Rendu | null = null
   const aRendre = plusieursVues ? vues : []
-  const etat = await etatRendu(u.email, aRendre.length)
+  const etat = await etatRendu(u.email, aRendre.length, paiement === "solde")
   if (etat === "actif") {
     rendu = await rendreEssai({ userId: u.id, essaiId: id, photo: image.data, coiffure, referencePerso: modele, options, vues: aRendre })
     const { statut, resultat, faisabilite, messageFr, messageEn, suggestions } = rendu
@@ -168,8 +178,8 @@ export async function creerEssai(d: FormData): Promise<ResultatEssai> {
       where: { id },
       data: { statut, resultat, faisabilite, messageFr, messageEn, suggestions, vuesRendues: rendu.vues.map((v) => v.vue) },
     })
-    // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit est rendu.
-    if (!resultat && gratuit) await rendreEssaiGratuit(u.id, "coiffure")
+    // Pas d'image (coiffure irréalisable ou échec) : l'essai gratuit ou les crédits sont rendus.
+    if (!resultat) await rendre()
   }
   return { ok: true, id, photo: `/medias/essais/${u.id}/${id}.webp`, vues: vues.map(([v]) => `/medias/essais/${u.id}/${id}-${v}.webp`), rendu, plafond: etat === "plafond" }
 }
@@ -215,10 +225,15 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
   }
 
   const gratuit = await prendreEssaiGratuit(u.id, "ongles")
+  let paiement: "gratuit" | "solde" | "test" = "gratuit"
   if (!gratuit) {
     if (d.get("paiement") !== "accepte") return { erreur: "paiement" }
-    if (!test) return { erreur: "paiementIndisponible" }
+    if (test) paiement = "test"
+    else if ((await etatRenduOngles(u.email, image2 ? 2 : 1, true)) !== "actif") return { erreur: "indisponible" }
+    else if (await debiterSolde(u.id, PRIX_ESSAI.ongles)) paiement = "solde"
+    else return { erreur: "solde" }
   }
+  const rendre = () => (gratuit ? rendreEssaiGratuit(u.id, "ongles") : paiement === "solde" ? rembourserSolde(u.id, PRIX_ESSAI.ongles) : Promise.resolve())
 
   const id = randomUUID().replaceAll("-", "")
   try {
@@ -236,7 +251,7 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
           coiffure: modele,
           couleur: couleur?.valeur ?? null,
           vues: image2 ? ["main2"] : [],
-          paiement: gratuit ? "gratuit" : "test",
+          paiement,
           photo: `/medias/essais/${u.id}/${id}.webp`,
           largeur: image.largeur,
           hauteur: image.hauteur,
@@ -247,13 +262,13 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
     ])
   } catch (e) {
     await effacerFichierEssai(u.id, id)
-    if (gratuit) await rendreEssaiGratuit(u.id, "ongles")
+    await rendre()
     throw e
   }
 
   let rendu: RenduOngles | null = null
   const photos = image2 ? [image.data, image2] : [image.data]
-  const etat = await etatRenduOngles(u.email, photos.length)
+  const etat = await etatRenduOngles(u.email, photos.length, paiement === "solde")
   if (etat === "actif") {
     rendu = await rendreOngles({ userId: u.id, essaiId: id, photos, modele, referencePerso: reference, couleur: couleur?.consigne ?? null })
     await prisma.essai.update({
@@ -261,7 +276,7 @@ export async function creerEssaiOngles(d: FormData): Promise<ResultatEssaiOngles
       data: { statut: rendu.statut, resultat: rendu.photos[0]?.resultat ?? null, vuesRendues: rendu.photos[1]?.resultat ? ["main2"] : [] },
     })
     // Pas d'image (main pas assez visible, résultat écarté ou échec) : l'essai gratuit est rendu.
-    if (!rendu.resultat && gratuit) await rendreEssaiGratuit(u.id, "ongles")
+    if (!rendu.resultat) await rendre()
   }
   const chemins = [`/medias/essais/${u.id}/${id}.webp`, ...(image2 ? [`/medias/essais/${u.id}/${id}-main2.webp`] : [])]
   return { ok: true, id, photos: chemins, rendu, plafond: etat === "plafond" }

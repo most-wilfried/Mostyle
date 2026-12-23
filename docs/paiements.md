@@ -6,6 +6,15 @@ Décidé le 23 décembre 2026 avec le porteur du projet.
 
 **La mise en avant des professionnel(le)s** : le pro paie Mostyle, et son profil passe devant dans la recherche pendant 7 ou 30 jours, avec la mention « Mis en avant ». Les prix (1 000 et 3 000 FCFA) sont des **exemples**, à fixer avant l'ouverture : `src/data/offres.ts`.
 
+**Les crédits d'essai, pour tout le monde** (client(e)s comme pros) : la personne recharge 1 000, 2 500 ou 5 000 FCFA sur la page `/credits` (aussi depuis « Mon compte »). Le solde est gardé en FCFA (`soldeEssais` sur l'utilisateur).
+
+- Un essai payant (plus d'essai gratuit, ou essai sur toutes les photos) est débité de ce solde, d'un seul coup et sans pouvoir passer sous zéro (`src/lib/essais.ts`).
+- Solde trop bas : le formulaire d'essai propose « Recharger mes crédits » dans un nouvel onglet, puis « J'ai rechargé ». Les photos prises restent dans l'onglet de l'essai.
+- Un essai payé reçoit le vrai rendu, dans la limite du plafond de dépense du mois (`RENDU_PLAFOND_DOLLARS`). Si le rendu n'est pas disponible (clé absente ou plafond atteint), **rien n'est débité** et un message le dit.
+- Les crédits sont **rendus** si l'essai ne donne pas d'image (coiffure irréalisable, échec, enregistrement raté).
+- Les essais gratuits des vrais comptes restent simulés pour l'instant. Les comptes de test (`RENDU_COMPTES_TEST`) passent sans débit.
+- Prix des essais (exemples) : `src/lib/prix-essais.ts`. Montants des recharges : `src/data/offres.ts`.
+
 L'**acompte** d'un client pour un pro viendra plus tard. Garder l'argent d'une personne pour le compte d'une autre est une activité encadrée (établissement de paiement) : à vérifier avec un juriste avant de la proposer.
 
 ## Le prestataire choisi : Fapshi

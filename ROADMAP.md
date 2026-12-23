@@ -84,7 +84,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Liens vérifiés pour les visiteurs, client(e)s, professionnel(le)s et l'équipe ; « Essayer » mène au vrai essai, « Essayer sur moi » part de la réalisation choisie
 - [x] Cartes vides retirées (vues sans photo, tarifs et horaires vides, carte vêtements)
 - [ ] Galerie publique des essais partagés, avec l'accord de la personne
-- [ ] Paiement en ligne (Mobile Money), essais offerts par un(e) professionnel(le), primes
+- [x] Paiement des essais par tout le monde : crédits d'essai rechargés en Mobile Money (page /credits), débités à chaque essai payant, rendus en cas d'échec
+- [ ] Essais offerts par un(e) professionnel(le), primes
 - [ ] Cinq suggestions et « Voir d'autres modèles »
 
 ### 6. Vitrine des professionnels
@@ -146,7 +147,7 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Notifications : e-mail et navigateur, tout passe par la messagerie interne ; numéros masqués jusqu'au rendez-vous confirmé ; SMS (téléphone passerelle Orange/MTN) et WhatsApp prêts mais éteints, avec accord de la personne (docs/notifications.md)
 - [ ] Brancher le SMS ou WhatsApp le moment venu (téléphone et SIM, ou compte Meta)
 - [ ] Essai par IA, avec quota et plafond de dépense (fondations faites : tables, consentements, quotas, suppression automatique)
-- [x] Paiement Mobile Money (MTN, Orange) : mise en avant payante des pros, prestataire simulé puis Fapshi en mode test (docs/paiements.md)
+- [x] Paiement Mobile Money (MTN, Orange) : mise en avant payante des pros, crédits d'essai pour tous, prestataire simulé puis Fapshi en mode test (docs/paiements.md)
 - [ ] Brancher les clés Fapshi (test, puis réelles à l'ouverture) ; carte bancaire quand Mostyle sera une entreprise
 - [ ] Acompte par paiement mobile (garder l'argent d'un client pour un pro : cadre légal à vérifier)
 

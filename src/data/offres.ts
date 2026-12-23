@@ -9,3 +9,15 @@ export const OFFRES_MISE_EN_AVANT = [
 
 export type OffreMiseEnAvant = (typeof OFFRES_MISE_EN_AVANT)[number]
 export const offreMiseEnAvant = (id: string) => OFFRES_MISE_EN_AVANT.find((o) => o.id === id) ?? null
+
+/**
+ * Recharges de crédits d'essai, ouvertes à tout compte (client ou pro), en FCFA.
+ * Chaque essai payant est débité de son prix (src/lib/prix-essais.ts).
+ */
+export const RECHARGES_ESSAIS = [
+  { id: "r1000", montant: 1000 },
+  { id: "r2500", montant: 2500 },
+  { id: "r5000", montant: 5000 },
+] as const
+
+export const rechargeEssais = (id: string) => RECHARGES_ESSAIS.find((r) => r.id === id) ?? null

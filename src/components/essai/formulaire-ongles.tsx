@@ -9,6 +9,7 @@ import { AvantApresFixe } from "@/components/essai/avant-apres-fixe"
 import { AttenteEssai } from "@/components/essai/attente-essai"
 import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
+import { PaiementCredits } from "@/components/essai/paiement-credits"
 import { Camera } from "@/components/essai/prise-de-vues"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -36,12 +37,15 @@ export function FormulaireOngles({
   modeles,
   gratuitsRestants,
   test = false,
+  solde = 0,
   initiale = null,
   modeleDepart = null,
 }: {
   modeles: ModeleOnglesChoix[]
   gratuitsRestants: number
   test?: boolean
+  /** Crédits d'essai, en FCFA (relus par le serveur au moment du paiement). */
+  solde?: number
   /** Modèle déjà choisi (slug, ou "perso" avec la photo d'une réalisation). */
   initiale?: string | null
   modeleDepart?: string | null
@@ -325,13 +329,8 @@ export function FormulaireOngles({
               {e.paiement.titre}
             </p>
             <p className="text-[0.9375rem]">{o.paiementTexte.replace("{prix}", prix)}</p>
-            <p className="text-[0.875rem] text-muted-foreground">{test ? e.paiement.test : e.paiement.bientot}</p>
+            <PaiementCredits montant={PRIX_ESSAI.ongles} solde={solde} test={test} onPayer={() => lancer(true)} />
             <div className="flex flex-wrap gap-2">
-              {test && (
-                <Button type="button" size="lg" onClick={() => lancer(true)}>
-                  {e.paiement.payer.replace("{prix}", prix)}
-                </Button>
-              )}
               <Button type="button" variant="ghost" onClick={() => setPaiement(false)}>
                 {e.paiement.retour}
               </Button>

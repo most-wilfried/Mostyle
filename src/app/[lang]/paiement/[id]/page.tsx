@@ -41,12 +41,20 @@ async function Contenu({ params }: { params: PageProps<"/[lang]/paiement/[id]">[
   } catch (e) {
     console.error("Actualisation du paiement :", e instanceof Error ? e.message : e)
   }
-  const fiche = await prisma.professionnel.findUnique({ where: { userId: u.id }, select: { misEnAvantJusquau: true } })
   const jour = (d: Date) => new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Douala" }).format(d)
-
+  const recharge = p.objet === "recharge_essais"
+  const [fiche, compte] = await Promise.all([
+    prisma.professionnel.findUnique({ where: { userId: u.id }, select: { misEnAvantJusquau: true } }),
+    prisma.user.findUnique({ where: { id: u.id }, select: { soldeEssais: true } }),
+  ])
+  const texteReussi = recharge
+    ? t.credits.reussiTexte.replace("{solde}", fcfa(compte?.soldeEssais ?? 0, langue))
+    : r.reussiTexte.replace("{date}", fiche?.misEnAvantJusquau ? jour(fiche.misEnAvantJusquau) : "—")
+  const retour = recharge ? { chemin: "/credits", texte: t.credits.retour } : { chemin: "/espace-pro/mise-en-avant", texte: r.retourEspace }
+  
   const etat =
     p.statut === "reussi"
-      ? { Icone: CheckCircle2Icon, titre: r.reussi, texte: r.reussiTexte.replace("{date}", fiche?.misEnAvantJusquau ? jour(fiche.misEnAvantJusquau) : "—"), couleur: "text-accent-strong" }
+      ? { Icone: CheckCircle2Icon, titre: r.reussi, texte: texteReussi, couleur: "text-accent-strong" }
       : p.statut === "echoue"
         ? { Icone: XCircleIcon, titre: r.echoue, texte: r.echoueTexte, couleur: "text-destructive" }
         : p.statut === "expire"
@@ -68,7 +76,7 @@ async function Contenu({ params }: { params: PageProps<"/[lang]/paiement/[id]">[
             </Button>
           )}
           <Button asChild variant={enAttente ? "ghost" : "default"}>
-            <Link href={lien(langue, "/espace-pro/mise-en-avant")}>{p.statut === "echoue" || p.statut === "expire" ? r.reessayer : r.retourEspace}</Link>
+            <Link href={lien(langue, retour.chemin)}>{p.statut === "echoue" || p.statut === "expire" ? r.reessayer : retour.texte}</Link>
           </Button>
         </div>
       </div>

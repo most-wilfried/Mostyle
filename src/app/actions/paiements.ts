@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation"
 
-import { offreMiseEnAvant } from "@/data/offres"
+import { offreMiseEnAvant, rechargeEssais } from "@/data/offres"
 import { estLangue, lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
-import { demarrerMiseEnAvant, terminerSimulation } from "@/lib/paiements"
+import { demarrerPaiement, terminerSimulation } from "@/lib/paiements"
 import { utilisateurCourant } from "@/lib/session"
 import { urlPublique } from "@/lib/url"
 
@@ -26,12 +26,29 @@ export async function acheterMiseEnAvant(d: FormData) {
   let adresse: string
   try {
     const message = dictionnaire(langue).paiements.motif.replace("{jours}", String(offre.jours))
-    adresse = await demarrerMiseEnAvant(u, offre.id, (id) => `${urlPublique()}${lien(langue, `/paiement/${id}`)}`, message)
+    adresse = await demarrerPaiement(u, "mise_en_avant", offre.id, (id) => `${urlPublique()}${lien(langue, `/paiement/${id}`)}`, message)
   } catch (e) {
     console.error("Paiement impossible à démarrer :", e instanceof Error ? e.message : e)
     redirect(lien(langue, "/espace-pro/mise-en-avant?erreur=1"))
   }
   // Page simulée : adresse interne ; Fapshi : adresse complète de sa page de paiement.
+  redirect(adresse.startsWith("/") ? lien(langue, adresse) : adresse)
+}
+
+/** Recharge de crédits d'essai : ouverte à tout compte connecté (client ou pro). */
+export async function rechargerCredits(d: FormData) {
+  const langue = langueDe(d.get("langue"))
+  const u = await utilisateurCourant()
+  if (!u) redirect(lien(langue, "/connexion?suite=/credits"))
+  const recharge = rechargeEssais(String(d.get("offre") ?? ""))
+  if (!recharge) redirect(lien(langue, "/credits"))
+  let adresse: string
+  try {
+    adresse = await demarrerPaiement(u, "recharge_essais", recharge.id, (id) => `${urlPublique()}${lien(langue, `/paiement/${id}`)}`, dictionnaire(langue).credits.motif)
+  } catch (e) {
+    console.error("Paiement impossible à démarrer :", e instanceof Error ? e.message : e)
+    redirect(lien(langue, "/credits?erreur=1"))
+  }
   redirect(adresse.startsWith("/") ? lien(langue, adresse) : adresse)
 }
 

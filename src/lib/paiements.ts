@@ -2,7 +2,7 @@ import "server-only"
 
 import { timingSafeEqual } from "node:crypto"
 
-import { offreMiseEnAvant } from "@/data/offres"
+import { offreMiseEnAvant, rechargeEssais } from "@/data/offres"
 import { prisma } from "@/lib/prisma"
 
 /*
@@ -78,14 +78,22 @@ const prestataires = { simule, fapshi }
 
 /* ---------------------------------------------------------------- Opérations */
 
-/** Crée un paiement de mise en avant et renvoie l'adresse de la page de paiement. */
-export async function demarrerMiseEnAvant(u: { id: string; email: string }, offreId: string, retour: (id: string) => string, message: string) {
-  const offre = offreMiseEnAvant(offreId)
-  if (!offre) throw new Error("Offre inconnue")
+export type ObjetPaiement = "mise_en_avant" | "recharge_essais"
+
+/** Montant d'une offre, vérifié côté serveur (jamais pris du navigateur). */
+export function montantOffre(objet: ObjetPaiement, offreId: string) {
+  if (objet === "mise_en_avant") return offreMiseEnAvant(offreId)?.prix ?? null
+  return rechargeEssais(offreId)?.montant ?? null
+}
+
+/** Crée un paiement et renvoie l'adresse de la page de paiement (Fapshi, ou simulée). */
+export async function demarrerPaiement(u: { id: string; email: string }, objet: ObjetPaiement, offreId: string, retour: (id: string) => string, message: string) {
+  const montant = montantOffre(objet, offreId)
+  if (!montant) throw new Error("Offre inconnue")
   const nom = prestataireActif()
-  const paiement = await prisma.paiement.create({ data: { userId: u.id, objet: "mise_en_avant", offre: offre.id, montant: offre.prix, prestataire: nom } })
+  const paiement = await prisma.paiement.create({ data: { userId: u.id, objet, offre: offreId, montant, prestataire: nom } })
   try {
-    const i = await prestataires[nom].initier({ id: paiement.id, montant: offre.prix, email: u.email, userId: u.id, message, retour: retour(paiement.id) })
+    const i = await prestataires[nom].initier({ id: paiement.id, montant, email: u.email, userId: u.id, message, retour: retour(paiement.id) })
     await prisma.paiement.update({ where: { id: paiement.id }, data: { reference: i.reference, statut: "en_attente" } })
     return i.lien
   } catch (e) {
@@ -117,6 +125,10 @@ async function appliquer(id: string) {
     const verrou = await tx.paiement.updateMany({ where: { id, statut: "reussi", applique: false }, data: { applique: true } })
     if (verrou.count !== 1) return
     const p = await tx.paiement.findUniqueOrThrow({ where: { id } })
+    if (p.objet === "recharge_essais") {
+      await tx.user.update({ where: { id: p.userId }, data: { soldeEssais: { increment: p.montant } } })
+      return
+    }
     if (p.objet !== "mise_en_avant") return
     const offre = offreMiseEnAvant(p.offre)
     const pro = await tx.professionnel.findUnique({ where: { userId: p.userId }, select: { id: true, misEnAvantJusquau: true } })

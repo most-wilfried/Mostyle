@@ -104,6 +104,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
   // Proposition à laquelle on répond par une contre-proposition (sinon : nouvelle proposition).
   const [contreDe, setContreDe] = useState<RdvFil | null>(null)
   const [notifie, setNotifie] = useState(false)
+  const [numeroMasque, setNumeroMasque] = useState(false)
   const locale = langue === "fr" ? "fr-FR" : "en-GB"
   const dateHeure = (iso: string) =>
     new Intl.DateTimeFormat(locale, { timeZone: FUSEAU, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
@@ -131,6 +132,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
     demarrer(async () => {
       const r = await envoyerMessage(conversationId, contenu)
       if (r.erreur) return afficherErreur(r.erreur)
+      setNumeroMasque(!!r.numeroMasque)
       setTexte("")
       setErreur(null)
       router.refresh()
@@ -289,6 +291,15 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
         </p>
       )}
 
+      {numeroMasque && (
+        <div role="status" className="mb-3 animate-in rounded-xl border border-border bg-sky px-4 py-2.5 text-[0.875rem] duration-300 fade-in-0">
+          <p>{m.numeroMasque}</p>
+          <button type="button" onClick={() => setNumeroMasque(false)} className="mt-1 min-h-11 font-semibold text-accent-strong underline underline-offset-4">
+            {t.site.fermer}
+          </button>
+        </div>
+      )}
+
       {notifie && !formRdv && (
         <p role="status" className="mb-3 animate-in rounded-xl border border-mint bg-mint/40 px-4 py-2.5 text-[0.875rem] duration-300 fade-in-0">
           {m.notifie}
@@ -342,6 +353,7 @@ export function FilConversation({ conversationId, moiId, nomAutre, messages, ser
                   demarrer(async () => {
                     const r = await envoyerImage(conversationId, d)
                     if (r.erreur) return setErreur(t.messagerieImages.erreurs[r.erreur])
+                    setNumeroMasque(!!r.numeroMasque)
                     setTexte("")
                     setErreur(null)
                     router.refresh()

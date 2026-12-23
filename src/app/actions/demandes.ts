@@ -9,6 +9,7 @@ import { DEMANDE_OUVERTE, MOMENTS, type Moment } from "@/lib/demandes"
 import { estBloque, noterEssai } from "@/lib/limiteur"
 import { notifier, type DetailsNotification, type ModeleNotification } from "@/lib/notifications"
 import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
+import { texteProtege } from "@/lib/numeros"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 
@@ -93,8 +94,10 @@ export async function envoyerDemande(d: FormData): Promise<ResultatDemande> {
     create: { clientId: u.id, professionnelId: proUserId },
     update: { majLe: new Date() },
   })
+  // Pas de numéro dans le message d'une demande tant qu'aucun rendez-vous n'est confirmé.
+  const messageProtege = message ? (await texteProtege(conv.id, message)).texte : null
   const demande = await prisma.demande.create({
-    data: { conversationId: conv.id, clientId: u.id, professionnelId: proUserId, prestation, specialite, coiffure, jour: date, moment, lieu, quartier: lieu === "domicile" ? quartier : null, budget, message },
+    data: { conversationId: conv.id, clientId: u.id, professionnelId: proUserId, prestation, specialite, coiffure, jour: date, moment, lieu, quartier: lieu === "domicile" ? quartier : null, budget, message: messageProtege },
   })
   await prisma.message.create({ data: { conversationId: conv.id, auteurId: u.id, type: "demande", texte: demande.id } })
   if (image) {

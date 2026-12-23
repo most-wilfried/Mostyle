@@ -10,6 +10,7 @@ import { notifier, type DetailsNotification, type ModeleNotification } from "@/l
 import { demandesConfirmees, demandesEnDiscussion } from "@/lib/demandes"
 import { indisponibilite } from "@/lib/disponibilites"
 import { ecrireImageMessage, preparerImage } from "@/lib/photos-messages"
+import { texteProtege } from "@/lib/numeros"
 import { prisma } from "@/lib/prisma"
 import { utilisateurCourant } from "@/lib/session"
 
@@ -18,7 +19,7 @@ import { utilisateurCourant } from "@/lib/session"
  * connectée participe bien à la conversation : on ne se fie jamais à l'identifiant envoyé.
  */
 
-export type Resultat = { erreur?: string; ok?: boolean }
+export type Resultat = { erreur?: string; ok?: boolean; numeroMasque?: boolean }
 
 const LONGUEUR_MAX_MESSAGE = 2000
 const langueDe = (v: unknown): Langue => (typeof v === "string" && estLangue(v) ? v : "fr")
@@ -92,8 +93,9 @@ export async function demanderRealisation(d: FormData) {
 export async function envoyerMessage(conversationId: string, texte: string): Promise<Resultat> {
   const p = await participant(conversationId)
   if (!p) return { erreur: "acces" }
-  const propre = texte.trim().slice(0, LONGUEUR_MAX_MESSAGE)
-  if (!propre) return { erreur: "vide" }
+  const brut = texte.trim().slice(0, LONGUEUR_MAX_MESSAGE)
+  if (!brut) return { erreur: "vide" }
+  const { texte: propre, masque } = await texteProtege(conversationId, brut)
   await prisma.$transaction([
     prisma.message.create({ data: { conversationId, auteurId: p.u.id, texte: propre } }),
     prisma.conversation.update({ where: { id: conversationId }, data: { majLe: new Date() } }),
@@ -101,19 +103,19 @@ export async function envoyerMessage(conversationId: string, texte: string): Pro
   await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   prevenir(autre(p), "nouveau_message", conversationId, { nom: nomAffiche(p.u) })
   rafraichir(conversationId)
-  return { ok: true }
+  return { ok: true, numeroMasque: masque }
 }
 
 /**
  * Photo envoyée dans une conversation (un modèle de coiffure, par exemple).
  * Réencodée sans métadonnées, rangée hors du dossier public, visible des seuls participants.
  */
-export async function envoyerImage(conversationId: string, d: FormData): Promise<{ erreur?: "acces" | "photo" | "format"; ok?: boolean }> {
+export async function envoyerImage(conversationId: string, d: FormData): Promise<{ erreur?: "acces" | "photo" | "format"; ok?: boolean; numeroMasque?: boolean }> {
   const p = await participant(conversationId)
   if (!p) return { erreur: "acces" }
   const image = await preparerImage(d.get("image"))
   if (typeof image === "string") return { erreur: image }
-  const legende = String(d.get("legende") ?? "").trim().slice(0, 300)
+  const { texte: legende, masque } = await texteProtege(conversationId, String(d.get("legende") ?? "").trim().slice(0, 300))
   const message = await prisma.message.create({ data: { conversationId, auteurId: p.u.id, type: "image", texte: legende, largeur: image.info.width, hauteur: image.info.height } })
   const fichier = await ecrireImageMessage(conversationId, message.id, image)
   await prisma.$transaction([
@@ -123,7 +125,7 @@ export async function envoyerImage(conversationId: string, d: FormData): Promise
   await demandesEnDiscussion(conversationId, p.u.id, p.conv.professionnelId)
   prevenir(autre(p), "nouveau_message", conversationId, { nom: nomAffiche(p.u) })
   rafraichir(conversationId)
-  return { ok: true }
+  return { ok: true, numeroMasque: masque }
 }
 
 export type Proposition = { prestation: string; date: string; heure: string; duree: number; lieu: string; prix: string }

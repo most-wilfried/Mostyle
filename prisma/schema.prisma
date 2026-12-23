@@ -42,6 +42,7 @@ model User {
 
   sessions      Session[]
   accounts      Account[]
+  paiements     Paiement[]
   professionnel Professionnel?
   twoFactors    TwoFactor[]
   journalAdmin  JournalAdmin[]
@@ -147,6 +148,8 @@ model Professionnel {
   positionPrecise Boolean @default(false)
   /// Distance maximale parcourue pour une prestation à domicile, en km
   rayonKm     Int      @default(10)
+  /// Mise en avant payée : le profil passe devant dans la recherche jusqu'à cette date
+  misEnAvantJusquau DateTime?
   /// "a_verifier", "actif", "suspendu" ou "refuse". Actif seulement après vérification d'identité.
   statut      String   @default("a_verifier")
   creeLe      DateTime @default(now())
@@ -653,4 +656,34 @@ model JournalAdmin {
 
   @@index([creeLe])
   @@map("journal_admin")
+}
+
+/// Paiement Mobile Money (MTN MoMo, Orange Money) par un prestataire (Fapshi), ou simulé en développement.
+/// Le résultat n'est jamais pris du navigateur : il est toujours redemandé au prestataire.
+model Paiement {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ce qui est payé : "mise_en_avant" (plus tard "acompte")
+  objet       String
+  /// Offre choisie (src/data/offres.ts), par exemple "7j"
+  offre       String
+  /// Montant en FCFA
+  montant     Int
+  /// "simule" ou "fapshi"
+  prestataire String
+  /// Identifiant de la transaction chez le prestataire (transId)
+  reference   String?   @unique
+  /// "cree", "en_attente", "reussi", "echoue" ou "expire"
+  statut      String    @default("cree")
+  /// "mobile money" (MTN) ou "orange money", d'après le prestataire
+  moyen       String?
+  /// L'effet (prolongation de la mise en avant) a été appliqué : jamais deux fois
+  applique    Boolean   @default(false)
+  creeLe      DateTime  @default(now())
+  confirmeLe  DateTime?
+
+  @@index([userId, creeLe])
+  @@index([statut])
+  @@map("paiement")
 }

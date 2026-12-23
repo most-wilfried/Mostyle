@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { EyeIcon, ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon } from "lucide-react"
 
-import { ChangementEmail, ReglageEmails } from "@/components/comptes-codes/reglages-email"
+import { ChangementEmail, ReglageAlertesTelephone, ReglageEmails } from "@/components/comptes-codes/reglages-email"
 import { FormulaireInformations, FormulaireMotDePasse } from "@/components/compte/formulaires-compte"
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement } from "@/components/espace/blocs"
@@ -14,6 +14,7 @@ import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { nombreNonLus } from "@/lib/messagerie"
 import { prisma } from "@/lib/prisma"
 import { CHEMIN_ESPACE, exigerUtilisateur } from "@/lib/session"
+import { canalTelephone } from "@/lib/telephone"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionnaire()).compte.titre, robots: { index: false } }
@@ -36,7 +37,8 @@ async function Contenu() {
   const t = await getDictionnaire()
   const c = t.compte
   const u = await exigerUtilisateur(langue, "/compte")
-  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true, emailsNotifications: true } })])
+  const canal = canalTelephone()
+  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true, emailsNotifications: true, alertesTelephone: true } })])
   const depuis = cree ? new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "long" }).format(cree.createdAt) : ""
 
   const raccourcis = [
@@ -101,6 +103,7 @@ async function Contenu() {
 
       <Bloc id="emails" titre={t.codesEmail.reglages.titre}>
         <ReglageEmails actif={cree?.emailsNotifications ?? true} />
+        {canal !== "aucun" && u.telephone && <ReglageAlertesTelephone actif={cree?.alertesTelephone ?? false} canal={canal} />}
       </Bloc>
 
       <Bloc titre={c.donnees}>

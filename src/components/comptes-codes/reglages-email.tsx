@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import { CheckIcon, LoaderCircleIcon, PencilIcon } from "lucide-react"
 
-import { confirmerChangementEmail, demanderChangementEmail, reglerEmailsNotifications, type ErreurCode } from "@/app/actions/codes-email"
+import { confirmerChangementEmail, demanderChangementEmail, reglerAlertesTelephone, reglerEmailsNotifications, type ErreurCode } from "@/app/actions/codes-email"
 import { Champ } from "@/components/formulaires/champ"
 import { ChampCode } from "@/components/formulaires/champ-code"
 import { Button } from "@/components/ui/button"
@@ -127,12 +127,32 @@ export function ChangementEmail() {
 export function ReglageEmails({ actif }: { actif: boolean }) {
   const { t } = useLangue()
   const r = t.codesEmail.reglages
+  return (
+    <div className="space-y-2">
+      <p className="text-[0.875rem] text-muted-foreground">{r.texte}</p>
+      <CaseReglage actif={actif} libelle={r.notifications} aide={r.notificationsAide} enregistrer={reglerEmailsNotifications} />
+    </div>
+  )
+}
+
+/**
+ * Accord pour les alertes par SMS ou WhatsApp depuis le numéro de Mostyle.
+ * Affiché seulement quand ce canal est allumé (MOSTYLE_CANAL_TELEPHONE) ; refusé par défaut.
+ */
+export function ReglageAlertesTelephone({ actif, canal }: { actif: boolean; canal: "sms" | "whatsapp" }) {
+  const { t } = useLangue()
+  const r = t.codesEmail.reglages
+  return <CaseReglage actif={actif} libelle={r.alertes[canal]} aide={r.alertesAide} enregistrer={reglerAlertesTelephone} />
+}
+
+/* Case à cocher enregistrée tout de suite, avec « Réglage enregistré ». */
+function CaseReglage({ actif, libelle, aide, enregistrer }: { actif: boolean; libelle: string; aide: string; enregistrer: (v: boolean) => Promise<{ ok?: boolean }> }) {
+  const { t } = useLangue()
   const [valeur, setValeur] = useState(actif)
   const [enregistre, setEnregistre] = useState(false)
   const [enCours, demarrer] = useTransition()
   return (
-    <div className="space-y-2">
-      <p className="text-[0.875rem] text-muted-foreground">{r.texte}</p>
+    <div>
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem]">
         <input
           type="checkbox"
@@ -143,7 +163,7 @@ export function ReglageEmails({ actif }: { actif: boolean }) {
             setValeur(v)
             setEnregistre(false)
             demarrer(async () => {
-              const res = await reglerEmailsNotifications(v)
+              const res = await enregistrer(v)
               if (res.ok) setEnregistre(true)
               else setValeur(!v)
             })
@@ -151,12 +171,12 @@ export function ReglageEmails({ actif }: { actif: boolean }) {
           className="mt-0.5 size-5 shrink-0 accent-accent-strong"
         />
         <span>
-          <span className="font-semibold">{r.notifications}</span>
-          <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{r.notificationsAide}</span>
+          <span className="font-semibold">{libelle}</span>
+          <span className="mt-0.5 block text-[0.875rem] text-muted-foreground">{aide}</span>
         </span>
       </label>
       <p role="status" className="min-h-5 text-[0.875rem] font-medium text-mint-strong">
-        {enregistre && r.enregistre}
+        {enregistre && t.codesEmail.reglages.enregistre}
       </p>
     </div>
   )

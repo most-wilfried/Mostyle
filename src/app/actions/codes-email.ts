@@ -164,3 +164,12 @@ export async function reglerEmailsNotifications(actif: boolean): Promise<Resulta
   revalidatePath("/[lang]/compte", "page")
   return { ok: true }
 }
+
+/** Accord pour les alertes par SMS ou WhatsApp (canal éteint tant que MOSTYLE_CANAL_TELEPHONE n'est pas réglé). */
+export async function reglerAlertesTelephone(actif: boolean): Promise<ResultatCode> {
+  const u = await utilisateurCourant()
+  if (!u) return { erreur: "session" }
+  await prisma.user.update({ where: { id: u.id }, data: { alertesTelephone: actif } })
+  revalidatePath("/[lang]/compte", "page")
+  return { ok: true }
+}

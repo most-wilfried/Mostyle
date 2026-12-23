@@ -37,6 +37,8 @@ model User {
   langue        String    @default("fr")
   /// E-mails de notification (demandes, rendez-vous…). Les codes de compte partent toujours.
   emailsNotifications Boolean @default(true)
+  /// Accord pour recevoir les alertes par SMS ou WhatsApp, depuis le numéro de Mostyle. Refusé par défaut.
+  alertesTelephone Boolean @default(false)
 
   sessions      Session[]
   accounts      Account[]

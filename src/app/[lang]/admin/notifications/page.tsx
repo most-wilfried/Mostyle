@@ -31,7 +31,7 @@ async function Contenu() {
       <Bloc titre={e.notifications}>
         <p className="-mt-2 mb-1 text-[0.875rem] text-muted-foreground">{e.notificationsTexte}</p>
         <p className="mb-3 text-[0.875rem]">
-          {e.numeroEnvoi} : <span className="font-semibold">{process.env.MOSTYLE_WHATSAPP_NUMERO ?? e.nonConfigure}</span>
+          {e.numeroEnvoi} : <span className="font-semibold">{process.env.MOSTYLE_NUMERO_ENVOI ?? process.env.MOSTYLE_WHATSAPP_NUMERO ?? e.nonConfigure}</span>
         </p>
         {notifications.length ? (
           <ul className="divide-y divide-border">

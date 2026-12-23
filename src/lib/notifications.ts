@@ -6,21 +6,21 @@ import { lien, type Langue } from "@/i18n/config"
 import { dictionnaire } from "@/i18n/serveur"
 import { composerEmail, envoyerEmail } from "@/lib/emails"
 import { prisma } from "@/lib/prisma"
+import { canalTelephone, envoyerSms, envoyerWhatsApp } from "@/lib/telephone"
 import { urlPublique } from "@/lib/url"
 
 /*
- * Notifications sortantes : WhatsApp (canal principal au Cameroun) et e-mail (secours).
+ * Notifications sortantes. Décision du 23 décembre 2026 : tout se passe dans Mostyle.
  *
- * WhatsApp : API officielle WhatsApp Business Platform (Cloud API de Meta), depuis le numéro
- * de Mostyle. Un message envoyé à l'initiative de Mostyle doit utiliser un modèle approuvé
- * par Meta (voir docs/notifications.md). Aucune bibliothèque non officielle : elles enfreignent
- * les conditions de WhatsApp et font bannir le numéro.
+ * 1. Messagerie interne (cloche dans l'en-tête) : toujours.
+ * 2. Notifications du navigateur (Web Push) : gratuites, sur chaque appareil où la personne
+ *    les a activées.
+ * 3. E-mail (Brevo) : canal principal hors du site, si la personne ne l'a pas refusé.
+ * 4. SMS ou WhatsApp depuis le numéro de Mostyle : prêt, mais ÉTEINT (src/lib/telephone.ts,
+ *    MOSTYLE_CANAL_TELEPHONE). Seulement pour les personnes qui l'ont accepté.
  *
- * Notifications du navigateur (Web Push) : gratuites, sur chaque appareil où la personne
- * les a activées. Canal principal tant que WhatsApp n'est pas activé (payant).
- *
- * Sans clés dans .env.local, rien ne part : la notification est enregistrée « simulée ».
- * Le message ne contient jamais le numéro ni les données du client, seulement un lien.
+ * Aucun numéro n'est jamais transmis d'une personne à l'autre : le message contient
+ * seulement un texte court et un lien vers Mostyle.
  */
 
 export type ModeleNotification = "nouvelle_demande" | "rdv_propose" | "rdv_confirme" | "nouveau_message" | "dossier_envoye" | "dossier_message" | "dossier_decision"
@@ -84,35 +84,6 @@ export { urlPublique }
 const masquerTelephone = (t: string) => t.replace(/^(\+\d{4})\d+(\d{3})$/, "$1•••••$2")
 const masquerEmail = (e: string) => e.replace(/^(.)[^@]*(@.*)$/, "$1•••$2")
 
-/* ------------------------------------------------------------------ WhatsApp */
-
-async function envoyerWhatsApp(telephone: string, modele: ModeleNotification, prenom: string, lien: string) {
-  const jeton = process.env.WHATSAPP_JETON
-  const idNumero = process.env.WHATSAPP_ID_NUMERO
-  if (!jeton || !idNumero) return { statut: "simule" as const }
-  const version = process.env.WHATSAPP_VERSION_API ?? "v23.0"
-  // Le nom du modèle approuvé chez Meta peut différer : WHATSAPP_MODELE_<MODELE> (sinon le même nom).
-  const nomModele = process.env[`WHATSAPP_MODELE_${modele.toUpperCase()}`] ?? modele
-  const reponse = await fetch(`https://graph.facebook.com/${version}/${encodeURIComponent(idNumero)}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${jeton}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      messaging_product: "whatsapp",
-      to: telephone.replace(/\D/g, ""),
-      type: "template",
-      template: {
-        name: nomModele,
-        language: { code: process.env.WHATSAPP_LANGUE ?? "fr" },
-        components: [{ type: "body", parameters: [{ type: "text", text: prenom }, { type: "text", text: lien }] }],
-      },
-    }),
-    signal: AbortSignal.timeout(10_000),
-  })
-  const corps = (await reponse.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message?: string } }
-  if (!reponse.ok) return { statut: "echec" as const, erreur: corps.error?.message?.slice(0, 300) ?? `HTTP ${reponse.status}` }
-  return { statut: "envoye" as const, reference: corps.messages?.[0]?.id }
-}
-
 /* ------------------------------------------------- Notifications du navigateur */
 
 let vapidPret = false
@@ -144,7 +115,7 @@ async function envoyerPush(userId: string, titre: string, texte: string, chemin:
 /* ---------------------------------------------------------------- Point d'entrée */
 
 /**
- * Prévient une personne par WhatsApp (sur le numéro donné à l'inscription) et par e-mail.
+ * Prévient une personne : navigateur, e-mail, et SMS ou WhatsApp si ce canal est allumé et accepté.
  * N'interrompt jamais l'action en cours : une erreur d'envoi est seulement enregistrée.
  */
 export async function notifier(destinataire: Destinataire, modele: ModeleNotification, chemin: string, details: DetailsNotification = {}) {
@@ -155,7 +126,7 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
     })
     if (recent) return
   }
-  const reglages = await prisma.user.findUnique({ where: { id: destinataire.id }, select: { langue: true, emailsNotifications: true } })
+  const reglages = await prisma.user.findUnique({ where: { id: destinataire.id }, select: { langue: true, emailsNotifications: true, alertesTelephone: true } })
   const langue: Langue = reglages?.langue === "en" ? "en" : "fr"
   const cheminLocal = lien(langue, chemin)
   const adresse = `${urlPublique()}${cheminLocal}`
@@ -167,15 +138,19 @@ export async function notifier(destinataire: Destinataire, modele: ModeleNotific
   } catch (e) {
     traces.push({ canal: "push", destination: "—", statut: "echec", erreur: String(e).slice(0, 300) })
   }
-  if (destinataire.telephone) {
+  // SMS ou WhatsApp : seulement si le canal est allumé ET que la personne l'a accepté.
+  const canal = canalTelephone()
+  if (canal !== "aucun" && reglages?.alertesTelephone && destinataire.telephone) {
+    const destination = masquerTelephone(destinataire.telephone)
     try {
-      const r = await envoyerWhatsApp(destinataire.telephone, modele, destinataire.prenom, adresse)
-      traces.push({ canal: "whatsapp", destination: masquerTelephone(destinataire.telephone), ...r })
+      const r =
+        canal === "sms"
+          ? await envoyerSms(destinataire.telephone, dictionnaire(langue).emails.sms.replace("{sujet}", x.sujet).replace("{lien}", adresse))
+          : await envoyerWhatsApp(destinataire.telephone, modele, destinataire.prenom, adresse)
+      traces.push({ canal, destination, ...r })
     } catch (e) {
-      traces.push({ canal: "whatsapp", destination: masquerTelephone(destinataire.telephone), statut: "echec", erreur: String(e).slice(0, 300) })
+      traces.push({ canal, destination, statut: "echec", erreur: String(e).slice(0, 300) })
     }
-  } else {
-    traces.push({ canal: "whatsapp", destination: "—", statut: "ignore", erreur: "Aucun numéro enregistré" })
   }
 
   const pushAffiche = traces.some((t) => t.canal === "push" && t.statut === "envoye")

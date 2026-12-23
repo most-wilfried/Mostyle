@@ -143,7 +143,8 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [ ] Catalogue et profils réels
 - [x] Recherche par proximité dans la base (PostGIS) : 55 quartiers de Douala et Yaoundé, position du pro (quartier ou GPS arrondi), zone de déplacement à domicile, tri par distance, position du client arrondie à 1 km et jamais enregistrée
 - [ ] Demandes, puis chat en direct
-- [ ] Notifications : WhatsApp Business depuis le numéro de Mostyle, e-mail en secours
+- [x] Notifications : e-mail et navigateur, tout passe par la messagerie interne ; numéros masqués jusqu'au rendez-vous confirmé ; SMS (téléphone passerelle Orange/MTN) et WhatsApp prêts mais éteints, avec accord de la personne (docs/notifications.md)
+- [ ] Brancher le SMS ou WhatsApp le moment venu (téléphone et SIM, ou compte Meta)
 - [ ] Essai par IA, avec quota et plafond de dépense (fondations faites : tables, consentements, quotas, suppression automatique)
 - [ ] Acompte par paiement mobile
 

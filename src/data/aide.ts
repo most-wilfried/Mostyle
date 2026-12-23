@@ -153,12 +153,12 @@ export const SUJETS: SujetAide[] = [
     motsCles: ["notification", "notifications", "prevenu", "alerte", "whatsapp", "sms", "notified", "alert"],
     fr: {
       question: "Comment être prévenu(e) d'une demande ou d'un message ?",
-      reponse: "Dans votre espace ou dans « Mon compte », touchez « Activer » dans « Notifications sur cet appareil » : c'est gratuit. La cloche en haut de la page montre aussi les messages non lus. WhatsApp et e-mail viendront ensuite.",
+      reponse: "Dans votre espace ou dans « Mon compte », touchez « Activer » dans « Notifications sur cet appareil » : c'est gratuit. La cloche en haut de la page montre aussi les messages non lus. Vous êtes aussi prévenu(e) par e-mail, sauf si vous l'avez désactivé dans « Mon compte ». Mostyle ne donne jamais votre numéro aux autres : les numéros s'échangent seulement après un rendez-vous confirmé, si vous le voulez.",
       lien: "/compte",
     },
     en: {
       question: "How do I get notified of a request or a message?",
-      reponse: "In your space or in “My account”, tap “Turn on” under “Notifications on this device”: it's free. The bell at the top also shows unread messages. WhatsApp and email will come later.",
+      reponse: "In your space or in “My account”, tap “Turn on” under “Notifications on this device”: it's free. The bell at the top also shows unread messages. You are also notified by email, unless you turned it off in “My account”. Mostyle never gives your number to others: numbers are only exchanged after a confirmed appointment, if you wish.",
       lien: "/compte",
     },
   },

@@ -1,75 +1,130 @@
-# Notifications WhatsApp et e-mail
+# Notifications
 
-Décidé le 8 décembre 2026 avec le porteur du projet.
+Décidé le 8 décembre 2026, revu le **23 décembre 2026** avec le porteur du projet.
+
+## La règle : tout se passe dans Mostyle
+
+- **Personne ne reçoit le numéro d'une autre personne sans son accord.** Les échanges passent par la messagerie interne de Mostyle.
+- **Dans la messagerie**, tant qu'aucun rendez-vous n'est confirmé entre deux personnes, un numéro de téléphone tapé dans un message, une légende de photo ou le message d'une demande est remplacé par `[•••]`. C'est aussi le cas des liens qui ouvrent une autre messagerie (wa.me, t.me, m.me). Un message explique pourquoi. Une fois le rendez-vous confirmé, les deux personnes peuvent s'échanger leurs numéros si elles le veulent. Code : `src/lib/numeros.ts`.
+  - Règle de détection : au moins 8 chiffres d'affilée, séparés au plus par un espace, un point, un tiret ou des parenthèses. Les prix (« 10 000 », « 1 500 000 »), les dates et les heures ne sont pas touchés.
+- **Le numéro de téléphone du compte** n'est montré qu'à son propriétaire (et à l'équipe, dans l'administration).
 
 ## Quand une notification part
 
 | Événement | Qui est prévenu | Modèle |
 | --- | --- | --- |
-| Un client propose un rendez-vous (par exemple après « Je veux cette réalisation ») | Le professionnel | `nouvelle_demande` |
+| Un client envoie une demande ou propose un rendez-vous | Le professionnel | `nouvelle_demande` |
 | Un professionnel propose un rendez-vous | Le client | `rdv_propose` |
 | Un rendez-vous est confirmé | Celui qui l'avait proposé | `rdv_confirme` |
 | Un nouveau message arrive | L'autre personne, **au plus une fois par demi-heure** | `nouveau_message` |
+| Dossier de vérification envoyé, message, décision | Le pro ou l'équipe | `dossier_*` |
 
-Chaque notification part :
-
-1. **par le navigateur** (Web Push), **gratuit**, sur chaque appareil où la personne a touché « Activer » dans son espace : la notification s'affiche comme celle d'une application, même site fermé, et ouvre la conversation ;
-2. **par WhatsApp**, depuis le numéro de Mostyle (`MOSTYLE_WHATSAPP_NUMERO` dans `.env.local`), vers le numéro donné à l'inscription : **payant**, donc simulé pour l'instant ;
-3. **par e-mail**, à l'adresse du compte : gratuit avec Brevo ou Gmail, une fois configuré.
-
-Dans l'en-tête, une **cloche** affiche le nombre de messages non lus.
-
-## Sans dépense pour commencer
-
-Décision du porteur du projet : aucune dépense dans les premières étapes.
+## Les canaux
 
 | Canal | Coût | État |
 | --- | --- | --- |
-| Navigateur (Web Push) | Gratuit | **Actif** (clés générées par `npm run db:preparer`) |
-| Cloche dans l'en-tête | Gratuit | **Actif** |
-| E-mail (Brevo : 300 par jour, ou Gmail) | Gratuit | À configurer (voir plus bas) |
-| WhatsApp (API Meta) | Payant par message | Simulé, à activer plus tard |
+| Messagerie interne et cloche dans l'en-tête | Gratuit | **Actif** |
+| Notifications du navigateur (Web Push) | Gratuit | **Actif** (clés générées par `npm run db:preparer`) |
+| E-mail (Brevo, 300 par jour) | Gratuit | **Actif**, canal principal hors du site |
+| SMS par téléphone passerelle | Prix du forfait SMS | **Prêt, éteint** |
+| WhatsApp (API officielle de Meta) | Environ 2 à 3 FCFA par message | **Prêt, éteint** |
+
+Le message est toujours générique. Il ne contient ni le numéro ni les coordonnées de l'autre personne, seulement un lien vers Mostyle. L'envoi se fait après la réponse (`after()` de Next.js) : une panne d'un canal ne bloque jamais la messagerie. Chaque envoi est tracé dans la table `notification` (destination masquée), visible dans `/admin/notifications`.
 
 Les notifications du navigateur demandent une connexion **https** : elles marchent sur `http://localhost:3000` et sur le site en ligne, mais pas depuis un téléphone via `http://192.168…`. Sur iPhone, il faut d'abord ajouter Mostyle à l'écran d'accueil (iOS 16.4 ou plus récent).
 
-Le message est générique. Il ne contient ni le numéro ni le nom du client, seulement un lien vers la messagerie. Exemple :
+Code : `src/lib/notifications.ts` (point d'entrée `notifier()`), `src/lib/telephone.ts` (SMS et WhatsApp).
 
-> Bonjour Kévin, vous avez reçu une nouvelle demande de rendez-vous sur Mostyle. Consultez votre messagerie : https://…/messages/…
+## Le canal téléphone (SMS ou WhatsApp) : prêt, à brancher plus tard
 
-Le code est dans `src/lib/notifications.ts`. L'envoi se fait après la réponse (`after()` de Next.js) : une panne de WhatsApp ou de l'e-mail ne bloque jamais la messagerie.
+Un seul réglage dans `.env.local` choisit le canal :
 
-## Aujourd'hui : mode simulé
+```
+MOSTYLE_CANAL_TELEPHONE=aucun     (défaut : rien ne part par téléphone)
+MOSTYLE_CANAL_TELEPHONE=sms       (téléphone passerelle)
+MOSTYLE_CANAL_TELEPHONE=whatsapp  (API de Meta)
+MOSTYLE_NUMERO_ENVOI=+237…        (affiché dans l'administration seulement)
+```
 
-Tant que les clés ne sont pas dans `.env.local`, rien ne part. Chaque notification est enregistrée avec l'état « Simulée » dans la table `notification`, et visible dans l'administration (`/admin`, « Dernières notifications »). Le numéro et l'adresse y sont masqués.
+Dans tous les cas :
 
-## Pourquoi le numéro n'est pas dans le code
+- **Accord obligatoire** : la case « Recevoir aussi les alertes par SMS / WhatsApp » apparaît dans **Mon compte → E-mails** dès que le canal est allumé. Elle est **décochée par défaut** (colonne `alertesTelephone`). Sans accord, rien ne part par téléphone.
+- Le numéro utilisé est celui du compte, saisi par la personne elle-même.
+- L'e-mail reste envoyé en secours.
 
-Le dépôt GitHub est **public**. Un numéro écrit dans le code serait lisible par tout le monde, et recevrait vite du spam. Il est donc rangé dans `.env.local`, qui reste sur l'ordinateur et n'est jamais envoyé sur GitHub.
+### Option 1 : SMS par un téléphone de Mostyle (forfaits Orange et MTN)
 
-## Activer WhatsApp pour de vrai
+Idée du porteur du projet : profiter des forfaits SMS peu chers (environ 500 FCFA par mois chez Orange et MTN).
+
+1. Un téléphone Android à deux SIM : une **Orange**, une **MTN**, chacune avec un forfait SMS. Il reste allumé, branché sur le secteur et connecté à Internet.
+2. Installer l'application **SMS Gateway for Android** (open source, licence Apache-2.0, sms-gate.app). Elle affiche une adresse, un identifiant et un mot de passe.
+3. Dans `.env.local` :
+   ```
+   MOSTYLE_CANAL_TELEPHONE=sms
+   SMS_PASSERELLE_URL=http://<adresse du téléphone>:8080/message           (mode local)
+   #  ou https://api.sms-gate.app/3rdparty/v1/messages                     (mode cloud, à vérifier dans la doc de l'application)
+   SMS_PASSERELLE_UTILISATEUR=…
+   SMS_PASSERELLE_MOT_DE_PASSE=…
+   SMS_SIM_ORANGE=1
+   SMS_SIM_MTN=2
+   ```
+4. Faire **un seul SMS de test** vers le numéro du porteur du projet.
+
+**Choix de la SIM** : d'après le début du numéro (`operateurCameroun()`), car les forfaits couvrent souvent seulement le même réseau.
+
+| Opérateur | Débuts de numéro reconnus |
+| --- | --- |
+| MTN | 650 à 654, 67X, 680 à 684 |
+| Orange | 655 à 659, 69X, 640 |
+| Nexttel | 66X |
+| Camtel | 62X, fixes en 2 |
+
+Un opérateur sans SIM dans le téléphone (Nexttel, Camtel), ou un numéro étranger : pas de SMS, l'e-mail suffit. **Revérifier ces préfixes** avant l'activation, car un opérateur peut en recevoir de nouveaux.
+
+**Texte du SMS** (dictionnaire `emails.sms`) : « Mostyle : {sujet}. Voir : {lien} (ne répondez pas à ce numéro) ».
+
+**Limites à connaître** :
+
+- Les forfaits grand public sont prévus pour un usage personnel : un grand volume de SMS automatiques peut faire bloquer la SIM. À réserver au démarrage (quelques dizaines de SMS par jour), puis passer par un fournisseur agréé si le volume grandit.
+- Lire le plafond exact de chaque forfait (nombre de SMS, durée, réseau couvert).
+- Android demande une confirmation au-delà d'environ 30 SMS en 30 minutes : à régler sur le téléphone.
+- Téléphone éteint, sans crédit ou sans Internet : pas de SMS (l'e-mail part quand même).
+- L'expéditeur s'affiche comme un numéro ordinaire, pas « Mostyle ».
+
+### Option 2 : WhatsApp depuis le numéro de Mostyle
 
 On passe par l'**API officielle** de WhatsApp (WhatsApp Business Platform, « Cloud API » de Meta). Les applications non officielles qui pilotent un téléphone enfreignent les conditions de WhatsApp : le numéro peut être banni.
 
-1. Créer un compte **Meta Business** (business.facebook.com) au nom de Mostyle.
-2. Sur developers.facebook.com, créer une application de type « Business », et y ajouter le produit **WhatsApp**.
-3. Ajouter le numéro **+237 6 20 25 57 71** et le vérifier par SMS ou par appel. Selon les cas, un numéro relié à la Cloud API ne peut plus être utilisé dans l'application WhatsApp classique. Meta propose une « coexistence » avec l'application WhatsApp Business dans certains pays : à vérifier au moment de l'inscription.
+**Prix relevés le 23 décembre 2026** (à revérifier sur la grille de Meta, mise à jour chaque trimestre) :
+
+- Message « Utilitaire » (nouvelle demande, rendez-vous) : environ **0,004 dollar, soit 2 à 3 FCFA**, pour le groupe « Reste de l'Afrique », où le Cameroun est probablement classé. Le Cameroun n'est pas nommé dans les sources consultées : à confirmer chez Meta.
+- Exemple : environ 5 FCFA par demande (un message au pro, un au client), soit **environ 5 000 FCFA pour 1 000 demandes**.
+- Pas d'abonnement en passant directement par Meta. Les intermédiaires (Wati, Twilio…) ajoutent leur commission.
+- Depuis le 1er octobre 2026, les messages de modèle envoyés dans la fenêtre de 24 heures sont aussi facturés.
+
+**Activation** :
+
+1. Créer un compte **Meta Business** au nom de Mostyle, avec une carte bancaire pour payer.
+2. Sur developers.facebook.com, créer une application « Business » et y ajouter le produit **WhatsApp**.
+3. Ajouter le **numéro de Mostyle**. Il ne doit pas déjà servir dans l'application WhatsApp classique.
 4. Créer un **jeton d'accès permanent** (utilisateur système), et relever l'**identifiant du numéro** (Phone number ID).
 5. Faire approuver les **modèles de messages**, catégorie « Utilitaire », en français :
-   - `nouvelle_demande` : « Bonjour {{1}}, vous avez reçu une nouvelle demande de rendez-vous sur Mostyle. Consultez votre messagerie : {{2}} »
+   - `nouvelle_demande` : « Bonjour {{1}}, vous avez reçu une nouvelle demande sur Mostyle. Consultez-la ici : {{2}} »
    - `rdv_propose` : « Bonjour {{1}}, un rendez-vous vous est proposé sur Mostyle. Consultez votre messagerie pour le confirmer : {{2}} »
    - `rdv_confirme` : « Bonjour {{1}}, votre rendez-vous a été confirmé sur Mostyle. Détails dans votre messagerie : {{2}} »
    - `nouveau_message` : « Bonjour {{1}}, vous avez un nouveau message sur Mostyle. Consultez votre messagerie : {{2}} »
-6. Écrire les clés dans `.env.local`, **jamais dans la conversation ni dans Git** :
+6. Dans `.env.local`, **jamais dans la conversation ni dans Git** :
    ```
+   MOSTYLE_CANAL_TELEPHONE=whatsapp
    WHATSAPP_JETON=…
    WHATSAPP_ID_NUMERO=…
    ```
    Si un modèle a un autre nom chez Meta : `WHATSAPP_MODELE_NOUVELLE_DEMANDE=nom_chez_meta`.
-7. Relancer `npm run dev`. Les notifications passent alors à l'état « Envoyée ».
+7. Tant que l'entreprise n'est pas vérifiée chez Meta, le nombre de messages par jour est plafonné.
 
-**Coût** : Meta facture chaque message de modèle, selon le pays du destinataire et la catégorie (utilitaire, authentification). C'est à vérifier sur la grille tarifaire de Meta avant l'ouverture.
+## Pourquoi aucun numéro n'est dans le code
 
-**Accord des personnes** : WhatsApp exige que chaque personne accepte de recevoir ces messages. Avant l'ouverture, ajouter à l'inscription une case « J'accepte d'être prévenu par WhatsApp », et un moyen de l'arrêter.
+Le dépôt GitHub est **public**. Un numéro ou une clé écrits dans le code seraient lisibles par tout le monde. Tout est rangé dans `.env.local`, qui reste sur l'ordinateur ou le serveur et n'est jamais envoyé sur GitHub.
 
 ## Activer l'e-mail
 
@@ -98,8 +153,8 @@ Code : `src/lib/emails.ts` (mise en page, envoi, aperçu), textes dans `emails` 
 
 Les messages sont des modèles écrits à l'avance. Seuls changent le prénom de la personne, le nom de qui écrit (le nom du salon pour un(e) pro), la prestation, la date et le prix.
 
-## Plus tard : codes de vérification par WhatsApp
+## Plus tard : vérifier le numéro à l'inscription
 
-Le même numéro servira à envoyer des **codes de vérification**, à la connexion ou pour retrouver un mot de passe. Meta prévoit une catégorie de modèles **« Authentification »**, avec un bouton « Copier le code ». Ces codes s'ajouteront à Better Auth (connexion par code à usage unique) une fois WhatsApp activé. Voir le backlog (P1-08.2).
+Le téléphone passerelle (ou WhatsApp, catégorie « Authentification ») pourra envoyer un **code à 6 chiffres** pour vérifier le numéro à l'inscription, comme l'e-mail aujourd'hui. Voir le backlog (P1-08.2).
 
 Quand le nom de domaine existera, remplacer `MOSTYLE_URL_PUBLIQUE` par l'adresse du site. Les liens des messages suivront.

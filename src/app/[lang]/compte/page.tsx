@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { EyeIcon, ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon } from "lucide-react"
+import { EyeIcon, ImagesIcon, LayoutDashboardIcon, MailIcon, MessageCircleIcon, ShieldIcon, UserRoundPenIcon, WalletIcon } from "lucide-react"
 
 import { ChangementEmail, ReglageAlertesTelephone, ReglageEmails } from "@/components/comptes-codes/reglages-email"
 import { FormulaireInformations, FormulaireMotDePasse } from "@/components/compte/formulaires-compte"
@@ -14,6 +14,7 @@ import { getDictionnaire, getLangue } from "@/i18n/serveur"
 import { nombreNonLus } from "@/lib/messagerie"
 import { prisma } from "@/lib/prisma"
 import { CHEMIN_ESPACE, exigerUtilisateur } from "@/lib/session"
+import { fcfa } from "@/lib/site"
 import { canalTelephone } from "@/lib/telephone"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +39,7 @@ async function Contenu() {
   const c = t.compte
   const u = await exigerUtilisateur(langue, "/compte")
   const canal = canalTelephone()
-  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true, emailsNotifications: true, alertesTelephone: true } })])
+  const [nonLus, cree] = await Promise.all([nombreNonLus(u.id), prisma.user.findUnique({ where: { id: u.id }, select: { createdAt: true, emailsNotifications: true, alertesTelephone: true, soldeEssais: true } })])
   const depuis = cree ? new Intl.DateTimeFormat(langue === "fr" ? "fr-FR" : "en-GB", { timeZone: "Africa/Douala", dateStyle: "long" }).format(cree.createdAt) : ""
 
   const raccourcis = [
@@ -100,6 +101,18 @@ async function Contenu() {
       </Bloc>
 
       <ActiverNotifications />
+
+      <Bloc titre={t.credits.titre}>
+        <p className="text-[0.9375rem]">
+          {t.credits.solde} <span className="font-bold">{fcfa(cree?.soldeEssais ?? 0, langue)}</span>
+        </p>
+        <Button asChild variant="outline" className="mt-3">
+          <Link href={lien(langue, "/credits")}>
+            <WalletIcon aria-hidden="true" />
+            {t.credits.recharger}
+          </Link>
+        </Button>
+      </Bloc>
 
       <Bloc id="emails" titre={t.codesEmail.reglages.titre}>
         <ReglageEmails actif={cree?.emailsNotifications ?? true} />

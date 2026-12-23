@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { HouseIcon, ImagesIcon, MapPinIcon, NavigationIcon, StoreIcon } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { texteDistance } from "@/data/quartiers"
 import { recoitAuSalon, seDeplace, specialitesOrdonnees, type Deplacement, type Service } from "@/data/services"
 import { lien, type Langue } from "@/i18n/config"
@@ -20,6 +21,7 @@ type Pro = {
   nbRealisations: number
   photo: string | null
   prixDepart?: number | null
+  misEnAvant?: boolean
 }
 
 /* Carte d'un professionnel inscrit (compte réel), qui mène à sa page publique. */
@@ -45,6 +47,11 @@ export function CarteProInscrit({ pro, langue, t, distance }: { pro: Pro; langue
           )}
           <h3 className="min-w-0 text-lg leading-snug font-bold">{pro.nom}</h3>
         </div>
+        {pro.misEnAvant && (
+          <Badge variant="fixe" className="self-start">
+            {t.paiements.badge}
+          </Badge>
+        )}
         <p className="flex items-center gap-1 text-sm text-muted-foreground">
           <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
           {pro.quartier}, {pro.ville}

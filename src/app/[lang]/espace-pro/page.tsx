@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
-import { CheckIcon, CircleIcon, ClipboardListIcon, EyeIcon, ImagesIcon, ShieldCheckIcon, UserRoundPenIcon } from "lucide-react"
+import { CheckIcon, CircleIcon, ClipboardListIcon, EyeIcon, ImagesIcon, MegaphoneIcon, ShieldCheckIcon, UserRoundPenIcon } from "lucide-react"
 
 import { ActiverNotifications } from "@/components/espace/activer-notifications"
 import { Bloc, Chargement, LienFleche, ListeConversations, ListeRendezVous } from "@/components/espace/blocs"
@@ -73,6 +73,12 @@ async function Contenu() {
             <Link href={lien(langue, "/espace-pro/realisations")}>
               <ImagesIcon aria-hidden="true" />
               {e.gererRealisations}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={lien(langue, "/espace-pro/mise-en-avant")}>
+              <MegaphoneIcon aria-hidden="true" />
+              {t.paiements.titre}
             </Link>
           </Button>
           <Button asChild variant="outline">

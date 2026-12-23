@@ -79,6 +79,8 @@ async function ProsInscrits({ searchParams }: { searchParams: PageProps<"/[lang]
     })
     liste.sort((a, b) => distances.get(a.userId)!.km - distances.get(b.userId)!.km)
   }
+  // Mise en avant payée : ces profils passent devant (mention « Mis en avant » sur la carte).
+  liste = [...liste.filter((p) => p.misEnAvant), ...liste.filter((p) => !p.misEnAvant)]
   // Tri stable : les spécialistes passent devant, l'ordre (par distance) reste le même entre eux.
   if (specialite) liste = [...liste.filter((p) => p.specialites.includes(specialite)), ...liste.filter((p) => !p.specialites.includes(specialite))]
   if (aucunInscrit) return null

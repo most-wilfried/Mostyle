@@ -146,7 +146,9 @@ Demandes détaillées : `docs/prompts/02-verifier-postgresql.md`, puis `docs/pro
 - [x] Notifications : e-mail et navigateur, tout passe par la messagerie interne ; numéros masqués jusqu'au rendez-vous confirmé ; SMS (téléphone passerelle Orange/MTN) et WhatsApp prêts mais éteints, avec accord de la personne (docs/notifications.md)
 - [ ] Brancher le SMS ou WhatsApp le moment venu (téléphone et SIM, ou compte Meta)
 - [ ] Essai par IA, avec quota et plafond de dépense (fondations faites : tables, consentements, quotas, suppression automatique)
-- [ ] Acompte par paiement mobile
+- [x] Paiement Mobile Money (MTN, Orange) : mise en avant payante des pros, prestataire simulé puis Fapshi en mode test (docs/paiements.md)
+- [ ] Brancher les clés Fapshi (test, puis réelles à l'ouverture) ; carte bancaire quand Mostyle sera une entreprise
+- [ ] Acompte par paiement mobile (garder l'argent d'un client pour un pro : cadre légal à vérifier)
 
 ## Phase 3 : ouvrir au public
 

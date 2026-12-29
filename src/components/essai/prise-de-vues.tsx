@@ -161,6 +161,7 @@ export function Camera({ vue, onPhoto, onFermer }: { vue: Prise; onPhoto: (f: Fi
     toile.height = Math.round(el.videoHeight * k)
     toile.getContext("2d")?.drawImage(el, 0, 0, toile.width, toile.height)
     const blob = await new Promise<Blob | null>((r) => toile.toBlob(r, "image/jpeg", 0.88))
+    toile.width = 0
     if (blob) await verifier(new File([blob], `${vue}.jpg`, { type: "image/jpeg" }))
   }
 
@@ -305,8 +306,9 @@ async function luminosite(f: File) {
     toile.width = 48
     toile.height = 48
     const ctx = toile.getContext("2d")
-    if (!ctx) return 255
+    if (!ctx) return img.close(), 255
     ctx.drawImage(img, 0, 0, 48, 48)
+    img.close()
     const d = ctx.getImageData(0, 0, 48, 48).data
     let somme = 0
     for (let i = 0; i < d.length; i += 4) somme += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]

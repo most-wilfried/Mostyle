@@ -28,6 +28,7 @@ export async function prosActifs() {
     nbRealisations: p._count.realisations,
     photo: p.photo ?? p.realisations[0]?.vues[0]?.fichier ?? null,
     prixDepart: p.tarifs[0]?.prixMin ?? null,
+    misEnAvant: !!p.misEnAvantJusquau && p.misEnAvantJusquau > new Date(),
   }))
 }
 

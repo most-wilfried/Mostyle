@@ -12,6 +12,7 @@ import { ChoixCouleur } from "@/components/essai/choix-couleur"
 import { ChoixPresentation } from "@/components/essai/choix-presentation"
 import { ExplicationRendu } from "@/components/essai/explication-rendu"
 import { ImportModele, useModeleDepart, type PhotoLocale } from "@/components/essai/import-modele"
+import { PaiementCredits } from "@/components/essai/paiement-credits"
 import { PriseDeVues, VUES, VUES_REQUISES, type Photos } from "@/components/essai/prise-de-vues"
 import { Champ } from "@/components/formulaires/champ"
 import { Badge } from "@/components/ui/badge"
@@ -39,6 +40,7 @@ export function FormulaireEssai({
   initiale,
   gratuitsRestants,
   test = false,
+  solde = 0,
   modeleDepart = null,
 }: {
   coiffures: CoiffureChoix[]
@@ -48,6 +50,8 @@ export function FormulaireEssai({
   gratuitsRestants: number
   /** Compte de test : la demande de paiement s'affiche, puis passe (paiement simulé). */
   test?: boolean
+  /** Crédits d'essai, en FCFA (relus par le serveur au moment du paiement). */
+  solde?: number
 }) {
   const { langue, t } = useLangue()
   const e = t.essaiPhoto
@@ -330,13 +334,8 @@ export function FormulaireEssai({
               {e.paiement.titre}
             </p>
             <p className="text-[0.9375rem]">{(plusieursVues ? e.paiement.vues : e.paiement.plusDeGratuits).replace("{prix}", prix)}</p>
-            <p className="text-[0.875rem] text-muted-foreground">{test ? e.paiement.test : e.paiement.bientot}</p>
+            <PaiementCredits montant={plusieursVues ? PRIX_ESSAI.coiffureVues : PRIX_ESSAI.coiffure} solde={solde} test={test} onPayer={() => lancer(true)} />
             <div className="flex flex-wrap gap-2">
-              {test && (
-                <Button type="button" size="lg" onClick={() => lancer(true)}>
-                  {e.paiement.payer.replace("{prix}", prix)}
-                </Button>
-              )}
               {plusieursVues && restants > 0 && (
                 <Button
                   type="button"

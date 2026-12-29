@@ -47,11 +47,12 @@ type Statut = "pret" | "impossible" | "infidele" | "echec"
 export type RenduOngles = { statut: Statut; resultat: string | null; photos: { statut: Statut; resultat: string | null }[] }
 
 /** Même règle que la coiffure : clé présente, compte de test, plafond du mois non atteint. */
-export async function etatRenduOngles(email: string, photos = 1): Promise<"actif" | "plafond" | "inactif"> {
-  if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
-  // Comptes de test : aucune limite, à la demande (les coûts restent notés dans appel_rendu).
-  // Le plafond du mois (RENDU_PLAFOND_DOLLARS) servira aux vrais comptes, quand ils auront accès au rendu.
-  if (process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
+export async function etatRenduOngles(email: string, photos = 1, paye = false): Promise<"actif" | "plafond" | "inactif"> {
+  if (!process.env.FAL_KEY) return "inactif"
+  // Mêmes règles que la coiffure (src/lib/rendu-essai.ts) : comptes de test, ou essais payés dans le plafond du mois.
+  const test = estCompteTest(email)
+  if (!test && !paye) return "inactif"
+  if (test && process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
   return (await depenseDuMois()) + coutMax(photos) <= plafondMilliDollars() ? "actif" : "plafond"
 }
 

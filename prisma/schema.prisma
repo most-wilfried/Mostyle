@@ -42,6 +42,7 @@ model User {
 
   sessions      Session[]
   accounts      Account[]
+  paiements     Paiement[]
   professionnel Professionnel?
   twoFactors    TwoFactor[]
   journalAdmin  JournalAdmin[]
@@ -67,6 +68,8 @@ model User {
   essaisGratuitsUtilises Int @default(0)
   /// Essais gratuits d'ongles déjà utilisés (3 à l'ouverture du compte, comptés à part).
   essaisOnglesGratuitsUtilises Int @default(0)
+  /// Crédits d'essai rechargés par Mobile Money, en FCFA. Chaque essai payant en est débité.
+  soldeEssais   Int       @default(0)
 
   @@map("user")
 }
@@ -147,6 +150,8 @@ model Professionnel {
   positionPrecise Boolean @default(false)
   /// Distance maximale parcourue pour une prestation à domicile, en km
   rayonKm     Int      @default(10)
+  /// Mise en avant payée : le profil passe devant dans la recherche jusqu'à cette date
+  misEnAvantJusquau DateTime?
   /// "a_verifier", "actif", "suspendu" ou "refuse". Actif seulement après vérification d'identité.
   statut      String   @default("a_verifier")
   creeLe      DateTime @default(now())
@@ -516,7 +521,7 @@ model Essai {
   /// Modèle du catalogue : slug de src/data/coiffures.ts (coiffure) ou de src/data/ongles.ts (ongles),
   /// ou "perso" : modèle importé par la personne (fichier <id>-modele.webp, jamais publié)
   coiffure          String
-  /// "gratuit" (un des essais gratuits du compte) ou "test" (paiement simulé d'un compte de test)
+  /// "gratuit" (un des essais gratuits du compte), "solde" (débité des crédits d'essai) ou "test" (compte de test)
   paiement          String    @default("gratuit")
   /// Photo envoyée, réencodée en WebP sans métadonnées (chemin /medias/essais/…)
   photo             String
@@ -653,4 +658,34 @@ model JournalAdmin {
 
   @@index([creeLe])
   @@map("journal_admin")
+}
+
+/// Paiement Mobile Money (MTN MoMo, Orange Money) par un prestataire (Fapshi), ou simulé en développement.
+/// Le résultat n'est jamais pris du navigateur : il est toujours redemandé au prestataire.
+model Paiement {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ce qui est payé : "mise_en_avant" (pro), "recharge_essais" (tout compte ; plus tard "acompte")
+  objet       String
+  /// Offre choisie (src/data/offres.ts), par exemple "7j"
+  offre       String
+  /// Montant en FCFA
+  montant     Int
+  /// "simule" ou "fapshi"
+  prestataire String
+  /// Identifiant de la transaction chez le prestataire (transId)
+  reference   String?   @unique
+  /// "cree", "en_attente", "reussi", "echoue" ou "expire"
+  statut      String    @default("cree")
+  /// "mobile money" (MTN) ou "orange money", d'après le prestataire
+  moyen       String?
+  /// L'effet (prolongation de la mise en avant) a été appliqué : jamais deux fois
+  applique    Boolean   @default(false)
+  creeLe      DateTime  @default(now())
+  confirmeLe  DateTime?
+
+  @@index([userId, creeLe])
+  @@index([statut])
+  @@map("paiement")
 }

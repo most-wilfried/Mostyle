@@ -11,8 +11,8 @@ import type { DomaineEssai } from "@/lib/prix-essais"
  * - Essais gratuits par domaine (2 pour la coiffure, 3 pour les ongles), donnés une seule fois à l'ouverture du compte,
  *   jamais rechargés. Un essai sans image (irréalisable, raté) est rendu.
  * - Ensuite, chaque essai est payant (src/lib/prix-essais.ts). L'essai coiffure sur plusieurs vues
- *   est toujours payant. Le paiement en ligne n'existe pas encore : un vrai compte est bloqué,
- *   un compte de test voit la demande de paiement et passe (paiement simulé).
+ *   est toujours payant : il est débité des crédits d'essai, rechargés par Mobile Money (/credits).
+ *   Un compte de test voit la demande de paiement et passe sans débit.
  * - Accord obligatoire avant l'envoi : 18 ans ou plus, photo utilisée pour l'essai.
  * - Après l'essai, la personne choisit si on peut le montrer dans les présentations des coiffures.
  *   Sans cet accord, l'essai et sa photo sont supprimés au bout de 30 jours.
@@ -84,6 +84,17 @@ export async function prendreEssaiGratuit(userId: string, domaine: DomaineEssai)
   return pris.count > 0
 }
 
+/** Débite un essai payant des crédits d'essai, s'il y en a assez (sûr même avec deux envois en même temps). */
+export async function debiterSolde(userId: string, montant: number) {
+  const pris = await prisma.user.updateMany({ where: { id: userId, soldeEssais: { gte: montant } }, data: { soldeEssais: { decrement: montant } } })
+  return pris.count > 0
+}
+
+/** Rembourse un essai payant (essai sans image ou enregistrement raté). */
+export async function rembourserSolde(userId: string, montant: number) {
+  await prisma.user.update({ where: { id: userId }, data: { soldeEssais: { increment: montant } } })
+}
+
 /** Rend un essai gratuit (essai sans image ou enregistrement raté). */
 export async function rendreEssaiGratuit(userId: string, domaine: DomaineEssai) {
   await prisma.user.update({ where: { id: userId }, data: { [COMPTEUR[domaine]]: { decrement: 1 } } })
@@ -94,12 +105,13 @@ export async function essaisDe(userId: string, email: string) {
   await purgerEssaisExpires(userId)
   const [essais, compte] = await Promise.all([
     prisma.essai.findMany({ where: { userId }, orderBy: { creeLe: "desc" } }),
-    prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true, essaisOnglesGratuitsUtilises: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { essaisGratuitsUtilises: true, essaisOnglesGratuitsUtilises: true, soldeEssais: true } }),
   ])
   const reste = (domaine: DomaineEssai, n: number | undefined) => Math.max(0, ESSAIS_GRATUITS[domaine] - (n ?? ESSAIS_GRATUITS[domaine]))
   return {
     essais,
     test: estCompteTest(email),
+    solde: compte?.soldeEssais ?? 0,
     gratuitsRestants: { coiffure: reste("coiffure", compte?.essaisGratuitsUtilises), ongles: reste("ongles", compte?.essaisOnglesGratuitsUtilises) },
   }
 }

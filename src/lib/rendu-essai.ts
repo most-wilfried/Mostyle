@@ -110,14 +110,16 @@ export async function depenseDuMois() {
 }
 
 /**
- * "actif" : cet essai peut recevoir un vrai rendu (clé présente, compte de test : sans limite de budget).
+ * "actif" : cet essai peut recevoir un vrai rendu (clé présente, et compte de test ou essai payé avec des crédits).
  * "plafond" : il y aurait droit, mais le plafond du mois est atteint. "inactif" : simulation prévue.
+ * Comptes de test : sans limite, sauf si RENDU_PLAFOND_TEST=oui. Essais payés : plafond du mois (RENDU_PLAFOND_DOLLARS).
+ * Les essais gratuits des vrais comptes restent simulés pour l'instant.
  */
-export async function etatRendu(email: string, autresVues = 0): Promise<"actif" | "plafond" | "inactif"> {
-  if (!process.env.FAL_KEY || !estCompteTest(email)) return "inactif"
-  // Comptes de test : aucune limite, à la demande (les coûts restent notés dans appel_rendu).
-  // Le plafond du mois (RENDU_PLAFOND_DOLLARS) servira aux vrais comptes, quand ils auront accès au rendu.
-  if (process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
+export async function etatRendu(email: string, autresVues = 0, paye = false): Promise<"actif" | "plafond" | "inactif"> {
+  if (!process.env.FAL_KEY) return "inactif"
+  const test = estCompteTest(email)
+  if (!test && !paye) return "inactif"
+  if (test && process.env.RENDU_PLAFOND_TEST !== "oui") return "actif"
   return (await depenseDuMois()) + coutMax(autresVues) <= plafondMilliDollars() ? "actif" : "plafond"
 }
 
